@@ -1,0 +1,455 @@
+/* ==========================================================================
+   ROIs — Website Theme Templates
+   --------------------------------------------------------------------------
+   Derived from the ROIs logo: an infinity loop that sweeps from electric
+   blue (left) through violet to magenta-pink (right), with a pink arrow
+   rising out of the loop.
+
+   Logo colour anchors
+     --logo-blue    #4B4DFF   left end of the loop
+     --logo-violet  #7C5CF5   centre crossing
+     --logo-purple  #A55CE8   right-centre
+     --logo-pink    #F26BC9   right end / arrow
+
+   HOW TO USE
+     <html data-theme="infinity">   <!-- or: midnight, aurora, cobalt, orchid, contrast -->
+
+   LAYER MODEL (back to front)
+     --layer-0-*  Page background (canvas)
+     --layer-1-*  Sections, sidebars, nav bars
+     --layer-2-*  Cards, panels, inputs
+     --layer-3-*  Dropdowns, popovers, hovered cards
+     --layer-4-*  Modals, dialogs
+     --layer-overlay  Scrim behind modals
+   ========================================================================== */
+
+
+/* ---------- 1. Shared tokens (identical across every theme) --------------- */
+:root {
+  /* Logo palette (reference only; themes below map these to roles) */
+  --logo-blue:   #4B4DFF;
+  --logo-violet: #7C5CF5;
+  --logo-purple: #A55CE8;
+  --logo-pink:   #F26BC9;
+
+  /* Signature gradients */
+  --gradient-logo:      linear-gradient(90deg, var(--logo-blue) 0%, var(--logo-violet) 35%, var(--logo-purple) 65%, var(--logo-pink) 100%);
+  --gradient-logo-diag: linear-gradient(135deg, var(--logo-blue) 0%, var(--logo-violet) 40%, var(--logo-pink) 100%);
+
+  /* Typography */
+  --font-sans:    "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Sora", "Inter", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Shape & spacing */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --space-1: 4px;  --space-2: 8px;   --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px;  --space-7: 48px; --space-8: 72px;
+
+  /* Motion */
+  --transition: 160ms cubic-bezier(.2, .8, .2, 1);
+}
+
+
+/* ==========================================================================
+   THEME 1 — INFINITY  (light, default)
+   Clean white canvas that lets the logo gradient be the star.
+   ========================================================================== */
+:root,
+[data-theme="infinity"] {
+  color-scheme: light;
+
+  /* Brand */
+  --brand-primary:        #5B4FF0;   /* buttons, links, key actions       */
+  --brand-primary-hover:  #4B3FDB;
+  --brand-primary-active: #3F34C2;
+  --brand-secondary:      #A55CE8;   /* secondary emphasis, tags          */
+  --brand-accent:         #F26BC9;   /* highlights, arrow-style callouts  */
+  --brand-gradient:       var(--gradient-logo);
+  --on-brand:             #FFFFFF;   /* text on brand colours             */
+
+  /* Layers */
+  --layer-0-bg:      #FAF9FF;        /* page canvas                       */
+  --layer-1-bg:      #F2F0FD;        /* sections, nav, sidebar            */
+  --layer-2-bg:      #FFFFFF;        /* cards, inputs                     */
+  --layer-3-bg:      #FFFFFF;        /* dropdowns, popovers               */
+  --layer-4-bg:      #FFFFFF;        /* modals                            */
+  --layer-overlay:   rgba(30, 24, 70, .45);
+
+  /* Text */
+  --text-primary:    #1A1637;
+  --text-secondary:  #4A4670;
+  --text-muted:      #7A76A0;
+  --text-link:       #4B3FDB;
+  --text-inverse:    #FFFFFF;
+
+  /* Borders & focus */
+  --border-subtle:   #E6E3F7;
+  --border-default:  #D3CFEE;
+  --border-strong:   #A9A3D9;
+  --focus-ring:      0 0 0 3px rgba(91, 79, 240, .35);
+
+  /* Feedback */
+  --success: #159A6B;  --success-bg: #E3F6EE;
+  --warning: #B7791F;  --warning-bg: #FDF3DC;
+  --danger:  #D6336C;  --danger-bg:  #FDE5EE;
+  --info:    #3B6EF5;  --info-bg:    #E5ECFE;
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgba(40, 30, 110, .06);
+  --shadow-2: 0 4px 14px rgba(40, 30, 110, .08);
+  --shadow-3: 0 10px 30px rgba(40, 30, 110, .12);
+  --shadow-4: 0 24px 60px rgba(40, 30, 110, .20);
+  --glow-brand: 0 6px 24px rgba(124, 92, 245, .35);
+}
+
+
+/* ==========================================================================
+   THEME 2 — MIDNIGHT  (dark)
+   Deep indigo-black. The logo's white wordmark sits naturally here.
+   ========================================================================== */
+[data-theme="midnight"] {
+  color-scheme: dark;
+
+  --brand-primary:        #7C7BFF;
+  --brand-primary-hover:  #9392FF;
+  --brand-primary-active: #6867F0;
+  --brand-secondary:      #B57CF0;
+  --brand-accent:         #FF7AD0;
+  --brand-gradient:       var(--gradient-logo);
+  --on-brand:             #0D0B24;
+
+  --layer-0-bg:      #0B0A1E;
+  --layer-1-bg:      #121030;
+  --layer-2-bg:      #1A1742;
+  --layer-3-bg:      #231F55;
+  --layer-4-bg:      #2B2763;
+  --layer-overlay:   rgba(5, 4, 18, .72);
+
+  --text-primary:    #F4F2FF;
+  --text-secondary:  #C4C0EA;
+  --text-muted:      #8D88BF;
+  --text-link:       #A5A4FF;
+  --text-inverse:    #0B0A1E;
+
+  --border-subtle:   #26225C;
+  --border-default:  #363188;
+  --border-strong:   #5651B8;
+  --focus-ring:      0 0 0 3px rgba(16, 16, 16, 0.45);
+
+  --success: #4ADE9E;  --success-bg: rgba(74, 222, 158, .12);
+  --warning: #F5C25B;  --warning-bg: rgba(245, 194, 91, .12);
+  --danger:  #FF6B9A;  --danger-bg:  rgba(255, 107, 154, .12);
+  --info:    #79A0FF;  --info-bg:    rgba(121, 160, 255, .12);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-2: 0 4px 14px rgba(0, 0, 0, .45);
+  --shadow-3: 0 10px 30px rgba(0, 0, 0, .55);
+  --shadow-4: 0 24px 60px rgba(0, 0, 0, .65);
+  --glow-brand: 0 0 28px rgba(124, 123, 255, .45);
+}
+
+
+/* ==========================================================================
+   THEME 3 — AURORA  (dark, pink-forward)
+   Plum-black with magenta energy. Good for landing pages and campaigns,
+   echoing the pink arrow in the logo.
+   ========================================================================== */
+[data-theme="aurora"] {
+  color-scheme: dark;
+
+  --brand-primary:        #F26BC9;
+  --brand-primary-hover:  #FF86D6;
+  --brand-primary-active: #DB55B3;
+  --brand-secondary:      #A55CE8;
+  --brand-accent:         #6F72FF;
+  --brand-gradient:       linear-gradient(90deg, #F26BC9 0%, #A55CE8 50%, #4B4DFF 100%);
+  --on-brand:             #1A0A22;
+
+  --layer-0-bg:      #120815;
+  --layer-1-bg:      #1B0E22;
+  --layer-2-bg:      #26142F;
+  --layer-3-bg:      #331B3F;
+  --layer-4-bg:      #3F234D;
+  --layer-overlay:   rgba(12, 4, 16, .75);
+
+  --text-primary:    #FFF1FA;
+  --text-secondary:  #E6C4DB;
+  --text-muted:      #A98AA0;
+  --text-link:       #FF8FDA;
+  --text-inverse:    #120815;
+
+  --border-subtle:   #3A2146;
+  --border-default:  #55306A;
+  --border-strong:   #86509F;
+  --focus-ring:      0 0 0 3px rgba(242, 107, 201, .45);
+
+  --success: #55E0A8;  --success-bg: rgba(85, 224, 168, .12);
+  --warning: #FFC66B;  --warning-bg: rgba(255, 198, 107, .12);
+  --danger:  #FF6F7D;  --danger-bg:  rgba(255, 111, 125, .12);
+  --info:    #8EA4FF;  --info-bg:    rgba(142, 164, 255, .12);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .45);
+  --shadow-2: 0 4px 14px rgba(0, 0, 0, .5);
+  --shadow-3: 0 10px 30px rgba(0, 0, 0, .6);
+  --shadow-4: 0 24px 60px rgba(0, 0, 0, .7);
+  --glow-brand: 0 0 30px rgba(242, 107, 201, .5);
+}
+
+
+/* ==========================================================================
+   THEME 4 — COBALT  (light, blue-led, corporate)
+   Restrained and trustworthy: blue does the work, pink is a rare accent.
+   Suited to dashboards, reports and data-heavy pages.
+   ========================================================================== */
+[data-theme="cobalt"] {
+  color-scheme: light;
+
+  --brand-primary:        #3F42F0;
+  --brand-primary-hover:  #3235D6;
+  --brand-primary-active: #272AB8;
+  --brand-secondary:      #6C5CE7;
+  --brand-accent:         #E85CBB;
+  --brand-gradient:       linear-gradient(90deg, #3F42F0 0%, #6C5CE7 100%);
+  --on-brand:             #FFFFFF;
+
+  --layer-0-bg:      #F5F7FD;
+  --layer-1-bg:      #EBEFFB;
+  --layer-2-bg:      #FFFFFF;
+  --layer-3-bg:      #FFFFFF;
+  --layer-4-bg:      #FFFFFF;
+  --layer-overlay:   rgba(14, 22, 64, .5);
+
+  --text-primary:    #0F1538;
+  --text-secondary:  #3E4678;
+  --text-muted:      #6F76A6;
+  --text-link:       #3235D6;
+  --text-inverse:    #FFFFFF;
+
+  --border-subtle:   #E0E5F6;
+  --border-default:  #C9D0EC;
+  --border-strong:   #97A1D6;
+  --focus-ring:      0 0 0 3px rgba(63, 66, 240, .35);
+
+  --success: #12935F;  --success-bg: #E1F5EC;
+  --warning: #B0720F;  --warning-bg: #FCF1D8;
+  --danger:  #CF2F63;  --danger-bg:  #FCE3EC;
+  --info:    #2F6BFF;  --info-bg:    #E3EBFF;
+
+  --shadow-1: 0 1px 2px rgba(20, 30, 100, .06);
+  --shadow-2: 0 4px 14px rgba(20, 30, 100, .08);
+  --shadow-3: 0 10px 30px rgba(20, 30, 100, .12);
+  --shadow-4: 0 24px 60px rgba(20, 30, 100, .20);
+  --glow-brand: 0 6px 22px rgba(63, 66, 240, .32);
+}
+
+
+/* ==========================================================================
+   THEME 5 — ORCHID  (light, soft & friendly)
+   Warm lilac-pink canvas, purple actions. Approachable and consumer-facing.
+   ========================================================================== */
+[data-theme="orchid"] {
+  color-scheme: light;
+
+  --brand-primary:        #9B4FE0;
+  --brand-primary-hover:  #8940CC;
+  --brand-primary-active: #7733B5;
+  --brand-secondary:      #E85CBB;
+  --brand-accent:         #5B5CF5;
+  --brand-gradient:       linear-gradient(90deg, #7C5CF5 0%, #B65CE0 50%, #F26BC9 100%);
+  --on-brand:             #FFFFFF;
+
+  --layer-0-bg:      #FFF8FD;
+  --layer-1-bg:      #FBEEF9;
+  --layer-2-bg:      #FFFFFF;
+  --layer-3-bg:      #FFFFFF;
+  --layer-4-bg:      #FFFFFF;
+  --layer-overlay:   rgba(60, 20, 70, .45);
+
+  --text-primary:    #2A1233;
+  --text-secondary:  #5E3A6B;
+  --text-muted:      #8F6F9B;
+  --text-link:       #8940CC;
+  --text-inverse:    #FFFFFF;
+
+  --border-subtle:   #F3DFF1;
+  --border-default:  #E5C7E3;
+  --border-strong:   #C79AC6;
+  --focus-ring:      0 0 0 3px rgba(155, 79, 224, .35);
+
+  --success: #1A9A6A;  --success-bg: #E2F6EE;
+  --warning: #B5731A;  --warning-bg: #FDF1DA;
+  --danger:  #D32F6A;  --danger-bg:  #FDE3EC;
+  --info:    #4F6BF0;  --info-bg:    #E6EAFE;
+
+  --shadow-1: 0 1px 2px rgba(100, 30, 100, .06);
+  --shadow-2: 0 4px 14px rgba(100, 30, 100, .08);
+  --shadow-3: 0 10px 30px rgba(100, 30, 100, .12);
+  --shadow-4: 0 24px 60px rgba(100, 30, 100, .20);
+  --glow-brand: 0 6px 24px rgba(155, 79, 224, .35);
+}
+
+
+/* ==========================================================================
+   THEME 6 — CONTRAST  (dark, accessibility-first, WCAG AAA targets)
+   Pure black layers separated by strong borders instead of shadows.
+   ========================================================================== */
+[data-theme="contrast"] {
+  color-scheme: dark;
+
+  --brand-primary:        #9FA0FF;
+  --brand-primary-hover:  #B9BAFF;
+  --brand-primary-active: #8586F0;
+  --brand-secondary:      #D79BFF;
+  --brand-accent:         #FF9BE0;
+  --brand-gradient:       linear-gradient(90deg, #9FA0FF 0%, #D79BFF 50%, #FF9BE0 100%);
+  --on-brand:             #000000;
+
+  --layer-0-bg:      #000000;
+  --layer-1-bg:      #0A0A14;
+  --layer-2-bg:      #12121F;
+  --layer-3-bg:      #1A1A2C;
+  --layer-4-bg:      #22223A;
+  --layer-overlay:   rgba(0, 0, 0, .85);
+
+  --text-primary:    #FFFFFF;
+  --text-secondary:  #E3E3F5;
+  --text-muted:      #BDBDDA;
+  --text-link:       #B9BAFF;
+  --text-inverse:    #000000;
+
+  --border-subtle:   #4A4A78;
+  --border-default:  #7777AA;
+  --border-strong:   #B0B0E0;
+  --focus-ring:      0 0 0 3px #FFFFFF, 0 0 0 6px #7C5CF5;
+
+  --success: #6CFFB8;  --success-bg: rgba(108, 255, 184, .16);
+  --warning: #FFD66B;  --warning-bg: rgba(255, 214, 107, .16);
+  --danger:  #FF8FA8;  --danger-bg:  rgba(255, 143, 168, .16);
+  --info:    #9DB8FF;  --info-bg:    rgba(157, 184, 255, .16);
+
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --shadow-4: none;
+  --glow-brand: none;
+}
+
+
+/* ==========================================================================
+   Optional: follow the visitor's OS setting when no theme is chosen
+   (remove this block if you want "infinity" to always be the default)
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --brand-primary: #7C7BFF;  --brand-primary-hover: #9392FF;  --brand-primary-active: #6867F0;
+    --brand-secondary: #B57CF0; --brand-accent: #FF7AD0;        --on-brand: #0D0B24;
+    --layer-0-bg: #0B0A1E; --layer-1-bg: #121030; --layer-2-bg: #1A1742;
+    --layer-3-bg: #231F55; --layer-4-bg: #2B2763; --layer-overlay: rgba(5, 4, 18, .72);
+    --text-primary: #F4F2FF; --text-secondary: #C4C0EA; --text-muted: #8D88BF;
+    --text-link: #A5A4FF;  --text-inverse: #0B0A1E;
+    --border-subtle: #26225C; --border-default: #363188; --border-strong: #5651B8;
+    --focus-ring: 0 0 0 3px rgba(165, 164, 255, .45);
+    --success: #4ADE9E; --success-bg: rgba(74, 222, 158, .12);
+    --warning: #F5C25B; --warning-bg: rgba(245, 194, 91, .12);
+    --danger:  #FF6B9A; --danger-bg:  rgba(255, 107, 154, .12);
+    --info:    #79A0FF; --info-bg:    rgba(121, 160, 255, .12);
+    --shadow-1: 0 1px 2px rgba(0,0,0,.4); --shadow-2: 0 4px 14px rgba(0,0,0,.45);
+    --shadow-3: 0 10px 30px rgba(0,0,0,.55); --shadow-4: 0 24px 60px rgba(0,0,0,.65);
+    --glow-brand: 0 0 28px rgba(124, 123, 255, .45);
+  }
+}
+
+
+/* ==========================================================================
+   Starter component bindings — shows how the layers and tokens are consumed.
+   Every theme above works with these unchanged.
+   ========================================================================== */
+body {
+  margin: 0;
+  background: var(--layer-0-bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  transition: background var(--transition), color var(--transition);
+}
+
+h1, h2, h3, h4 { font-family: var(--font-display); color: var(--text-primary); }
+a { color: var(--text-link); }
+code, pre { font-family: var(--font-mono); }
+
+.nav, .section-alt, .sidebar {
+  background: var(--layer-1-bg);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.card, .panel, input, select, textarea {
+  background: var(--layer-2-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+}
+.card:hover { background: var(--layer-3-bg); box-shadow: var(--shadow-3); }
+
+.dropdown, .popover, .tooltip {
+  background: var(--layer-3-bg);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-3);
+}
+
+.modal {
+  background: var(--layer-4-bg);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-4);
+}
+.modal-backdrop { background: var(--layer-overlay); }
+
+.btn-primary {
+  background: var(--brand-primary);
+  color: var(--on-brand);
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: var(--space-3) var(--space-5);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), box-shadow var(--transition);
+}
+.btn-primary:hover  { background: var(--brand-primary-hover); box-shadow: var(--glow-brand); }
+.btn-primary:active { background: var(--brand-primary-active); }
+
+.btn-gradient {
+  background: var(--brand-gradient);
+  color: #FFFFFF;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: var(--space-3) var(--space-5);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--brand-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  padding: var(--space-3) var(--space-5);
+  cursor: pointer;
+}
+
+.badge-success { background: var(--success-bg); color: var(--success); }
+.badge-warning { background: var(--warning-bg); color: var(--warning); }
+.badge-danger  { background: var(--danger-bg);  color: var(--danger); }
+.badge-info    { background: var(--info-bg);    color: var(--info); }
+
+:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

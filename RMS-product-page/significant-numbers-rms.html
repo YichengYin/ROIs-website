@@ -1,0 +1,400 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+
+<style>
+
+/* =================================
+   GLOBAL SETTINGS
+================================= */
+
+html {
+  scroll-behavior: smooth;
+}
+
+.rois-scroll-page,
+.rois-scroll-page * {
+  box-sizing: border-box;
+}
+
+.rois-scroll-page {
+  width: 100%;
+  background: #ffffff;
+  font-family: 'Roboto', sans-serif;
+}
+
+/* MAIN SECTION */
+#product-kpis {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 75px 5%;
+  background: #ffffff;
+  font-family: Arial, sans-serif;
+  color: #172033;
+}
+
+/* HEADER */
+#product-kpis .kpi-header {
+  text-align: center;
+  max-width: 1400px;
+  margin: 0 auto 55px;
+}
+
+#product-kpis .kpi-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #1479bd;
+}
+
+#product-kpis .kpi-header h2 {
+  font-size: clamp(32px, 4vw, 42px);
+  margin: 15px 0;
+  font-weight: 700;
+  color: #153653;
+  font-family: 'Montserrat', sans-serif;
+}
+
+#product-kpis .kpi-header p {
+  font-size: 16px;
+  font-weight: 400;
+  color: #7A8494;
+  line-height: 1.6;
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+}
+
+/* CARD HEADER */
+#product-kpis .kpi-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #153653;
+  font-family: 'Montserrat', sans-serif;
+  line-height: 1.3;
+  margin: 10px 0 6px;
+}
+
+/* CARD BODY TEXT */
+#product-kpis .kpi-card p {
+  font-size: 12px;
+  font-weight: 400;
+  color: #7A8494;
+  line-height: 1.6;
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+}
+
+
+/* GRID - AUTOMATIC CENTERING */
+#product-kpis .kpi-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 20px;
+  max-width: 1200px;
+  margin: auto;
+}
+
+
+/* KPI CARDS - FIXED WIDTH */
+#product-kpis .kpi-card {
+  flex: 0 0 260px;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  
+  min-width: 175px;
+  max-width: 280px;
+
+  padding: 20px 14px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  text-align: center;
+  background: #f7f9fc;
+
+  opacity: 0;
+  transform: translateY(25px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease,
+    width 0.3s ease;
+}
+
+/* NUMBER DISPLAY */
+#product-kpis .kpi-number {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-size: clamp(28px, 3.5vw, 40px);
+  margin-bottom: 15px;
+  gap: 2px;
+  font-weight: 700;
+  color: #1479bd;
+  line-height: 1.2;
+  font-family: 'Montserrat', sans-serif;
+}
+
+/* VISIBLE STATE */
+#product-kpis .kpi-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* TABLET */
+@media (max-width: 850px) {
+  #product-kpis .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  #product-kpis {
+    padding: 50px 18px;
+  }
+
+  #product-kpis .kpi-grid {
+    gap: 12px;
+  }
+
+  #product-kpis .kpi-card {
+    padding: 25px 10px;
+  }
+
+  #product-kpis .kpi-number {
+    font-size: 36px;
+  }
+
+  #product-kpis .kpi-card h3 {
+    font-size: 14px;
+  }
+
+  #product-kpis .kpi-card p {
+    font-size: 12px;
+  }
+}
+
+/* ICON SLOT */
+#product-kpis .kpi-icon {
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ICON IMAGE */
+#product-kpis .kpi-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* OPTIONAL HOVER EFFECT */
+#product-kpis .kpi-card:hover .kpi-icon {
+  transform: translateY(-4px);
+  transition: transform 0.3s ease;
+}
+
+
+/* SCROLL REVEAL - INITIAL STATE */
+#product-kpis .kpi-header .kpi-eyebrow,
+#product-kpis .kpi-header h2,
+#product-kpis .kpi-header p,
+#product-kpis .kpi-card {
+  opacity: 0;
+  transform: translateY(55px) scale(0.96);
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s ease;
+}
+
+/* REVEALED STATE */
+#product-kpis.section-visible .kpi-header .kpi-eyebrow,
+#product-kpis.section-visible .kpi-header h2,
+#product-kpis.section-visible .kpi-header p,
+#product-kpis.section-visible .kpi-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* HEADING AND DESCRIPTION TIMING */
+#product-kpis .kpi-header h2 {
+  transition-delay: 0.10s;
+}
+
+#product-kpis .kpi-header p {
+  transition-delay: 0.20s;
+}
+
+/* STAGGERED CARD REVEAL */
+#product-kpis.section-visible .kpi-card:nth-child(1) {
+  transition-delay: 0.15s;
+}
+
+#product-kpis.section-visible .kpi-card:nth-child(2) {
+  transition-delay: 0.25s;
+}
+
+#product-kpis.section-visible .kpi-card:nth-child(3) {
+  transition-delay: 0.35s;
+}
+
+#product-kpis.section-visible .kpi-card:nth-child(4) {
+  transition-delay: 0.45s;
+}
+
+</style>
+
+<div id="rms-signum">
+<div class="kpi-section" id="product-kpis">
+  <div class="kpi-header">
+    <span class="kpi-eyebrow">OUR IMPACT</span>
+    <h2>Performance That Makes a Difference</h2>
+    <p>Measurable improvements powered by our product.</p>
+  </div>
+
+  <div class="kpi-grid">
+
+    
+    <div class="kpi-card">
+      <div class="kpi-icon">
+        <img src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Picture1-fdda9db.png/:/rs=w:2046" alt="Billing icon">
+      </div>
+
+      <div class="kpi-number">
+        <span>~</span>
+        <span class="counter" data-target="2">0</span>%
+        <span> – </span>
+        <span class="counter" data-target="5">0</span>%
+      </div>
+
+      <h3>Revenue Uplift</h3>
+      <p>Automated capture of ancillary services (GPUs, De-icing, Extra Bags) at the task level eliminates manual entry errors and faster invoice generation.</p>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon">
+        <img src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/efficiency.png/:/rs=w:2046" alt="Efficiency icon">
+      </div>
+
+      <div class="kpi-number">
+        <span class="counter" data-target="13">0</span>%
+        <span> – </span>
+        <span class="counter" data-target="30">0</span>%
+      </div>
+
+      <h3>HpT Efficiency</h3>
+      <p>Planner intuition and experience is enhanced with mathematical optimization to minimize the gap between demand and resource availability.</p>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon">
+        <img src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/workload.png/:/rs=w:2046" alt="Workload icon">
+      </div>
+
+      <div class="kpi-number">
+        <span class="counter" data-target="100">0</span><span>%</span>
+      </div>
+
+      <h3>Workload Coverage</h3>
+      <p>Dynamic staff allocation reduces idle time and minimizes overtime costs by aligning staff to actual ETAs.</p>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+(function () {
+  const section = document.getElementById("product-kpis");
+  if (!section) return;
+
+  const cards = section.querySelectorAll(".kpi-card");
+  let started = false;
+
+  function animateCounter(element) {
+    const target = parseFloat(element.dataset.target);
+    const decimals = parseInt(element.dataset.decimals || "0", 10);
+    const duration = 2000;
+    const startTime = performance.now();
+
+    function update(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+
+      // Smooth ease-out animation
+      const eased = 1 - Math.pow(1 - progress, 4);
+      const current = target * eased;
+
+      element.textContent = current.toFixed(decimals);
+
+      if (progress < 1) {
+        requestAnimationFrame(update);
+      } else {
+        element.textContent = target.toFixed(decimals);
+      }
+    }
+
+    requestAnimationFrame(update);
+  }
+
+  function startAnimation() {
+    if (started) return;
+    started = true;
+
+    cards.forEach((card, index) => {
+      setTimeout(() => {
+        card.classList.add("visible");
+
+        const counters = card.querySelectorAll(".counter");
+        counters.forEach(counter => animateCounter(counter));
+      }, index * 180);
+    });
+  }
+
+  if ("IntersectionObserver" in window) {
+    // Replay the visual reveal every time the section enters the viewport.
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          section.classList.add("section-visible");
+        } else {
+          section.classList.remove("section-visible");
+          // Remove the one-time counter visibility class so cards can hide again.
+          cards.forEach(card => card.classList.remove("visible"));
+        }
+      });
+    }, { threshold: 0.05, rootMargin: "0px 0px -20px 0px" });
+
+    revealObserver.observe(section);
+
+    // Start the number counters only once.
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          startAnimation();
+          counterObserver.disconnect();
+        }
+      });
+    }, { threshold: 0.05, rootMargin: "0px 0px -20px 0px" });
+
+    counterObserver.observe(section);
+  } else {
+    section.classList.add("section-visible");
+    startAnimation();
+  }
+})();
+
+
+</script>
+

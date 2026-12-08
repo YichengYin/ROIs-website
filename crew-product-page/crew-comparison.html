@@ -1,0 +1,783 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<div id="legacy-comparison">
+
+  <style>
+    #legacy-comparison {
+      color-scheme: light;
+      --canvas: #f6f8fb;
+      --surface: #ffffff;
+      --surface-tinted: #eaf0f6;
+      --heading: #153653;
+      --body-text: #566575;
+      --accent: #1479bd;
+      --border: #e5ebf1;
+      --focus-ring: #1479bd;
+      --green: #2b8755;
+      --warning: #bc811a;
+      --red: #b84050;
+      --shadow: 0 8px 24px rgba(21, 54, 83, .14);
+      width: 100%;
+      color: var(--heading);
+      background: var(--canvas);
+      font-family: 'Roboto', Arial, Helvetica, sans-serif;
+      overflow: clip;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    #legacy-comparison * {
+      box-sizing: border-box;
+    }
+
+    #legacy-comparison button {
+      font: inherit;
+    }
+
+    #legacy-comparison .lc-container {
+      width: min(1200px, 90%);
+      margin: auto;
+    }
+
+    #legacy-comparison .lc-kicker {
+      color: var(--accent);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    #legacy-comparison .lc-heading {
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(32px, 4vw, 42px);
+      line-height: 1.2;
+      letter-spacing: 0;
+      font-weight: 700;
+      color: var(--heading);
+      margin: 15px 0;
+    }
+
+    #legacy-comparison .lc-subheading {
+      color: var(--body-text);
+      font-family: 'Roboto', sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.6;
+      max-width: 660px;
+    }
+
+    #legacy-comparison .lc-gradient {
+      color: inherit; /* solid, same as the Our Impact heading */
+    }
+
+    #legacy-comparison .lc-section {
+      padding: 75px 0;
+      position: relative;
+    }
+
+    #legacy-comparison .lc-section-heading {
+      text-align: center;
+      margin-bottom: 55px;
+    }
+
+    #legacy-comparison .lc-section-heading .lc-subheading {
+      margin: 0 auto;
+    }
+
+    #legacy-comparison .lc-reveal {
+      opacity: 0;
+      transform: translateY(45px) scale(.98);
+      transition:
+        opacity .85s ease,
+        transform .85s cubic-bezier(.2,.7,.2,1);
+    }
+
+    #legacy-comparison .lc-reveal.lc-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    /* =================================
+       04. CAPABILITY MATRIX
+    ================================= */
+
+    #legacy-comparison .lc-matrix-section {
+      background: var(--canvas);
+    }
+
+    #legacy-comparison .lc-matrix {
+      width: min(1050px,90%);
+      margin: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    #legacy-comparison .lc-matrix-header {
+      display: grid;
+      grid-template-columns: minmax(0,1.5fr) repeat(3,1fr);
+      padding: 22px 20px;
+      background: var(--surface-tinted);
+      align-items: center;
+      gap: 10px;
+    }
+
+    #legacy-comparison .lc-matrix-header div:not(:first-child) {
+      text-align: center;
+    }
+
+    #legacy-comparison .lc-matrix-header strong {
+      font-size: 12px;
+    }
+
+    #legacy-comparison .lc-matrix-header .lc-product-heading {
+      color: var(--accent);
+    }
+
+    #legacy-comparison .lc-matrix-group {
+      padding: 15px 25px 8px;
+      color: var(--accent);
+      background: var(--surface-tinted);
+      font-size: 10px;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+
+    #legacy-comparison .lc-matrix-row {
+      border-top: 1px solid var(--border);
+    }
+
+    #legacy-comparison .lc-matrix-trigger {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0,1.5fr) repeat(3,1fr);
+      gap: 10px;
+      align-items: center;
+      text-align: left;
+      padding: 19px 20px;
+      background: transparent;
+      border: 0;
+      color: var(--heading);
+      cursor: pointer;
+      transition: background .3s;
+    }
+
+    #legacy-comparison .lc-matrix-trigger:hover {
+      background: var(--surface-tinted);
+    }
+
+    #legacy-comparison .lc-matrix-trigger:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 3px var(--focus-ring);
+    }
+
+    #legacy-comparison .lc-feature-name {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    #legacy-comparison .lc-feature-name i {
+      font-style: normal;
+      color: var(--accent);
+      font-size: 16px;
+      transition: transform .3s;
+    }
+
+    #legacy-comparison .lc-matrix-row.open .lc-feature-name i {
+      transform: rotate(45deg);
+    }
+
+    #legacy-comparison .lc-feature-value {
+      text-align: center;
+      font-size: 14px;
+    }
+
+    #legacy-comparison .lc-good {
+      color: var(--green);
+    }
+
+    #legacy-comparison .lc-limited {
+      color: var(--warning);
+    }
+
+    #legacy-comparison .lc-bad {
+      color: var(--red);
+    }
+
+    #legacy-comparison .lc-matrix-detail {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows .4s ease;
+    }
+
+    #legacy-comparison .lc-matrix-row.open .lc-matrix-detail {
+      grid-template-rows: 1fr;
+    }
+
+    #legacy-comparison .lc-matrix-detail-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    #legacy-comparison .lc-matrix-detail p {
+      margin: 0;
+      padding: 0 25px 20px 48px;
+      color: var(--body-text);
+      font-size: 14px;
+      line-height: 1.8;
+      max-width: 850px;
+    }
+
+    #legacy-comparison .lc-matrix-note {
+      margin-top: 20px;
+      color: var(--body-text);
+      font-size: 11px;
+      text-align: center;
+    }
+
+
+    /* =================================
+       RESPONSIVE
+    ================================= */
+
+    @media(max-width:700px) {
+      #legacy-comparison .lc-section {
+        padding: 50px 0;
+      }
+
+      #legacy-comparison .lc-hero {
+        min-height: 580px;
+      }
+
+      #legacy-comparison .lc-matrix-header,
+      #legacy-comparison .lc-matrix-trigger {
+        grid-template-columns:
+          minmax(0,1.25fr)
+          repeat(3,minmax(0,1fr));
+        padding: 14px 8px;
+        gap: 4px;
+      }
+
+      #legacy-comparison .lc-matrix-header strong {
+        font-size: 9px;
+      }
+
+      #legacy-comparison .lc-feature-name {
+        font-size: 9px;
+        gap: 4px;
+      }
+
+      #legacy-comparison .lc-feature-value {
+        font-size: 8px;
+      }
+
+      #legacy-comparison .lc-matrix-group {
+        padding-left: 12px;
+      }
+
+      #legacy-comparison .lc-matrix-detail p {
+        padding: 0 12px 18px;
+        font-size: 11px;
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      #legacy-comparison *,
+      #legacy-comparison *:before,
+      #legacy-comparison *:after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
+  
+<!-- =================================
+       04. CAPABILITY MATRIX
+  ================================== -->
+
+  <section class="lc-section lc-matrix-section"
+    id="lc-capabilities">
+
+    <div class="lc-section-heading lc-container lc-reveal">
+      <div class="lc-kicker">03 / TECHNICAL COMPARISON</div>
+
+      <h2 class="lc-heading">
+        Roster Optimization
+        <span class="lc-gradient">Value Proposition</span>
+      </h2>
+
+      <p class="lc-subheading">
+        A closer examination of the technical differences
+        between conventional infrastructure and a modern
+        platform.
+      </p>
+    </div>
+
+
+    <div class="lc-matrix lc-reveal">
+
+      <div class="lc-matrix-header">
+        <div>
+          <strong>CATEGORY</strong>
+        </div>
+        <div>
+          <strong>LEGACY PROCESS</strong>
+        </div>
+        <div>
+          <strong>ENHANCED BY OPTIMIZATION</strong>
+        </div>
+        <div>
+          <strong class="lc-product-heading">IMPROVEMENT</strong>
+        </div>
+      </div>
+
+
+      <!-- GROUP 1 -->
+
+      <div class="lc-matrix-group">
+        GROUP 1
+      </div>
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Planning Users
+          </span>
+          <span class="lc-feature-value lc-limited">16 Users</span>
+          <span class="lc-feature-value lc-good">8 Users</span>
+          <span class="lc-feature-value lc-good">-50%</span>
+        </button>
+
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Planning Days
+          </span>
+          <span class="lc-feature-value lc-limited">16 Days (3 shifts from 0500-2300)</span>
+          <span class="lc-feature-value lc-good">7 Days (One shift 0900-1700)</span>
+          <span class="lc-feature-value lc-good">-56%</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Each Roster Period
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Optimization Run Time
+          </span>
+          <span class="lc-feature-value lc-limited">8 Hours</span>
+          <span class="lc-feature-value lc-good">2 Hours</span>
+          <span class="lc-feature-value lc-good">75%</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Monthly Pairing + Roster
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- GROUP 2 -->
+
+      <div class="lc-matrix-group">
+        GROUP 2
+      </div>
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Productivity Gain
+          </span>
+          <span class="lc-feature-value lc-limited">5.158</span>
+          <span class="lc-feature-value lc-good">5.693</span>
+          <span class="lc-feature-value lc-good">10.37%</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Block hour per Day
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Operational Cost Saving
+          </span>
+          <span class="lc-feature-value lc-limited">$655,847</span>
+          <span class="lc-feature-value lc-good">$594,452</span>
+          <span class="lc-feature-value lc-good">-5.24%</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Monthly Flying allowance, hotel and travel cost
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- GROUP 3 -->
+
+      <div class="lc-matrix-group">
+        GROUP 3
+      </div>
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Fairness Improvement
+          </span>
+          <span class="lc-feature-value lc-limited">51.2%</span>
+          <span class="lc-feature-value lc-good">92.6%</span>
+          <span class="lc-feature-value lc-good">41.4%</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              % of Crew within 10% of Average Monthly Flying Hour
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Planning Robustness
+          </span>
+          <span class="lc-feature-value lc-limited">25%</span>
+          <span class="lc-feature-value lc-good">18%</span>
+          <span class="lc-feature-value lc-good">-7%</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Tracking Disruption Rate
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Crew Generic Request
+          </span>
+          <span class="lc-feature-value lc-limited">20 Crew</span>
+          <span class="lc-feature-value lc-good">200 Crew</span>
+          <span class="lc-feature-value lc-good">x 10</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              By Type, such as no layover, AM or PM pattern etc.
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Crew Specific Request
+          </span>
+          <span class="lc-feature-value lc-limited">1 Request Per Crew</span>
+          <span class="lc-feature-value lc-good">3 Requests Per Crew</span>
+          <span class="lc-feature-value lc-good">x 3</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Detailed flight on date
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Crew Trip Trade
+          </span>
+          <span class="lc-feature-value lc-limited">3 transactions Per Crew</span>
+          <span class="lc-feature-value lc-good">Unlimited Trades</span>
+          <span class="lc-feature-value lc-good">∞</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Duty Swap
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Crew Satisfaction Rate
+          </span>
+          <span class="lc-feature-value lc-limited">62%</span>
+          <span class="lc-feature-value lc-good">83%</span>
+          <span class="lc-feature-value lc-good">21%</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              By Survey crew after implemented PBS, roster fairness enchancement, duty swap etc.
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="lc-matrix-row">
+          <button class="lc-matrix-trigger" type="button"
+            aria-expanded="false">
+            <span class="lc-feature-name">
+              <i>+</i> Crew Absences Rate
+            </span>
+            <span class="lc-feature-value lc-limited">2.1%</span>
+            <span class="lc-feature-value lc-good">0.8%</span>
+            <span class="lc-feature-value lc-good">1.3%</span>
+          </button>
+
+          <div class="lc-matrix-detail">
+            <div class="lc-matrix-detail-inner">
+              <p>
+                After implemented PBS, roster fairness enhancement, duty swap etc.
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+      <div class="lc-matrix-row">
+          <button class="lc-matrix-trigger" type="button"
+            aria-expanded="false">
+            <span class="lc-feature-name">
+              <i>+</i> Disruption Recovery Speed
+            </span>
+            <span class="lc-feature-value lc-limited">3 Hours</span>
+            <span class="lc-feature-value lc-good">1 Hour</span>
+            <span class="lc-feature-value lc-good">66%</span>
+          </button>
+
+          <div class="lc-matrix-detail">
+            <div class="lc-matrix-detail-inner">
+              <p>
+                Adverse Weather Stand-down Crew process time, after implemented automated recovery assistance
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+
+    </div>
+
+
+    <p class="lc-matrix-note">
+      *Feature descriptions are illustrative. Actual capabilities
+      depend on the specific product and legacy system being compared.
+    </p>
+
+  </section>
+
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  function initLegacyComparison() {
+
+    const root = document.getElementById("legacy-comparison");
+
+    if (!root || root.dataset.initialized === "true") return;
+
+    root.dataset.initialized = "true";
+
+    /* =================================
+       01. SCROLL REVEAL
+    ================================= */
+
+    const revealElements = root.querySelectorAll(".lc-reveal");
+
+    if ("IntersectionObserver" in window) {
+
+      const revealObserver = new IntersectionObserver(
+        function(entries) {
+
+          entries.forEach(function(entry) {
+
+            if (entry.isIntersecting) {
+              entry.target.classList.add("lc-visible");
+            } else {
+              entry.target.classList.remove("lc-visible");
+            }
+
+          });
+
+        },
+        {
+          threshold: 0.12,
+          rootMargin: "0px 0px -35px 0px"
+        }
+      );
+
+      revealElements.forEach(function(element) {
+        revealObserver.observe(element);
+      });
+
+    } else {
+
+      revealElements.forEach(function(element) {
+        element.classList.add("lc-visible");
+      });
+
+    }
+
+    /* =================================
+       04. EXPANDABLE COMPARISON MATRIX
+    ================================= */
+
+    const matrixRows = root.querySelectorAll(".lc-matrix-row");
+
+    matrixRows.forEach(function(row) {
+
+      const trigger = row.querySelector(".lc-matrix-trigger");
+
+      if (!trigger) return;
+
+      trigger.addEventListener("click", function() {
+
+        const isOpen = row.classList.contains("open");
+
+        // Close all other rows.
+        matrixRows.forEach(function(otherRow) {
+
+          otherRow.classList.remove("open");
+
+          const otherTrigger = otherRow.querySelector(
+            ".lc-matrix-trigger"
+          );
+
+          if (otherTrigger) {
+            otherTrigger.setAttribute("aria-expanded", "false");
+          }
+
+        });
+
+        // Toggle selected row.
+        if (!isOpen) {
+
+          row.classList.add("open");
+
+          trigger.setAttribute("aria-expanded", "true");
+
+        }
+
+      });
+
+    });
+
+
+    /* =================================
+       05. INTERNAL NAVIGATION
+    ================================= */
+
+    root.querySelectorAll('a[href^="#lc-"]').forEach(function(link) {
+
+      link.addEventListener("click", function(event) {
+
+        const target = root.querySelector(
+          link.getAttribute("href")
+        );
+
+        if (target) {
+
+          event.preventDefault();
+
+          target.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+
+        }
+
+      });
+
+    });
+
+  }
+
+
+  // Initialize after the HTML module is ready.
+  if (document.readyState === "loading") {
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      initLegacyComparison,
+      { once: true }
+    );
+
+  } else {
+
+    initLegacyComparison();
+
+  }
+
+})();
+</script>

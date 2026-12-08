@@ -1,0 +1,437 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<div id="rms-intro">
+  <div class="rms-intro-bg"></div>
+  <div class="rms-intro-overlay"></div>
+
+  <div class="rms-intro-content">
+    <div class="rms-intro-eyebrow">
+      INTRODUCING RMS
+    </div>
+
+    <h1 class="rms-intro-title">
+      Polaris Resource Management Solution
+    </h1>
+
+    <p class="rms-intro-description">
+      Real-time ground resource planning for airports and ground handlers.
+    </p>
+
+     
+    <a
+      href="https://rois.ca/polaris-rms-draft#d1322cef-cd14-4403-90d9-2ad26102d943"
+      target="_top"
+      class="rms-intro-button"
+    >
+      EXPLORE RMS
+      <span>→</span>
+    </a>
+    
+
+  </div>
+
+  <div class="rms-intro-scroll">
+    <span class="rms-scroll-line"></span>
+    <span>SCROLL TO DISCOVER</span>
+  </div>
+</div>
+
+<style>
+/* =================================
+   RMS INTRODUCTION SECTION
+================================= */
+
+#rms-intro {
+  /* Adjustable parameters */
+  /*--bg-image: url("https://images.unsplash.com/photo-1518770660439-4636190af475?w=2400");*/
+  --bg-image: url("https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/london-726443.jpg/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m");
+  --overlay-opacity: 0.58;
+  --title-size: 68px;
+  --content-width: 1000px;
+
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 620px;
+  overflow: hidden;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: #101c30;
+  color: #ffffff;
+  isolation: isolate;
+}
+
+/* BACKGROUND IMAGE */
+
+#rms-intro .rms-intro-bg {
+  position: absolute;
+  inset: -5%;
+
+  background-image: var(--bg-image);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+
+  z-index: -3;
+
+  transform: scale(1.05);
+  will-change: transform;
+}
+
+/* DARK OVERLAY */
+
+/* FEATHERED IMAGE EDGE TRANSITION */
+
+#rms-intro .rms-intro-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+
+  background:
+    /* Top fade */
+    linear-gradient(
+      to bottom,
+      #101c30 0%,
+      rgba(16, 28, 48, 0.65) 9%,
+      transparent 30%
+    ),
+
+    /* Bottom fade */
+    linear-gradient(
+      to top,
+      #101c30 0%,
+      rgba(16, 28, 48, 0.75) 10%,
+      transparent 35%
+    ),
+
+    /* Left fade */
+    linear-gradient(
+      to right,
+      #101c30 0%,
+      rgba(16, 28, 48, 0.7) 8%,
+      transparent 28%
+    ),
+
+    /* Right fade */
+    linear-gradient(
+      to left,
+      #101c30 0%,
+      rgba(16, 28, 48, 0.7) 8%,
+      transparent 28%
+    ),
+
+    /* Overall image darkening */
+    linear-gradient(
+      rgba(5, 15, 30, var(--overlay-opacity)),
+      rgba(5, 15, 30, var(--overlay-opacity))
+    );
+}
+
+/* SOFT EDGE BLENDING */
+
+#rms-intro {
+  background: #101c30;
+  overflow: hidden;
+}
+
+#rms-intro .rms-intro-bg {
+  transform: scale(1.08);
+}
+
+/* CONTENT */
+
+#rms-intro .rms-intro-content {
+  position: relative;
+  z-index: 2;
+
+  width: 90%;
+  max-width: var(--content-width);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  padding: 40px 20px;
+
+  animation: rmsIntroReveal 1.2s ease both;
+}
+
+/* EYEBROW */
+
+#rms-intro .rms-intro-eyebrow {
+  font-family: 'Roboto', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 4px;
+
+  color: #8cbfff;
+  margin-bottom: 28px;
+}
+
+/* MAIN HEADING */
+
+#rms-intro .rms-intro-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: var(--title-size);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -2px;
+
+  color: #ffffff;
+
+  margin: 0;
+  max-width: 100%;
+
+  text-shadow: 0 3px 25px rgba(0,0,0,0.25);
+}
+
+/* DESCRIPTION */
+
+#rms-intro .rms-intro-description {
+  max-width: 650px;
+
+  font-family: 'Roboto', sans-serif;
+  font-size: 18px;
+  line-height: 1.7;
+  font-weight: 400;
+
+  color: rgba(255,255,255,0.85);
+
+  margin: 28px 0 35px;
+}
+
+/* CTA BUTTON */
+
+#rms-intro .rms-intro-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+
+  padding: 16px 28px;
+
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: 2px;
+
+  background-color: transparent;
+  color: #ffffff;
+  text-decoration: none;
+
+  font-family: 'Roboto', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+
+  transition:
+    background 0.35s ease,
+    border-color 0.35s ease,
+    transform 0.35s ease;
+}
+
+#rms-intro .rms-intro-button span {
+  font-size: 18px;
+  transition: transform 0.35s ease;
+}
+
+#rms-intro .rms-intro-button:hover {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-3px);
+}
+
+#rms-intro .rms-intro-button:hover span {
+  transform: translateX(5px);
+}
+
+/* SCROLL INDICATOR */
+
+#rms-intro .rms-intro-scroll {
+  position: absolute;
+  bottom: 35px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+
+  color: rgba(255,255,255,0.8);
+
+  z-index: 3;
+}
+
+#rms-intro .rms-scroll-line {
+  width: 1px;
+  height: 35px;
+
+  background: rgba(255,255,255,0.8);
+
+  transform-origin: top;
+  animation: rmsScrollPulse 2s ease-in-out infinite;
+}
+
+/* ANIMATIONS */
+
+@keyframes rmsIntroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rmsScrollPulse {
+  0%, 100% {
+    transform: scaleY(0.5);
+    opacity: 0.4;
+  }
+
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 768px) {
+
+  #rms-intro {
+    height: 85vh;
+    min-height: 560px;
+
+    --title-size: 42px;
+  }
+
+  #rms-intro .rms-intro-title {
+    letter-spacing: -1px;
+    line-height: 1.18;
+  }
+
+  #rms-intro .rms-intro-description {
+    font-size: 15px;
+    max-width: 95%;
+    margin: 22px 0 28px;
+  }
+
+  #rms-intro .rms-intro-eyebrow {
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 22px;
+  }
+
+  #rms-intro .rms-intro-scroll {
+    bottom: 22px;
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 400px) {
+  #rms-intro {
+    --title-size: 34px;
+  }
+}
+
+/* REDUCED MOTION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  #rms-intro *,
+  #rms-intro *::before,
+  #rms-intro *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+</style>
+
+<script>
+(function () {
+
+  const intro = document.getElementById("rms-intro");
+
+  if (!intro) return;
+
+  const bg = intro.querySelector(".rms-intro-bg");
+
+  /* Subtle background parallax */
+
+  let ticking = false;
+
+  function updateParallax() {
+
+    if (ticking) return;
+
+    ticking = true;
+
+    requestAnimationFrame(function () {
+
+      const rect = intro.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+
+      if (rect.bottom > 0 && rect.top < windowHeight) {
+
+        const progress =
+          (windowHeight - rect.top) /
+          (windowHeight + rect.height);
+
+        const offset = (progress - 0.5) * 30;
+
+        bg.style.transform =
+          "scale(1.05) translateY(" + offset + "px)";
+      }
+
+      ticking = false;
+
+    });
+  }
+
+  window.addEventListener("scroll", updateParallax, {
+    passive: true
+  });
+
+  window.addEventListener("resize", updateParallax);
+
+  updateParallax();
+
+  /* Smooth CTA scrolling */
+
+  const button = intro.querySelector(".rms-intro-button");
+
+  button.addEventListener("click", function (event) {
+
+    const target = document.querySelector(
+      button.getAttribute("href")
+    );
+
+    if (target) {
+      event.preventDefault();
+
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+  });
+
+
+})();
+</script>

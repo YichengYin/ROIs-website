@@ -1,0 +1,973 @@
+<div id="legacy-comparison">
+
+  <style>
+    #legacy-comparison {
+      --bg: #07111f;
+      --panel: #0d1b2d;
+      --panel2: #12243a;
+      --blue: #398bff;
+      --cyan: #55d6ed;
+      --white: #f3f7ff;
+      --muted: #91a2b9;
+      --line: rgba(160,190,230,.16);
+      --green: #50dfad;
+      --red: #f18c91;
+      width: 100%;
+      color: var(--white);
+      background: var(--bg);
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: clip;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    #legacy-comparison * {
+      box-sizing: border-box;
+    }
+
+    #legacy-comparison button {
+      font: inherit;
+    }
+
+    #legacy-comparison .lc-container {
+      width: min(1200px, 90%);
+      margin: auto;
+    }
+
+    #legacy-comparison .lc-kicker {
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+
+    #legacy-comparison .lc-heading {
+      font-size: clamp(34px, 5vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -2px;
+      font-weight: 700;
+      margin: 16px 0;
+    }
+
+    #legacy-comparison .lc-subheading {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+      max-width: 660px;
+    }
+
+    #legacy-comparison .lc-gradient {
+      background: linear-gradient(100deg, #ffffff, #69baff, #54dfeb);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    #legacy-comparison .lc-section {
+      padding: 110px 0;
+      position: relative;
+    }
+
+    #legacy-comparison .lc-section-heading {
+      text-align: center;
+      margin-bottom: 58px;
+    }
+
+    #legacy-comparison .lc-section-heading .lc-subheading {
+      margin: 0 auto;
+    }
+
+    #legacy-comparison .lc-reveal {
+      opacity: 0;
+      transform: translateY(45px) scale(.98);
+      transition:
+        opacity .85s ease,
+        transform .85s cubic-bezier(.2,.7,.2,1);
+    }
+
+    #legacy-comparison .lc-reveal.lc-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* =================================
+       02. BEFORE / AFTER TRANSFORMATION
+    ================================= */
+
+    #legacy-comparison .lc-transform {
+      padding: 0;
+      min-height: 180vh;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 50%,
+          rgba(32,101,177,.12), transparent 65%),
+        #081422;
+    }
+
+    #legacy-comparison .lc-transform-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100svh;
+      min-height: 570px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 55px 0;
+      overflow: hidden;
+    }
+
+    #legacy-comparison .lc-transform-heading {
+      text-align: center;
+      margin-bottom: 35px;
+      position: relative;
+      z-index: 2;
+    }
+
+    #legacy-comparison .lc-transform-heading h2 {
+      font-size: clamp(28px,4vw,48px);
+      margin: 12px 0;
+      letter-spacing: -1.5px;
+    }
+
+    #legacy-comparison .lc-transform-grid {
+      width: min(1100px,90%);
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      position: relative;
+      align-items: stretch;
+    }
+
+    #legacy-comparison .lc-transform-card {
+      min-width: 0;
+      padding: 25px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(13,27,45,.94);
+      transition:
+        border-color .3s,
+        box-shadow .3s,
+        opacity .2s;
+      position: relative;
+    }
+
+    #legacy-comparison .lc-transform-card.lc-legacy {
+      transform: translateX(var(--legacy-x, 0px));
+      opacity: var(--legacy-opacity, 1);
+    }
+
+    #legacy-comparison .lc-transform-card.lc-modern {
+      transform: translateX(var(--modern-x, 0px));
+      border-color: rgba(57,139,255,.4);
+    }
+
+    #legacy-comparison .lc-transform-progress span {
+      display: block;
+      height: 100%;
+      width: 100%;
+      transform: scaleX(var(--progress, 0));
+      transform-origin: left;
+      background: linear-gradient(90deg,var(--blue),var(--cyan));
+    }
+
+    #legacy-comparison .lc-transform-card h3 {
+      font-size: 23px;
+      margin: 10px 0 5px;
+    }
+
+    #legacy-comparison .lc-transform-card p {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0 0 20px;
+    }
+
+    #legacy-comparison .lc-status {
+      display: inline-block;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 3px;
+    }
+
+    #legacy-comparison .lc-status-old {
+      color: #e9a6a8;
+      background: rgba(220,90,100,.12);
+    }
+
+    #legacy-comparison .lc-status-new {
+      color: var(--green);
+      background: rgba(80,223,173,.12);
+    }
+
+    #legacy-comparison .lc-transform-points {
+      margin-top: 17px;
+      display: grid;
+      gap: 10px;
+    }
+
+    #legacy-comparison .lc-transform-point {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: #b7c6d8;
+      font-size: 12px;
+    }
+
+    #legacy-comparison .lc-point-icon {
+      width: 21px;
+      height: 21px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 50%;
+      font-size: 11px;
+    }
+
+    #legacy-comparison .lc-legacy .lc-point-icon {
+      color: var(--red);
+      background: rgba(220,90,100,.12);
+    }
+
+    #legacy-comparison .lc-modern .lc-point-icon {
+      color: var(--green);
+      background: rgba(80,223,173,.12);
+    }
+
+    #legacy-comparison .lc-transform-progress {
+      width: min(400px,70%);
+      height: 3px;
+      margin: 30px auto 0;
+      background: rgba(255,255,255,.12);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    #legacy-comparison .lc-transform-progress span {
+      display: block;
+      height: 100%;
+      width: calc(var(--progress,0) * 100%);
+      background: linear-gradient(90deg,var(--blue),var(--cyan));
+    }
+
+    #legacy-comparison .lc-transform-hint {
+      text-align: center;
+      color: #778ba4;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      margin-top: 13px;
+    }
+
+    /* =================================
+       SHARED MOCK INTERFACE
+    ================================= */
+
+    #legacy-comparison .lc-mock {
+      width: 100%;
+      min-height: 260px;
+      padding: 17px;
+      background: #111d2c;
+      border: 1px solid rgba(180,205,240,.15);
+      border-radius: 9px;
+      overflow: hidden;
+      color: #e8effa;
+      font-size: 10px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+
+    #legacy-comparison .lc-mock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 13px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      margin-bottom: 15px;
+    }
+
+    #legacy-comparison .lc-mock-brand {
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: .5px;
+    }
+
+    #legacy-comparison .lc-mock-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    #legacy-comparison .lc-mock-dots i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #657b96;
+    }
+
+    #legacy-comparison .lc-mock-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 8px;
+    }
+
+    #legacy-comparison .lc-mock-card {
+      min-height: 67px;
+      background: #1a2a3d;
+      padding: 10px;
+      border-radius: 5px;
+    }
+
+    #legacy-comparison .lc-mock-card span {
+      display: block;
+      color: #90a6c0;
+      font-size: 9px;
+    }
+
+    #legacy-comparison .lc-mock-card strong {
+      display: block;
+      font-size: 18px;
+      margin-top: 8px;
+    }
+
+    #legacy-comparison .lc-mock-chart {
+      height: 95px;
+      margin-top: 12px;
+      padding: 12px 8px 5px;
+      display: flex;
+      align-items: end;
+      gap: 8px;
+      border-radius: 5px;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 22px,
+          rgba(255,255,255,.06) 23px
+        ),
+        #15273a;
+    }
+
+    #legacy-comparison .lc-mock-chart i {
+      flex: 1;
+      border-radius: 3px 3px 0 0;
+      background: #3286db;
+      min-width: 5px;
+    }
+
+    #legacy-comparison .lc-mock-chart i:nth-child(1) { height: 30%; }
+    #legacy-comparison .lc-mock-chart i:nth-child(2) { height: 48%; }
+    #legacy-comparison .lc-mock-chart i:nth-child(3) { height: 42%; }
+    #legacy-comparison .lc-mock-chart i:nth-child(4) { height: 70%; }
+    #legacy-comparison .lc-mock-chart i:nth-child(5) { height: 56%; }
+    #legacy-comparison .lc-mock-chart i:nth-child(6) { height: 85%; }
+    #legacy-comparison .lc-mock-chart i:nth-child(7) { height: 95%; }
+
+    /* =================================
+       RESPONSIVE
+    ================================= */
+
+    @media(max-width:700px) {
+      #legacy-comparison .lc-section {
+        padding: 75px 0;
+      }
+
+      #legacy-comparison .lc-hero {
+        min-height: 580px;
+      }
+
+      #legacy-comparison .lc-transform {
+        min-height: 155vh;
+      }
+
+      #legacy-comparison .lc-transform-stage {
+        min-height: 650px;
+        padding: 25px 0;
+      }
+
+      #legacy-comparison .lc-transform-heading {
+        margin-bottom: 18px;
+      }
+
+      #legacy-comparison .lc-transform-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        width: 90%;
+      }
+
+      #legacy-comparison .lc-transform-card {
+        padding: 17px;
+      }
+
+      #legacy-comparison .lc-transform-card h3 {
+        font-size: 18px;
+      }
+
+      #legacy-comparison .lc-transform-card p {
+        margin-bottom: 12px;
+      }
+
+      #legacy-comparison .lc-transform-points {
+        gap: 6px;
+      }
+
+      #legacy-comparison .lc-transform-point {
+        font-size: 10px;
+      }
+
+      #legacy-comparison .lc-transform-card .lc-mock {
+        display: none;
+      }
+
+      #legacy-comparison .lc-slide-visual {
+        grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 18px;
+      }
+
+      #legacy-comparison .lc-slide-panel .lc-mock {
+        height: 210px;
+        min-height: 210px;
+      }
+
+      #legacy-comparison .lc-slide-description {
+        grid-template-columns: 1fr;
+        padding: 20px;
+        gap: 5px;
+      }
+
+      #legacy-comparison .lc-slide-number {
+        display: none;
+      }
+
+      #legacy-comparison .lc-gallery-toolbar {
+        align-items: flex-start;
+      }
+
+      #legacy-comparison .lc-gallery-instruction {
+        max-width: 190px;
+        line-height: 1.6;
+      }
+
+      #legacy-comparison .lc-matrix-header,
+      #legacy-comparison .lc-matrix-trigger {
+        grid-template-columns: minmax(0,1.3fr) .85fr .85fr;
+        padding: 15px 10px;
+        gap: 5px;
+      }
+
+      #legacy-comparison .lc-matrix-header strong {
+        font-size: 10px;
+      }
+
+      #legacy-comparison .lc-feature-name {
+        font-size: 10px;
+        gap: 5px;
+      }
+
+      #legacy-comparison .lc-feature-value {
+        font-size: 9px;
+      }
+
+      #legacy-comparison .lc-matrix-group {
+        padding-left: 12px;
+      }
+
+      #legacy-comparison .lc-matrix-detail p {
+        padding: 0 12px 18px;
+        font-size: 11px;
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      #legacy-comparison *,
+      #legacy-comparison *:before,
+      #legacy-comparison *:after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+
+
+    </style>
+
+
+  <!-- =================================
+       02. BEFORE / AFTER
+  ================================== -->
+
+  <section class="lc-transform"
+    id="lc-transformation">
+
+    <div class="lc-transform-stage" id="lc-transform-stage">
+
+      <div class="lc-transform-heading lc-container">
+        <div class="lc-kicker">01 / THE TRANSFORMATION</div>
+        <h2>
+          From traditional limitations
+          <span class="lc-gradient">to modern capabilities.</span>
+        </h2>
+        <p class="lc-subheading">
+          Two approaches. One fundamental difference.
+          Explore the transition from legacy workflows
+          to a more integrated platform.
+        </p>
+      </div>
+
+      <div class="lc-transform-grid">
+
+        <!-- LEGACY -->
+
+        <div class="lc-transform-card lc-legacy">
+
+          <span class="lc-status lc-status-old">
+            TRADITIONAL SYSTEM
+          </span>
+
+          <h3>Legacy Architecture</h3>
+
+          <p>Traditional infrastructure and workflows.</p>
+
+          <div class="lc-mock">
+            <div class="lc-mock-top">
+              <span class="lc-mock-brand">SYSTEM / 01</span>
+              <div class="lc-mock-dots">
+                <i></i><i></i><i></i>
+              </div>
+            </div>
+
+            <div class="lc-mock-grid">
+              <div class="lc-mock-card">
+                <span>DATA SOURCE A</span>
+                <strong>—</strong>
+              </div>
+              <div class="lc-mock-card">
+                <span>DATA SOURCE B</span>
+                <strong>—</strong>
+              </div>
+              <div class="lc-mock-card">
+                <span>REPORTING</span>
+                <strong>...</strong>
+              </div>
+            </div>
+
+            <div class="lc-mock-chart">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+
+          <div class="lc-transform-points">
+            <div class="lc-transform-point">
+              <span class="lc-point-icon">×</span>
+              Fragmented information
+            </div>
+            <div class="lc-transform-point">
+              <span class="lc-point-icon">×</span>
+              Manual workflows
+            </div>
+            <div class="lc-transform-point">
+              <span class="lc-point-icon">×</span>
+              Limited flexibility
+            </div>
+          </div>
+
+        </div>
+
+
+        <!-- MODERN -->
+
+        <div class="lc-transform-card lc-modern">
+
+          <span class="lc-status lc-status-new">
+            MODERN SOLUTION
+          </span>
+
+          <h3>Connected Architecture</h3>
+
+          <p>A unified and adaptable environment.</p>
+
+          <div class="lc-mock">
+            <div class="lc-mock-top">
+              <span class="lc-mock-brand">PLATFORM / 01</span>
+              <div class="lc-mock-dots">
+                <i></i><i></i><i></i>
+              </div>
+            </div>
+
+            <div class="lc-mock-grid">
+              <div class="lc-mock-card">
+                <span>INTEGRATION</span>
+                <strong style="color:#50dfad">✓</strong>
+              </div>
+              <div class="lc-mock-card">
+                <span>AUTOMATION</span>
+                <strong style="color:#50dfad">✓</strong>
+              </div>
+              <div class="lc-mock-card">
+                <span>ANALYTICS</span>
+                <strong style="color:#50dfad">✓</strong>
+              </div>
+            </div>
+
+            <div class="lc-mock-chart">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+
+          <div class="lc-transform-points">
+            <div class="lc-transform-point">
+              <span class="lc-point-icon">✓</span>
+              Centralized information
+            </div>
+            <div class="lc-transform-point">
+              <span class="lc-point-icon">✓</span>
+              Automated workflows
+            </div>
+            <div class="lc-transform-point">
+              <span class="lc-point-icon">✓</span>
+              Flexible integration
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="lc-transform-progress">
+        <span></span>
+      </div>
+
+      <div class="lc-transform-hint">
+        SCROLL TO EXPLORE THE TRANSFORMATION
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  function initLegacyComparison() {
+
+    const root = document.getElementById("legacy-comparison");
+
+    if (!root || root.dataset.initialized === "true") return;
+
+    root.dataset.initialized = "true";
+
+    /* =================================
+       01. SCROLL REVEAL
+    ================================= */
+
+    const revealElements = root.querySelectorAll(".lc-reveal");
+
+    if ("IntersectionObserver" in window) {
+
+      const revealObserver = new IntersectionObserver(
+        function(entries) {
+
+          entries.forEach(function(entry) {
+
+            if (entry.isIntersecting) {
+              entry.target.classList.add("lc-visible");
+            } else {
+              entry.target.classList.remove("lc-visible");
+            }
+
+          });
+
+        },
+        {
+          threshold: 0.12,
+          rootMargin: "0px 0px -35px 0px"
+        }
+      );
+
+      revealElements.forEach(function(element) {
+        revealObserver.observe(element);
+      });
+
+    } else {
+
+      revealElements.forEach(function(element) {
+        element.classList.add("lc-visible");
+      });
+
+    }
+
+
+    /* =================================
+       02. BEFORE / AFTER SCROLL
+    ================================= */
+
+    const transformSection = root.querySelector(".lc-transform");
+    const transformStage = root.querySelector(".lc-transform-stage");
+
+    let transformTicking = false;
+
+    function updateTransformation() {
+
+      if (!transformSection || !transformStage) return;
+
+      const rect = transformSection.getBoundingClientRect();
+
+      const scrollDistance = transformSection.offsetHeight - window.innerHeight;
+
+      if (scrollDistance <= 0) return;
+
+      let progress = -rect.top / scrollDistance;
+
+      progress = Math.max(0, Math.min(1, progress));
+
+      transformStage.style.setProperty("--progress", progress);
+
+      transformStage.style.setProperty(
+        "--legacy-x", (-12 * progress) + "px"
+      );
+
+      transformStage.style.setProperty(
+        "--legacy-opacity", 1 - progress * 0.12
+      );
+
+      transformStage.style.setProperty(
+        "--modern-x", ((1 - progress) * 12) + "px"
+      );
+
+      transformTicking = false;
+    }
+
+    function requestTransformUpdate() {
+
+      if (!transformTicking) {
+
+        window.requestAnimationFrame(updateTransformation);
+
+        transformTicking = true;
+      }
+    }
+
+    window.addEventListener("scroll", requestTransformUpdate, {
+      passive: true
+    });
+
+    window.addEventListener("resize", requestTransformUpdate);
+
+    updateTransformation();
+
+
+    /* =================================
+       03. HORIZONTAL FEATURE GALLERY
+    ================================= */
+
+    const gallery = root.querySelector(".lc-gallery-track");
+    const slides = Array.from(root.querySelectorAll(".lc-slide"));
+
+    const previous = root.querySelector(".lc-prev");
+    const next = root.querySelector(".lc-next");
+
+    const dots = Array.from(
+      root.querySelectorAll(".lc-gallery-dot")
+    );
+
+    const currentNumber = root.querySelector(".lc-current");
+
+    let activeSlide = 0;
+
+    function goToSlide(index) {
+
+      if (!gallery || !slides.length) return;
+
+      activeSlide = Math.max(
+        0,
+        Math.min(index, slides.length - 1)
+      );
+
+      gallery.scrollTo({
+        left: slides[activeSlide].offsetLeft - slides[0].offsetLeft,
+        behavior: "smooth"
+      });
+
+      updateGalleryControls();
+    }
+
+    function updateGalleryControls() {
+
+      if (currentNumber) {
+        currentNumber.textContent =
+          String(activeSlide + 1).padStart(2, "0");
+      }
+
+      dots.forEach(function(dot, index) {
+        dot.classList.toggle("active", index === activeSlide);
+      });
+
+      if (previous) {
+        previous.disabled = activeSlide === 0;
+        previous.style.opacity = activeSlide === 0 ? ".4" : "1";
+      }
+
+      if (next) {
+        next.disabled = activeSlide === slides.length - 1;
+        next.style.opacity =
+          activeSlide === slides.length - 1 ? ".4" : "1";
+      }
+    }
+
+    if (previous) {
+      previous.addEventListener("click", function() {
+        goToSlide(activeSlide - 1);
+      });
+    }
+
+    if (next) {
+      next.addEventListener("click", function() {
+        goToSlide(activeSlide + 1);
+      });
+    }
+
+    dots.forEach(function(dot, index) {
+
+      dot.addEventListener("click", function() {
+        goToSlide(index);
+      });
+
+    });
+
+    if ("IntersectionObserver" in window && gallery) {
+
+      const slideObserver = new IntersectionObserver(
+        function(entries) {
+
+          let bestSlide = null;
+          let bestRatio = 0;
+
+          entries.forEach(function(entry) {
+
+            if (entry.isIntersecting &&
+                entry.intersectionRatio > bestRatio) {
+
+              bestRatio = entry.intersectionRatio;
+              bestSlide = slides.indexOf(entry.target);
+
+            }
+
+          });
+
+          if (bestSlide !== null && bestSlide >= 0) {
+
+            activeSlide = bestSlide;
+            updateGalleryControls();
+
+          }
+
+        },
+        {
+          root: gallery,
+          threshold: [0.3, 0.5, 0.7]
+        }
+      );
+
+      slides.forEach(function(slide) {
+        slideObserver.observe(slide);
+      });
+
+    }
+
+    updateGalleryControls();
+
+
+    /* =================================
+       04. EXPANDABLE COMPARISON MATRIX
+    ================================= */
+
+    const matrixRows = root.querySelectorAll(".lc-matrix-row");
+
+    matrixRows.forEach(function(row) {
+
+      const trigger = row.querySelector(".lc-matrix-trigger");
+
+      if (!trigger) return;
+
+      trigger.addEventListener("click", function() {
+
+        const isOpen = row.classList.contains("open");
+
+        // Close all other rows.
+        matrixRows.forEach(function(otherRow) {
+
+          otherRow.classList.remove("open");
+
+          const otherTrigger = otherRow.querySelector(
+            ".lc-matrix-trigger"
+          );
+
+          if (otherTrigger) {
+            otherTrigger.setAttribute("aria-expanded", "false");
+          }
+
+        });
+
+        // Toggle selected row.
+        if (!isOpen) {
+
+          row.classList.add("open");
+
+          trigger.setAttribute("aria-expanded", "true");
+
+        }
+
+      });
+
+    });
+
+
+    /* =================================
+       05. INTERNAL NAVIGATION
+    ================================= */
+
+    root.querySelectorAll('a[href^="#lc-"]').forEach(function(link) {
+
+      link.addEventListener("click", function(event) {
+
+        const target = root.querySelector(
+          link.getAttribute("href")
+        );
+
+        if (target) {
+
+          event.preventDefault();
+
+          target.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+
+        }
+
+      });
+
+    });
+
+  }
+
+
+  // Initialize after the HTML module is ready.
+  if (document.readyState === "loading") {
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      initLegacyComparison,
+      { once: true }
+    );
+
+  } else {
+
+    initLegacyComparison();
+
+  }
+
+})();
+</script>

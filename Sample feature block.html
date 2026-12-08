@@ -1,0 +1,179 @@
+<!-- Load Montserrat from Google Fonts -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ROIs Feature Block */
+
+/* Title font */
+.rois-feature__title {
+  font-family: 'Montserrat', sans-serif;
+  color: #153653;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.2;
+  font-weight: 700;
+  margin: 0 0 20px;
+}
+
+/* Body text font */
+.rois-feature__text {
+  font-family: 'Roboto', sans-serif;
+  color: #566575;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* Eyebrow font */
+.rois-feature__eyebrow {
+  font-family: 'Montserrat', sans-serif;
+  color: #1479bd;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+}
+
+.rois-feature {
+  width: 100%;
+  padding: 48px 24px;
+  background: #f6f8fb;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.rois-feature *,
+.rois-feature *::before,
+.rois-feature *::after {
+  box-sizing: border-box;
+}
+
+.rois-feature__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  align-items: center;
+  gap: 48px;
+}
+
+/* Left text area */
+.rois-feature__content {
+  padding: 12px 0;
+}
+
+.rois-feature__eyebrow {
+  color: #1479bd;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+}
+
+.rois-feature__title {
+  color: #153653;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.2;
+  font-weight: 700;
+  margin: 0 0 20px;
+}
+
+.rois-feature__text {
+  color: #566575;
+  font-size: 16px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* Right image area */
+.rois-feature__media {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e8eef4;
+  box-shadow: 0 8px 24px rgba(17, 48, 75, 0.10);
+}
+
+.rois-feature__media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+/* Mobile layout */
+@media (max-width: 767px) {
+  .rois-feature {
+    padding: 32px 18px;
+  }
+
+  .rois-feature__inner {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+
+  .rois-feature__title {
+    font-size: 28px;
+  }
+
+  .rois-feature__text {
+    font-size: 15px;
+  }
+
+  .rois-feature__media img {
+    aspect-ratio: 16 / 10;
+  }
+}
+</style>
+
+<section class="rois-feature"
+         aria-labelledby="rois-feature-title">
+
+  <div class="rois-feature__inner">
+
+    <!-- LEFT: TITLE AND DESCRIPTION -->
+    <div class="rois-feature__content">
+
+      <p class="rois-feature__eyebrow">
+        ROIs Technology
+      </p>
+
+      <h2 class="rois-feature__title"
+          id="rois-feature-title">
+        Smarter Operations, Better Decisions
+      </h2>
+
+      <p class="rois-feature__text">
+        ROIs combines aviation expertise, intelligent
+        optimization, and data-driven technology to help
+        airlines, airports, and ground handlers manage
+        their operations more effectively. Through
+        integrated solutions for crew, ground resource,
+        and fare management, we help organizations
+        improve efficiency, optimize resources, and
+        make informed operational decisions.
+      </p>
+
+    </div>
+
+    <!-- RIGHT: IMAGE -->
+    <div class="rois-feature__media">
+
+      <img
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Forecast%20Manager%402x-1078a0b.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:1200,cg:true"
+        alt="ROIs Technology showcasing intelligent aviation solutions"
+        loading="lazy"
+        decoding="async"
+      />
+
+    </div>
+
+  </div>
+</section>

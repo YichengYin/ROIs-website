@@ -1,0 +1,1789 @@
+
+<div id="legacy-comparison">
+
+  <style>
+    #legacy-comparison {
+      --bg: #07111f;
+      --panel: #0d1b2d;
+      --panel2: #12243a;
+      --blue: #398bff;
+      --cyan: #55d6ed;
+      --white: #f3f7ff;
+      --muted: #91a2b9;
+      --line: rgba(160,190,230,.16);
+      --green: #50dfad;
+      --red: #f18c91;
+      width: 100%;
+      color: var(--white);
+      background: var(--bg);
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: clip;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    #legacy-comparison * {
+      box-sizing: border-box;
+    }
+
+    #legacy-comparison button {
+      font: inherit;
+    }
+
+    #legacy-comparison .lc-container {
+      width: min(1200px, 90%);
+      margin: auto;
+    }
+
+    #legacy-comparison .lc-kicker {
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+
+    #legacy-comparison .lc-heading {
+      font-size: clamp(34px, 5vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -2px;
+      font-weight: 700;
+      margin: 16px 0;
+    }
+
+    #legacy-comparison .lc-subheading {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+      max-width: 660px;
+    }
+
+    #legacy-comparison .lc-gradient {
+      background: linear-gradient(100deg, #ffffff, #69baff, #54dfeb);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    #legacy-comparison .lc-section {
+      padding: 110px 0;
+      position: relative;
+    }
+
+    #legacy-comparison .lc-section-heading {
+      text-align: center;
+      margin-bottom: 58px;
+    }
+
+    #legacy-comparison .lc-section-heading .lc-subheading {
+      margin: 0 auto;
+    }
+
+    #legacy-comparison .lc-reveal {
+      opacity: 0;
+      transform: translateY(45px) scale(.98);
+      transition:
+        opacity .85s ease,
+        transform .85s cubic-bezier(.2,.7,.2,1);
+    }
+
+    #legacy-comparison .lc-reveal.lc-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* =================================
+       01. INTRODUCTION
+    ================================= */
+
+    #legacy-comparison .lc-hero {
+      min-height: 660px;
+      display: flex;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      padding: 110px 0 90px;
+      background:
+        radial-gradient(ellipse at 50% 30%,
+          rgba(39,119,210,.20), transparent 55%),
+        linear-gradient(180deg, #09172a, #07111f);
+    }
+
+    #legacy-comparison .lc-hero-content {
+      position: relative;
+      z-index: 2;
+      width: min(850px, 90%);
+      margin: auto;
+    }
+
+    #legacy-comparison .lc-hero .lc-heading {
+      font-size: clamp(42px, 7vw, 78px);
+      margin: 22px 0;
+    }
+
+    #legacy-comparison .lc-hero .lc-subheading {
+      margin: auto;
+    }
+
+    #legacy-comparison .lc-hero-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 25px;
+      margin-top: 35px;
+      color: white;
+      text-decoration: none;
+      background: linear-gradient(110deg, #2475df, #299fc6);
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      transition: transform .3s, box-shadow .3s;
+    }
+
+    #legacy-comparison .lc-hero-button:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 35px rgba(40,140,255,.3);
+    }
+
+    #legacy-comparison .lc-hero-decoration {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      border: 1px solid rgba(72,156,255,.12);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%);
+      pointer-events: none;
+    }
+
+    #legacy-comparison .lc-hero-decoration:before,
+    #legacy-comparison .lc-hero-decoration:after {
+      content: "";
+      position: absolute;
+      inset: 45px;
+      border: 1px solid rgba(72,156,255,.1);
+      border-radius: 50%;
+    }
+
+    #legacy-comparison .lc-hero-decoration:after {
+      inset: 95px;
+    }
+
+    /* =================================
+       SHARED MOCK INTERFACE
+    ================================= */
+
+    #legacy-comparison .lc-mock {
+      width: 100%;
+      min-height: 260px;
+      padding: 17px;
+      background: #111d2c;
+      border: 1px solid rgba(180,205,240,.15);
+      border-radius: 9px;
+      overflow: hidden;
+      color: #e8effa;
+      font-size: 10px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+
+    #legacy-comparison .lc-mock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 13px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      margin-bottom: 15px;
+    }
+
+    #legacy-comparison .lc-mock-brand {
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: .5px;
+    }
+
+    #legacy-comparison .lc-mock-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    #legacy-comparison .lc-mock-dots i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #657b96;
+    }
+
+    #legacy-comparison .lc-mock-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 8px;
+    }
+
+    #legacy-comparison .lc-mock-card {
+      min-height: 67px;
+      background: #1a2a3d;
+      padding: 10px;
+      border-radius: 5px;
+    }
+
+    #legacy-comparison .lc-mock-card span {
+      display: block;
+      color: #90a6c0;
+      font-size: 9px;
+    }
+
+    #legacy-comparison .lc-mock-card strong {
+      display: block;
+      font-size: 18px;
+      margin-top: 8px;
+    }
+
+    #legacy-comparison .lc-mock-chart {
+      height: 95px;
+      margin-top: 12px;
+      padding: 12px 8px 5px;
+      display: flex;
+      align-items: end;
+      gap: 8px;
+      border-radius: 5px;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 22px,
+          rgba(255,255,255,.06) 23px
+        ),
+        #15273a;
+    }
+
+    #legacy-comparison .lc-mock-chart i {
+      flex: 1;
+      border-radius: 3px 3px 0 0;
+      background: #3286db;
+      min-width: 5px;
+    }
+
+    #legacy-comparison .lc-mock-chart i:nth-child(1) { height: 30%; }
+    #legacy-comparison .lc-mock-chart i:nth-child(2) { height: 48%; }
+    #legacy-comparison .lc-mock-chart i:nth-child(3) { height: 42%; }
+    #legacy-comparison .lc-mock-chart i:nth-child(4) { height: 70%; }
+    #legacy-comparison .lc-mock-chart i:nth-child(5) { height: 56%; }
+    #legacy-comparison .lc-mock-chart i:nth-child(6) { height: 85%; }
+    #legacy-comparison .lc-mock-chart i:nth-child(7) { height: 95%; }
+
+    /* =================================
+       03. INTERACTIVE FEATURE GALLERY
+    ================================= */
+
+    #legacy-comparison .lc-gallery-section {
+      background: #091625;
+    }
+
+    #legacy-comparison .lc-gallery {
+      width: min(1200px,90%);
+      margin: auto;
+    }
+
+    #legacy-comparison .lc-gallery-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 17px;
+      gap: 15px;
+    }
+
+    #legacy-comparison .lc-gallery-instruction {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1.4px;
+    }
+
+    #legacy-comparison .lc-gallery-controls {
+      display: flex;
+      gap: 9px;
+    }
+
+    #legacy-comparison .lc-arrow {
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      background: #10233a;
+      color: white;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: .25s;
+    }
+
+    #legacy-comparison .lc-arrow:hover {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    #legacy-comparison .lc-gallery-track {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      padding: 5px 2px 20px;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #legacy-comparison .lc-gallery-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    #legacy-comparison .lc-slide {
+      flex: 0 0 100%;
+      min-width: 0;
+      scroll-snap-align: start;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0e1d30;
+    }
+
+    #legacy-comparison .lc-slide-visual {
+      min-height: 350px;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background:
+        radial-gradient(ellipse at 50% 50%,
+          rgba(48,130,218,.12), transparent 65%),
+        #0c1b2d;
+      padding: 30px;
+      gap: 20px;
+      overflow: hidden;
+    }
+
+    #legacy-comparison .lc-slide-panel {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      border-radius: 7px;
+      transition: transform .5s, opacity .5s;
+    }
+
+    #legacy-comparison .lc-slide:hover .lc-slide-panel:first-child {
+      transform: translateX(-4px);
+    }
+
+    #legacy-comparison .lc-slide:hover .lc-slide-panel:last-child {
+      transform: translateX(4px);
+    }
+
+    #legacy-comparison .lc-slide-label {
+      font-size: 10px;
+      letter-spacing: 1.4px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    #legacy-comparison .lc-slide-panel .lc-mock {
+      height: 250px;
+      min-height: 250px;
+    }
+
+    #legacy-comparison .lc-slide-panel.lc-old-panel {
+      opacity: .68;
+    }
+
+    #legacy-comparison .lc-slide-panel.lc-new-panel {
+      border: 1px solid rgba(60,155,255,.4);
+      box-shadow: 0 0 35px rgba(40,130,255,.08);
+    }
+
+    #legacy-comparison .lc-slide-description {
+      padding: 26px 30px 30px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+    }
+
+    #legacy-comparison .lc-slide-description h3 {
+      font-size: 25px;
+      margin: 8px 0;
+    }
+
+    #legacy-comparison .lc-slide-description p {
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 680px;
+      margin: 0;
+      line-height: 1.8;
+    }
+
+    #legacy-comparison .lc-slide-number {
+      font-size: 36px;
+      font-weight: 700;
+      color: rgba(100,170,255,.35);
+    }
+
+    #legacy-comparison .lc-gallery-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    #legacy-comparison .lc-gallery-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    #legacy-comparison .lc-gallery-dot {
+      height: 4px;
+      width: 24px;
+      padding: 0;
+      border: 0;
+      background: #34485e;
+      cursor: pointer;
+      transition: .3s;
+    }
+
+    #legacy-comparison .lc-gallery-dot.active {
+      width: 45px;
+      background: var(--cyan);
+    }
+
+    #legacy-comparison .lc-gallery-count {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* =================================
+       04. CAPABILITY MATRIX
+    ================================= */
+
+    #legacy-comparison .lc-matrix-section {
+      background:
+        radial-gradient(ellipse at 50% 0%,
+          rgba(39,110,193,.1), transparent 60%),
+        #07111f;
+    }
+
+    #legacy-comparison .lc-matrix {
+      width: min(1050px,90%);
+      margin: auto;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      overflow: hidden;
+      background: rgba(13,27,45,.65);
+    }
+
+    #legacy-comparison .lc-matrix-header {
+      display: grid;
+      grid-template-columns: minmax(0,1.5fr) repeat(3,1fr);
+      padding: 22px 20px;
+      background: #102239;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #legacy-comparison .lc-matrix-header div:not(:first-child) {
+      text-align: center;
+    }
+
+    #legacy-comparison .lc-matrix-header strong {
+      font-size: 12px;
+    }
+
+    #legacy-comparison .lc-matrix-header .lc-product-heading {
+      color: var(--cyan);
+    }
+
+    #legacy-comparison .lc-matrix-group {
+      padding: 15px 25px 8px;
+      color: var(--cyan);
+      background: rgba(40,100,160,.07);
+      font-size: 10px;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+
+    #legacy-comparison .lc-matrix-row {
+      border-top: 1px solid rgba(160,190,230,.08);
+    }
+
+    #legacy-comparison .lc-matrix-trigger {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0,1.5fr) repeat(3,1fr);
+      gap: 10px;
+      align-items: center;
+      text-align: left;
+      padding: 19px 20px;
+      background: transparent;
+      border: 0;
+      color: var(--white);
+      cursor: pointer;
+      transition: background .3s;
+    }
+
+    #legacy-comparison .lc-matrix-trigger:hover {
+      background: rgba(55,130,210,.08);
+    }
+
+    #legacy-comparison .lc-feature-name {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    #legacy-comparison .lc-feature-name i {
+      font-style: normal;
+      color: var(--cyan);
+      font-size: 16px;
+      transition: transform .3s;
+    }
+
+    #legacy-comparison .lc-matrix-row.open .lc-feature-name i {
+      transform: rotate(45deg);
+    }
+
+    #legacy-comparison .lc-feature-value {
+      text-align: center;
+      font-size: 14px;
+    }
+
+    #legacy-comparison .lc-good {
+      color: var(--green);
+    }
+
+    #legacy-comparison .lc-limited {
+      color: #d6b77a;
+    }
+
+    #legacy-comparison .lc-bad {
+      color: var(--red);
+    }
+
+    #legacy-comparison .lc-matrix-detail {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows .4s ease;
+    }
+
+    #legacy-comparison .lc-matrix-row.open .lc-matrix-detail {
+      grid-template-rows: 1fr;
+    }
+
+    #legacy-comparison .lc-matrix-detail-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    #legacy-comparison .lc-matrix-detail p {
+      margin: 0;
+      padding: 0 25px 20px 48px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+      max-width: 850px;
+    }
+
+    #legacy-comparison .lc-matrix-note {
+      margin-top: 20px;
+      color: #778ba4;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    /* =================================
+       05. CLOSING SECTION
+    ================================= */
+
+    #legacy-comparison .lc-conclusion {
+      padding: 100px 20px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse at center,
+          rgba(42,119,204,.2), transparent 65%),
+        #0b192a;
+      border-top: 1px solid var(--line);
+    }
+
+    #legacy-comparison .lc-conclusion h2 {
+      font-size: clamp(30px,5vw,55px);
+      margin: 15px auto;
+      max-width: 800px;
+      line-height: 1.15;
+    }
+
+    #legacy-comparison .lc-conclusion p {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 15px auto 30px;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    /* =================================
+       RESPONSIVE
+    ================================= */
+
+    @media(max-width:700px) {
+      #legacy-comparison .lc-section {
+        padding: 75px 0;
+      }
+
+      #legacy-comparison .lc-hero {
+        min-height: 580px;
+      }
+
+      #legacy-comparison .lc-transform {
+        min-height: 155vh;
+      }
+
+      #legacy-comparison .lc-transform-stage {
+        min-height: 650px;
+        padding: 25px 0;
+      }
+
+      #legacy-comparison .lc-transform-heading {
+        margin-bottom: 18px;
+      }
+
+      #legacy-comparison .lc-transform-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        width: 90%;
+      }
+
+      #legacy-comparison .lc-transform-card {
+        padding: 17px;
+      }
+
+      #legacy-comparison .lc-transform-card h3 {
+        font-size: 18px;
+      }
+
+      #legacy-comparison .lc-transform-card p {
+        margin-bottom: 12px;
+      }
+
+      #legacy-comparison .lc-transform-points {
+        gap: 6px;
+      }
+
+      #legacy-comparison .lc-transform-point {
+        font-size: 10px;
+      }
+
+      #legacy-comparison .lc-transform-card .lc-mock {
+        display: none;
+      }
+
+      #legacy-comparison .lc-slide-visual {
+        grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 18px;
+      }
+
+      #legacy-comparison .lc-slide-panel .lc-mock {
+        height: 210px;
+        min-height: 210px;
+      }
+
+      #legacy-comparison .lc-slide-description {
+        grid-template-columns: 1fr;
+        padding: 20px;
+        gap: 5px;
+      }
+
+      #legacy-comparison .lc-slide-number {
+        display: none;
+      }
+
+      #legacy-comparison .lc-gallery-toolbar {
+        align-items: flex-start;
+      }
+
+      #legacy-comparison .lc-gallery-instruction {
+        max-width: 190px;
+        line-height: 1.6;
+      }
+
+      #legacy-comparison .lc-matrix-header,
+      #legacy-comparison .lc-matrix-trigger {
+        grid-template-columns:
+          minmax(0,1.25fr)
+          repeat(3,minmax(0,1fr));
+        padding: 14px 8px;
+        gap: 4px;
+      }
+
+      #legacy-comparison .lc-matrix-header strong {
+        font-size: 9px;
+      }
+
+      #legacy-comparison .lc-feature-name {
+        font-size: 9px;
+        gap: 4px;
+      }
+
+      #legacy-comparison .lc-feature-value {
+        font-size: 8px;
+      }
+
+      #legacy-comparison .lc-matrix-group {
+        padding-left: 12px;
+      }
+
+      #legacy-comparison .lc-matrix-detail p {
+        padding: 0 12px 18px;
+        font-size: 11px;
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      #legacy-comparison *,
+      #legacy-comparison *:before,
+      #legacy-comparison *:after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
+
+  <!-- =================================
+       01. INTRODUCTION
+  ================================== -->
+
+  <section class="lc-hero">
+    <div class="lc-hero-decoration"></div>
+
+    <div class="lc-hero-content">
+      <div class="lc-kicker">A NEW GENERATION OF TECHNOLOGY</div>
+
+      <h1 class="lc-heading">
+        Beyond the limits of
+        <span class="lc-gradient">legacy systems.</span>
+      </h1>
+
+      <p class="lc-subheading">
+        Discover a more connected, adaptable and intelligent
+        approach to your operations. Explore how modern
+        technology changes the way traditional systems work.
+      </p>
+
+      <a href="#lc-transformation" class="lc-hero-button">
+        EXPLORE THE DIFFERENCE <span>↓</span>
+      </a>
+    </div>
+  </section>
+
+
+  <!-- =================================
+       03. FEATURE GALLERY
+  ================================== -->
+
+  <section class="lc-section lc-gallery-section"
+    id="lc-features">
+
+    <div class="lc-section-heading lc-container lc-reveal">
+      <div class="lc-kicker">02 / FEATURE COMPARISON</div>
+
+      <h2 class="lc-heading">
+        A closer look at
+        <span class="lc-gradient">what changes.</span>
+      </h2>
+
+      <p class="lc-subheading">
+        Explore the individual capabilities that distinguish
+        a modern platform from conventional systems.
+      </p>
+    </div>
+
+
+    <div class="lc-gallery">
+
+      <div class="lc-gallery-toolbar">
+
+        <div class="lc-gallery-instruction">
+          ← SCROLL OR USE THE ARROWS TO EXPLORE →
+        </div>
+
+        <div class="lc-gallery-controls">
+          <button class="lc-arrow lc-prev"
+            type="button" aria-label="Previous feature">
+            ←
+          </button>
+
+          <button class="lc-arrow lc-next"
+            type="button" aria-label="Next feature">
+            →
+          </button>
+        </div>
+
+      </div>
+
+
+      <div class="lc-gallery-track">
+
+        <!-- FEATURE 01 -->
+
+        <article class="lc-slide">
+
+          <div class="lc-slide-visual">
+
+            <div class="lc-slide-panel lc-old-panel">
+
+              <span class="lc-slide-label"
+                style="color:#e9a6a8">
+                LEGACY / FRAGMENTED DATA
+              </span>
+
+              <div class="lc-mock">
+                <div class="lc-mock-top">
+                  <span class="lc-mock-brand">DATA SOURCE A</span>
+                  <div class="lc-mock-dots">
+                    <i></i><i></i><i></i>
+                  </div>
+                </div>
+
+                <div class="lc-mock-card">
+                  <span>INFORMATION STATUS</span>
+                  <strong>Separate</strong>
+                </div>
+
+                <div class="lc-mock-card" style="margin-top:9px">
+                  <span>SECONDARY DATABASE</span>
+                  <strong>External</strong>
+                </div>
+
+                <div class="lc-mock-card" style="margin-top:9px">
+                  <span>REPORTING</span>
+                  <strong>Manual</strong>
+                </div>
+              </div>
+            </div>
+
+
+            <div class="lc-slide-panel lc-new-panel">
+
+              <span class="lc-slide-label"
+                style="color:#50dfad">
+                MODERN / CENTRALIZED DATA
+              </span>
+
+              <div class="lc-mock">
+                <div class="lc-mock-top">
+                  <span class="lc-mock-brand">UNIFIED PLATFORM</span>
+                  <div class="lc-mock-dots">
+                    <i></i><i></i><i></i>
+                  </div>
+                </div>
+
+                <div class="lc-mock-grid">
+                  <div class="lc-mock-card">
+                    <span>SOURCE A</span>
+                    <strong>✓</strong>
+                  </div>
+                  <div class="lc-mock-card">
+                    <span>SOURCE B</span>
+                    <strong>✓</strong>
+                  </div>
+                  <div class="lc-mock-card">
+                    <span>SOURCE C</span>
+                    <strong>✓</strong>
+                  </div>
+                </div>
+
+                <div class="lc-mock-chart">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="lc-slide-description">
+            <div>
+              <div class="lc-kicker">DATA MANAGEMENT</div>
+              <h3>One connected environment.</h3>
+              <p>
+                Replace disconnected information sources
+                with a unified approach to data management,
+                providing a clearer view across operations.
+              </p>
+            </div>
+            <div class="lc-slide-number">01</div>
+          </div>
+
+        </article>
+
+
+        <!-- FEATURE 02 -->
+
+        <article class="lc-slide">
+
+          <div class="lc-slide-visual">
+
+            <div class="lc-slide-panel lc-old-panel">
+              <span class="lc-slide-label"
+                style="color:#e9a6a8">
+                LEGACY / MANUAL PROCESS
+              </span>
+
+              <div class="lc-mock">
+                <div class="lc-mock-top">
+                  <span class="lc-mock-brand">WORKFLOW / OLD</span>
+                </div>
+
+                <div class="lc-mock-card">
+                  <span>STEP 01</span>
+                  <strong>Input</strong>
+                </div>
+                <div class="lc-mock-card" style="margin-top:8px">
+                  <span>STEP 02</span>
+                  <strong>Review</strong>
+                </div>
+                <div class="lc-mock-card" style="margin-top:8px">
+                  <span>STEP 03</span>
+                  <strong>Approval</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="lc-slide-panel lc-new-panel">
+              <span class="lc-slide-label"
+                style="color:#50dfad">
+                MODERN / AUTOMATED PROCESS
+              </span>
+
+              <div class="lc-mock">
+                <div class="lc-mock-top">
+                  <span class="lc-mock-brand">WORKFLOW / NEW</span>
+                </div>
+
+                <div class="lc-mock-card">
+                  <span>TRIGGER</span>
+                  <strong style="color:#50dfad">● Active</strong>
+                </div>
+                <div class="lc-mock-card" style="margin-top:8px">
+                  <span>AUTOMATION</span>
+                  <strong style="color:#50dfad">● Running</strong>
+                </div>
+                <div class="lc-mock-card" style="margin-top:8px">
+                  <span>OUTPUT</span>
+                  <strong style="color:#50dfad">✓ Ready</strong>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="lc-slide-description">
+            <div>
+              <div class="lc-kicker">PROCESS AUTOMATION</div>
+              <h3>Less manual intervention.</h3>
+              <p>
+                Move from repetitive, disconnected tasks
+                toward streamlined workflows with configurable
+                automation and process visibility.
+              </p>
+            </div>
+            <div class="lc-slide-number">02</div>
+          </div>
+
+        </article>
+
+
+        <!-- FEATURE 03 -->
+
+        <article class="lc-slide">
+
+          <div class="lc-slide-visual">
+
+            <div class="lc-slide-panel lc-old-panel">
+              <span class="lc-slide-label"
+                style="color:#e9a6a8">
+                LEGACY / CLOSED STRUCTURE
+              </span>
+
+              <div class="lc-mock">
+                <div class="lc-mock-top">
+                  <span class="lc-mock-brand">SYSTEM MODULES</span>
+                </div>
+
+                <div class="lc-mock-grid">
+                  <div class="lc-mock-card">
+                    <span>MODULE</span>
+                    <strong>A</strong>
+                  </div>
+                  <div class="lc-mock-card">
+                    <span>MODULE</span>
+                    <strong>B</strong>
+                  </div>
+                  <div class="lc-mock-card">
+                    <span>MODULE</span>
+                    <strong>C</strong>
+                  </div>
+                </div>
+
+                <div class="lc-mock-card" style="margin-top:12px">
+                  <span>EXTERNAL CONNECTION</span>
+                  <strong>Restricted</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="lc-slide-panel lc-new-panel">
+              <span class="lc-slide-label"
+                style="color:#50dfad">
+                MODERN / CONNECTED ECOSYSTEM
+              </span>
+
+              <div class="lc-mock">
+                <div class="lc-mock-top">
+                  <span class="lc-mock-brand">CONNECTED PLATFORM</span>
+                </div>
+
+                <div class="lc-mock-grid">
+                  <div class="lc-mock-card">
+                    <span>MODULE</span>
+                    <strong style="color:#50dfad">A</strong>
+                  </div>
+                  <div class="lc-mock-card">
+                    <span>MODULE</span>
+                    <strong style="color:#50dfad">B</strong>
+                  </div>
+                  <div class="lc-mock-card">
+                    <span>MODULE</span>
+                    <strong style="color:#50dfad">C</strong>
+                  </div>
+                </div>
+
+                <div class="lc-mock-card" style="margin-top:12px">
+                  <span>INTEGRATION STATUS</span>
+                  <strong style="color:#50dfad">Connected ✓</strong>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="lc-slide-description">
+            <div>
+              <div class="lc-kicker">SYSTEM INTEGRATION</div>
+              <h3>Designed to connect.</h3>
+              <p>
+                Build a more adaptable ecosystem through
+                integration-ready architecture and more
+                flexible connections between system components.
+              </p>
+            </div>
+            <div class="lc-slide-number">03</div>
+          </div>
+
+        </article>
+
+
+        <!-- FEATURE 04 -->
+
+        <article class="lc-slide">
+
+          <div class="lc-slide-visual">
+
+            <div class="lc-slide-panel lc-old-panel">
+              <span class="lc-slide-label"
+                style="color:#e9a6a8">
+                LEGACY / LIMITED VISIBILITY
+              </span>
+
+              <div class="lc-mock">
+                <div class="lc-mock-top">
+                  <span class="lc-mock-brand">REPORT / MANUAL</span>
+                </div>
+
+                <div class="lc-mock-card">
+                  <span>REPORT STATUS</span>
+                  <strong>Pending</strong>
+                </div>
+
+                <div class="lc-mock-card" style="margin-top:10px">
+                  <span>DATA REFRESH</span>
+                  <strong>Manual</strong>
+                </div>
+
+                <div class="lc-mock-card" style="margin-top:10px">
+                  <span>MONITORING</span>
+                  <strong>Periodic</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="lc-slide-panel lc-new-panel">
+              <span class="lc-slide-label"
+                style="color:#50dfad">
+                MODERN / LIVE VISIBILITY
+              </span>
+
+              <div class="lc-mock">
+                <div class="lc-mock-top">
+                  <span class="lc-mock-brand">LIVE DASHBOARD</span>
+                </div>
+
+                <div class="lc-mock-grid">
+                  <div class="lc-mock-card">
+                    <span>STATUS</span>
+                    <strong style="color:#50dfad">●</strong>
+                  </div>
+                  <div class="lc-mock-card">
+                    <span>MONITORING</span>
+                    <strong style="color:#50dfad">✓</strong>
+                  </div>
+                  <div class="lc-mock-card">
+                    <span>REPORTING</span>
+                    <strong style="color:#50dfad">✓</strong>
+                  </div>
+                </div>
+
+                <div class="lc-mock-chart">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="lc-slide-description">
+            <div>
+              <div class="lc-kicker">MONITORING & ANALYTICS</div>
+              <h3>Visibility when it matters.</h3>
+              <p>
+                Bring reporting and operational insights
+                into a more accessible environment with
+                configurable monitoring and analytics.
+              </p>
+            </div>
+            <div class="lc-slide-number">04</div>
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <div class="lc-gallery-footer">
+
+        <div class="lc-gallery-dots">
+          <button class="lc-gallery-dot active"
+            aria-label="Go to feature 1"></button>
+          <button class="lc-gallery-dot"
+            aria-label="Go to feature 2"></button>
+          <button class="lc-gallery-dot"
+            aria-label="Go to feature 3"></button>
+          <button class="lc-gallery-dot"
+            aria-label="Go to feature 4"></button>
+        </div>
+
+        <div class="lc-gallery-count">
+          <span class="lc-current">01</span> / 04
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- =================================
+       04. CAPABILITY MATRIX
+  ================================== -->
+
+  <section class="lc-section lc-matrix-section"
+    id="lc-capabilities">
+
+    <div class="lc-section-heading lc-container lc-reveal">
+      <div class="lc-kicker">03 / TECHNICAL COMPARISON</div>
+
+      <h2 class="lc-heading">
+        Roster Optimization
+        <span class="lc-gradient">Value Proposition</span>
+      </h2>
+
+      <p class="lc-subheading">
+        A closer examination of the technical differences
+        between conventional infrastructure and a modern
+        platform.
+      </p>
+    </div>
+
+
+    <div class="lc-matrix lc-reveal">
+
+      <div class="lc-matrix-header">
+        <div>
+          <strong>CATEGORY</strong>
+        </div>
+        <div>
+          <strong>LEGACY PROCESS</strong>
+        </div>
+        <div>
+          <strong>ENHANCED BY OPTIMIZATION</strong>
+        </div>
+        <div>
+          <strong class="lc-product-heading">IMPROVEMENT</strong>
+        </div>
+      </div>
+
+
+      <!-- ARCHITECTURE -->
+
+      <div class="lc-matrix-group">
+        PLACEHOLDER
+      </div>
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Planning Users
+          </span>
+          <span class="lc-feature-value lc-limited">16 Users</span>
+          <span class="lc-feature-value lc-good">8 Users</span>
+          <span class="lc-feature-value lc-good">-50%</span>
+        </button>
+
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Planning Days
+          </span>
+          <span class="lc-feature-value lc-limited">16 Days (3 shifts from 0500-2300)</span>
+          <span class="lc-feature-value lc-good">7 Days (One shift 0900-1700)</span>
+          <span class="lc-feature-value lc-good">-56%</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Each Roster Period
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Optimization Run Time
+          </span>
+          <span class="lc-feature-value lc-limited">8 Hours</span>
+          <span class="lc-feature-value lc-good">2 Hours</span>
+          <span class="lc-feature-value lc-good">75%</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Monthly Pairing + Roster
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- DATA -->
+
+      <div class="lc-matrix-group">
+        DATA & CONNECTIVITY
+      </div>
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Data centralization
+          </span>
+          <span class="lc-feature-value lc-good">Unified</span>
+          <span class="lc-feature-value lc-limited">Fragmented</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Centralized data management can improve
+              consistency and reduce the need to navigate
+              disconnected information sources.
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> API integration
+          </span>
+          <span class="lc-feature-value lc-good">Supported</span>
+          <span class="lc-feature-value lc-limited">Limited</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Integration interfaces can make it easier
+              to connect external applications, services
+              and operational systems.
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- OPERATIONS -->
+
+      <div class="lc-matrix-group">
+        OPERATIONS & WORKFLOW
+      </div>
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Workflow automation
+          </span>
+          <span class="lc-feature-value lc-good">Advanced</span>
+          <span class="lc-feature-value lc-limited">Manual</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Configurable automation can reduce repetitive
+              manual activities and create more consistent
+              operational workflows.
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Operational monitoring
+          </span>
+          <span class="lc-feature-value lc-good">Real-time*</span>
+          <span class="lc-feature-value lc-limited">Periodic</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Modern monitoring capabilities can provide
+              more immediate operational visibility,
+              depending on the product's configuration.
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="lc-matrix-row">
+        <button class="lc-matrix-trigger" type="button"
+          aria-expanded="false">
+          <span class="lc-feature-name">
+            <i>+</i> Reporting & analytics
+          </span>
+          <span class="lc-feature-value lc-good">Integrated</span>
+          <span class="lc-feature-value lc-limited">Separate</span>
+        </button>
+
+        <div class="lc-matrix-detail">
+          <div class="lc-matrix-detail-inner">
+            <p>
+              Integrated reporting can bring operational
+              information and performance indicators
+              together in a more accessible interface.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+
+    <p class="lc-matrix-note">
+      *Feature descriptions are illustrative. Actual capabilities
+      depend on the specific product and legacy system being compared.
+    </p>
+
+  </section>
+
+
+  <!-- =================================
+       05. CONCLUSION
+  ================================== -->
+
+  <section class="lc-conclusion">
+
+    <div class="lc-kicker">THE NEXT STEP</div>
+
+    <h2>
+      Move beyond the
+      <span class="lc-gradient">traditional approach.</span>
+    </h2>
+
+    <p>
+      Discover how a modern technology platform can
+      support your evolving operational requirements.
+    </p>
+
+    <a href="#lc-transformation"
+      class="lc-hero-button">
+      EXPLORE THE DIFFERENCES ↑
+    </a>
+
+  </section>
+
+</div>
+
+
+<script>
+(function() {
+  "use strict";
+
+  function initLegacyComparison() {
+
+    const root = document.getElementById("legacy-comparison");
+
+    if (!root || root.dataset.initialized === "true") return;
+
+    root.dataset.initialized = "true";
+
+    /* =================================
+       01. SCROLL REVEAL
+    ================================= */
+
+    const revealElements = root.querySelectorAll(".lc-reveal");
+
+    if ("IntersectionObserver" in window) {
+
+      const revealObserver = new IntersectionObserver(
+        function(entries) {
+
+          entries.forEach(function(entry) {
+
+            if (entry.isIntersecting) {
+              entry.target.classList.add("lc-visible");
+            } else {
+              entry.target.classList.remove("lc-visible");
+            }
+
+          });
+
+        },
+        {
+          threshold: 0.12,
+          rootMargin: "0px 0px -35px 0px"
+        }
+      );
+
+      revealElements.forEach(function(element) {
+        revealObserver.observe(element);
+      });
+
+    } else {
+
+      revealElements.forEach(function(element) {
+        element.classList.add("lc-visible");
+      });
+
+    }
+
+
+    /* =================================
+       02. BEFORE / AFTER SCROLL
+    ================================= */
+
+    const transformSection = root.querySelector(".lc-transform");
+    const transformStage = root.querySelector(".lc-transform-stage");
+
+    let transformTicking = false;
+
+    function updateTransformation() {
+
+      if (!transformSection || !transformStage) return;
+
+      const rect = transformSection.getBoundingClientRect();
+
+      const scrollDistance = transformSection.offsetHeight - window.innerHeight;
+
+      if (scrollDistance <= 0) return;
+
+      let progress = -rect.top / scrollDistance;
+
+      progress = Math.max(0, Math.min(1, progress));
+
+      transformStage.style.setProperty("--progress", progress);
+
+      transformStage.style.setProperty(
+        "--legacy-x", (-12 * progress) + "px"
+      );
+
+      transformStage.style.setProperty(
+        "--legacy-opacity", 1 - progress * 0.12
+      );
+
+      transformStage.style.setProperty(
+        "--modern-x", ((1 - progress) * 12) + "px"
+      );
+
+      transformTicking = false;
+    }
+
+    function requestTransformUpdate() {
+
+      if (!transformTicking) {
+
+        window.requestAnimationFrame(updateTransformation);
+
+        transformTicking = true;
+      }
+    }
+
+    window.addEventListener("scroll", requestTransformUpdate, {
+      passive: true
+    });
+
+    window.addEventListener("resize", requestTransformUpdate);
+
+    updateTransformation();
+
+
+    /* =================================
+       03. HORIZONTAL FEATURE GALLERY
+    ================================= */
+
+    const gallery = root.querySelector(".lc-gallery-track");
+    const slides = Array.from(root.querySelectorAll(".lc-slide"));
+
+    const previous = root.querySelector(".lc-prev");
+    const next = root.querySelector(".lc-next");
+
+    const dots = Array.from(
+      root.querySelectorAll(".lc-gallery-dot")
+    );
+
+    const currentNumber = root.querySelector(".lc-current");
+
+    let activeSlide = 0;
+
+    function goToSlide(index) {
+
+      if (!gallery || !slides.length) return;
+
+      activeSlide = Math.max(
+        0,
+        Math.min(index, slides.length - 1)
+      );
+
+      gallery.scrollTo({
+        left: slides[activeSlide].offsetLeft - slides[0].offsetLeft,
+        behavior: "smooth"
+      });
+
+      updateGalleryControls();
+    }
+
+    function updateGalleryControls() {
+
+      if (currentNumber) {
+        currentNumber.textContent =
+          String(activeSlide + 1).padStart(2, "0");
+      }
+
+      dots.forEach(function(dot, index) {
+        dot.classList.toggle("active", index === activeSlide);
+      });
+
+      if (previous) {
+        previous.disabled = activeSlide === 0;
+        previous.style.opacity = activeSlide === 0 ? ".4" : "1";
+      }
+
+      if (next) {
+        next.disabled = activeSlide === slides.length - 1;
+        next.style.opacity =
+          activeSlide === slides.length - 1 ? ".4" : "1";
+      }
+    }
+
+    if (previous) {
+      previous.addEventListener("click", function() {
+        goToSlide(activeSlide - 1);
+      });
+    }
+
+    if (next) {
+      next.addEventListener("click", function() {
+        goToSlide(activeSlide + 1);
+      });
+    }
+
+    dots.forEach(function(dot, index) {
+
+      dot.addEventListener("click", function() {
+        goToSlide(index);
+      });
+
+    });
+
+    if ("IntersectionObserver" in window && gallery) {
+
+      const slideObserver = new IntersectionObserver(
+        function(entries) {
+
+          let bestSlide = null;
+          let bestRatio = 0;
+
+          entries.forEach(function(entry) {
+
+            if (entry.isIntersecting &&
+                entry.intersectionRatio > bestRatio) {
+
+              bestRatio = entry.intersectionRatio;
+              bestSlide = slides.indexOf(entry.target);
+
+            }
+
+          });
+
+          if (bestSlide !== null && bestSlide >= 0) {
+
+            activeSlide = bestSlide;
+            updateGalleryControls();
+
+          }
+
+        },
+        {
+          root: gallery,
+          threshold: [0.3, 0.5, 0.7]
+        }
+      );
+
+      slides.forEach(function(slide) {
+        slideObserver.observe(slide);
+      });
+
+    }
+
+    updateGalleryControls();
+
+
+    /* =================================
+       04. EXPANDABLE COMPARISON MATRIX
+    ================================= */
+
+    const matrixRows = root.querySelectorAll(".lc-matrix-row");
+
+    matrixRows.forEach(function(row) {
+
+      const trigger = row.querySelector(".lc-matrix-trigger");
+
+      if (!trigger) return;
+
+      trigger.addEventListener("click", function() {
+
+        const isOpen = row.classList.contains("open");
+
+        // Close all other rows.
+        matrixRows.forEach(function(otherRow) {
+
+          otherRow.classList.remove("open");
+
+          const otherTrigger = otherRow.querySelector(
+            ".lc-matrix-trigger"
+          );
+
+          if (otherTrigger) {
+            otherTrigger.setAttribute("aria-expanded", "false");
+          }
+
+        });
+
+        // Toggle selected row.
+        if (!isOpen) {
+
+          row.classList.add("open");
+
+          trigger.setAttribute("aria-expanded", "true");
+
+        }
+
+      });
+
+    });
+
+
+    /* =================================
+       05. INTERNAL NAVIGATION
+    ================================= */
+
+    root.querySelectorAll('a[href^="#lc-"]').forEach(function(link) {
+
+      link.addEventListener("click", function(event) {
+
+        const target = root.querySelector(
+          link.getAttribute("href")
+        );
+
+        if (target) {
+
+          event.preventDefault();
+
+          target.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+
+        }
+
+      });
+
+    });
+
+  }
+
+
+  // Initialize after the HTML module is ready.
+  if (document.readyState === "loading") {
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      initLegacyComparison,
+      { once: true }
+    );
+
+  } else {
+
+    initLegacyComparison();
+
+  }
+
+})();
+</script>
