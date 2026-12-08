@@ -328,6 +328,15 @@ html {
     box-shadow 0.4s ease;*/
 }
 
+/* The front image defines the stationary hover area for the stack. */
+.rois-detail__media--stack img:first-child {
+  position: absolute;
+  top: -12px;
+  left: 12px;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* Desktop hover effect */
 @media (min-width: 801px) and
        (hover: hover) and
@@ -335,25 +344,50 @@ html {
 
   .rois-detail__media:hover {
     z-index: 60;
+    --shadow-scale: 1.30;
   }
 
-  /* Odd blocks: image moves left to the centre */
   .rois-detail__media:hover img {
-    transform:
-      translateX(calc(-33.333% - 27.5px))
-      scale(1.30);
-
     z-index: 60;
 
     box-shadow:
-      0 18px 40px rgba(21, 54, 83, 0.22);
+      0 calc(23.4px / var(--shadow-scale)) calc(52px / var(--shadow-scale)) rgba(21, 54, 83, 0.22);
   }
 
-  /* Even blocks: image moves right to the centre */
-  .rois-detail--reverse .rois-detail__media:hover img {
-    transform:
-      translateX(calc(33.333% + 27.5px))
-      scale(1.30);
+  .rois-detail__media > img:only-child {
+    transform-origin: right center;
+  }
+
+  .rois-detail--reverse .rois-detail__media > img:only-child {
+    transform-origin: left center;
+  }
+
+  .rois-detail__media:hover > img:only-child {
+    transform: scale(1.30);
+  }
+
+  .rois-detail__media--stack {
+    align-self: center;
+  }
+
+  .rois-detail__media--stack:hover {
+    --shadow-scale: 1.25;
+  }
+
+  .rois-detail__media--stack img {
+    transform-origin: left center;
+  }
+
+  .rois-detail:not(.rois-detail--reverse) .rois-detail__media--stack img {
+    transform-origin: right center;
+  }
+
+  .rois-detail__media--stack:hover img:last-child {
+    transform: translateY(calc(62.5% + 8px)) scale(1.25);
+  }
+
+  .rois-detail__media--stack:hover img:first-child {
+    transform: translate(-12px, calc(-62.5% + 4px)) scale(1.25);
   }
 }
 
