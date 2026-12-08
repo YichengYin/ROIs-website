@@ -492,11 +492,12 @@ html {
     z-index: 60;
   }
 
-  /* Odd blocks: image moves left to the centre */
+  .rois-detail__media img {
+    transform-origin: right center;
+  }
+
   .rois-detail__media:hover img {
-    transform:
-      translateX(calc(-33.333% - 27.5px))
-      scale(1.30);
+    transform: scale(1.30);
 
     z-index: 60;
 
@@ -504,11 +505,8 @@ html {
       0 18px 40px rgba(21, 54, 83, 0.22);
   }
 
-  /* Even blocks: image moves right to the centre */
-  .rois-detail--reverse .rois-detail__media:hover img {
-    transform:
-      translateX(calc(33.333% + 27.5px))
-      scale(1.30);
+  .rois-detail--reverse .rois-detail__media img {
+    transform-origin: left center;
   }
 }
 
