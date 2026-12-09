@@ -7,8 +7,8 @@
     <div class="spd-inner">
       <header class="spd-heading">
         <p class="spd-eyebrow">OPERATING MODEL</p>
-        <h2 class="spd-title spd-title-before">From Planning to Real-Time Operations</h2>
-        <h2 class="spd-title spd-title-after" aria-hidden="true">One Connected Operational Workflow</h2>
+        <h2 class="spd-title spd-title-before">The Disconnected ”Three-Step“ Flow (Legacy Systems)</h2>
+        <h2 class="spd-title spd-title-after" aria-hidden="true">From “Curve-Based” Estimation to “Task-Based” Precision (Polaris)</h2>
         <p class="spd-subtitle">A coordinated journey from demand planning to live execution</p>
       </header>
 
@@ -21,23 +21,27 @@
           <span class="spd-arrow">›››</span>
           <div class="spd-card"><span class="spd-kicker">STEP 3</span><strong>Roster<br>Generation</strong><span class="spd-detail">Map staff &amp; shifts</span></div>
           <span class="spd-arrow">›››</span>
-          <div class="spd-card spd-gap"><span class="spd-kicker">THE GAP</span><strong>Staff Mapping</strong><span class="spd-detail">Shift exists,<br>but no tasks<br>assigned yet</span></div>
+          <div class="spd-card spd-gap"><span class="spd-kicker">THE GAP</span><strong>Staff Mapping</strong><span class="spd-detail">Shift exists, but no tasks assigned yet</span></div>
           <span class="spd-arrow">›››</span>
-          <div class="spd-card"><span class="spd-kicker">STEP 4</span><strong>Pre-Assign</strong><span class="spd-detail">Assign Tasks Day<br>before Ops</span></div>
+          <div class="spd-card"><span class="spd-kicker">STEP 4</span><strong>Pre-Assign</strong><span class="spd-detail">Assign Tasks Day before Ops</span></div>
           <span class="spd-arrow">›››</span>
-          <div class="spd-card"><span class="spd-kicker">STEP 5</span><strong>Real-Time Ops</strong></div>
+          <div class="spd-card"><span class="spd-kicker">STEP 5</span><strong>Real-Time Ops</strong><span class="spd-detail"><br></span></div>
         </div>
 
         <!-- Final four-block layout: blocks 2+3 and 5+6 are combined -->
         <div class="spd-layout spd-layout-after" aria-hidden="true">
-          <div class="spd-card"><span class="spd-kicker">STEP 1</span><strong>Task Demand</strong><span class="spd-detail">Flight schedule informs operational demand</span></div>
+          <div class="spd-card"><span class="spd-kicker">STEP 1</span><strong>Demand Generation</strong><span class="spd-detail">Ingest flight schedules to create skill-specific tasks</span></div>
           <span class="spd-arrow">›››</span>
-          <div class="spd-card spd-wide"><span class="spd-kicker">STEP 2 + 3</span><strong>Resource Planning &amp; Roster Generation</strong><span class="spd-detail">Estimate resources, map staff and build shifts</span></div>
+          <div class="spd-card spd-wide"><span class="spd-kicker">STEP 2</span><strong>Named Roster</strong><span class="spd-detail">Shifts generated WITH tasks. No empty buckets</span></div>
           <span class="spd-arrow">›››</span>
-          <div class="spd-card spd-gap"><span class="spd-kicker">THE GAP</span><strong>Staff Mapping</strong><span class="spd-detail">Connect existing shifts to specific tasks</span></div>
+          <div class="spd-card spd-gap"><strong>Dynamic Adjustment</strong><span class="spd-detail">Tasks auto updated when flights change </span></div>
           <span class="spd-arrow">›››</span>
-          <div class="spd-card spd-wide"><span class="spd-kicker">STEP 4 + 5</span><strong>Task Assignment &amp; Real-Time Operations</strong><span class="spd-detail">Pre-assign work and adapt execution as operations unfold</span></div>
+          <div class="spd-card spd-wide"><span class="spd-kicker">STEP 3</span><strong>Real-Time Ops</strong><span class="spd-detail">Seamless execution. Ready for day of ops</span></div>
         </div>
+      </div>
+      <div class="spd-results">
+        <p class="spd-result-before"><strong>Result:</strong> High manual effort and reactive adjustments causing over-Buffering</p>
+        <p class="spd-result-after" aria-hidden="true"><strong>Result:</strong> Supporting human experience with algorithm precision</p>
       </div>
       <div class="spd-progress" aria-hidden="true"><span></span></div>
       <p class="spd-hint">SCROLL TO EXPLORE THE TRANSFORMATION</p>
@@ -52,8 +56,8 @@
     --spd-muted: #778394;
     --spd-start: #e1e7f0;
     --spd-accent: #243246;
-    --spd-end: #d7e9e8;
-    --spd-end-accent: #176c70;
+    --spd-end: #E6EFEB;
+    --spd-end-accent: #85B091;
     position: relative;
     width: 100%;
     /* Reserve a stable scroll distance even in an auto-height embed. */
@@ -93,7 +97,7 @@
   }
   #scroll-process-diagram .spd-eyebrow {
     margin: 0 0 12px; font-size: 12px; letter-spacing: .18em;
-    font-weight: 700; color: var(--spd-end-accent);
+    font-weight: 700; color: var(--spd-ink);
   }
   #scroll-process-diagram .spd-title {
     margin: 0; font-size: clamp(27px, 4vw, 48px); line-height: 1.12;
@@ -119,19 +123,20 @@
     overflow: visible; padding: 4px 0 10px;
   }
   #scroll-process-diagram .spd-layout {
-    grid-area: 1 / 1; display: grid; align-items: stretch; column-gap: clamp(3px, .55vw, 9px);
+    grid-area: 1 / 1; display: grid; align-items: center; column-gap: clamp(3px, .55vw, 9px);
     width: 100%; min-width: 0;
   }
   #scroll-process-diagram .spd-layout-before {
-    grid-template-columns: minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr);
+    grid-template-columns: minmax(0,1fr) 26px minmax(0,1.05fr) 26px minmax(0,1.05fr) 26px minmax(0,1.15fr) 26px minmax(0,1fr) 26px minmax(0,.95fr);
   }
   #scroll-process-diagram .spd-layout-after {
     opacity: 0; pointer-events: none;
-    grid-template-columns: minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr);
+    grid-template-columns: minmax(0,1fr) 26px minmax(0,1.05fr) 26px minmax(0,1.05fr) 26px minmax(0,1.15fr) 26px minmax(0,1fr) 26px minmax(0,.95fr);
     min-width: 0;
   }
   #scroll-process-diagram .spd-card {
-    min-width: 0; min-height: 155px; padding: clamp(6px, 1vw, 12px);
+    box-shadow: 0 5px 14px rgba(36, 50, 70, 0.14);
+    min-width: 0; min-height: 0; padding: clamp(6px, 1vw, 12px);
     border-radius: 10px; background: var(--spd-start);
     display: flex; flex-direction: column; justify-content: flex-start; gap: 9px;
     text-align: left;
@@ -153,8 +158,9 @@
   #scroll-process-diagram .spd-gap .spd-kicker,
   #scroll-process-diagram .spd-gap .spd-detail { color: #d8e0eb; }
   #scroll-process-diagram .spd-arrow {
-    color: #405978; font-size: clamp(16px, 1.65vw, 24px);
-    font-weight: 800; letter-spacing: -7px; white-space: nowrap;
+    color: #243246; font-size: clamp(28px, 2.5vw, 36px);
+    line-height: 1;
+    font-weight: 800; letter-spacing: -9px; white-space: nowrap;
     align-self: center; text-align: center;
   }
   #scroll-process-diagram .spd-layout-after > :nth-child(1) { grid-column: 1; }
@@ -179,8 +185,18 @@
     width: min(320px, 55%); height: 4px; margin: 14px auto 0;
     background: #e8edf1; border-radius: 9px; overflow: hidden;
   }
+  #scroll-process-diagram .spd-results {
+    display: grid;
+    margin-top: 16px;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--spd-muted);
+  }
+  #scroll-process-diagram .spd-results p { grid-area: 1 / 1; margin: 0; }
+  #scroll-process-diagram .spd-result-after { opacity: 0; color: var(--spd-end-accent); }
   #scroll-process-diagram .spd-progress span {
-    display: block; width: 100%; height: 100%; background: var(--spd-end-accent);
+    display: block; width: 100%; height: 100%; background: var(--spd-accent);
     transform-origin: left center; transform: scaleX(0);
     border-radius: inherit;
   }
@@ -199,21 +215,21 @@
       padding-bottom: 10px; scrollbar-width: thin;
     }
     #scroll-process-diagram .spd-layout {
-      display: grid; align-items: stretch; column-gap: 3px;
+      display: grid; align-items: center; column-gap: 3px;
       width: 100%; min-width: 0;
-      grid-template-columns: minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr);
+      grid-template-columns: minmax(0,1fr) 20px minmax(0,1.05fr) 20px minmax(0,1.05fr) 20px minmax(0,1.15fr) 20px minmax(0,1fr) 20px minmax(0,.95fr);
     }
-    #scroll-process-diagram .spd-layout-before .spd-card { min-height: 155px; padding: clamp(6px, 1vw, 12px); }
+    #scroll-process-diagram .spd-layout-before .spd-card { min-height: 0; padding: clamp(6px, 1vw, 12px); }
     #scroll-process-diagram .spd-layout-before .spd-card strong,
     #scroll-process-diagram .spd-layout-after .spd-card strong { font-size: 13px; }
     #scroll-process-diagram .spd-layout-before .spd-detail,
     #scroll-process-diagram .spd-layout-after .spd-card .spd-detail { font-size: 13px; }
     #scroll-process-diagram .spd-layout-after {
       display: grid;
-      grid-template-columns: minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr);
+      grid-template-columns: minmax(0,1fr) 20px minmax(0,1.05fr) 20px minmax(0,1.05fr) 20px minmax(0,1.15fr) 20px minmax(0,1fr) 20px minmax(0,.95fr);
       min-width: 0;
     }
-    #scroll-process-diagram .spd-layout-after .spd-card { min-height: 155px; padding: clamp(6px, 1vw, 12px); }
+    #scroll-process-diagram .spd-layout-after .spd-card { min-height: 0; padding: clamp(6px, 1vw, 12px); }
     #scroll-process-diagram .spd-layout-after > :nth-child(1) { grid-column: 1; }
     #scroll-process-diagram .spd-layout-after > :nth-child(2) { grid-column: 2; }
     #scroll-process-diagram .spd-layout-after > :nth-child(3) { grid-column: 3 / span 3; }
@@ -223,7 +239,7 @@
     #scroll-process-diagram .spd-layout-after > :nth-child(7) { grid-column: 9 / span 3; }
     #scroll-process-diagram .spd-layout-before .spd-arrow,
     #scroll-process-diagram .spd-layout-after .spd-arrow {
-      display: block; text-align: center; font-size: 23px; letter-spacing: -6px;
+      display: block; text-align: center; font-size: 28px; letter-spacing: -8px;
     }
     #scroll-process-diagram .spd-heading { margin-bottom: 16px; }
     #scroll-process-diagram .spd-title { font-size: clamp(23px, 6vw, 32px); }
@@ -330,7 +346,9 @@
     }));
     componentMotions.push(
       { element: titleBefore, frames: componentFrames(0, false, false) },
-      { element: titleAfter, frames: componentFrames(0, false, true) }
+      { element: titleAfter, frames: componentFrames(0, false, true) },
+      { element: root.querySelector('.spd-result-before'), frames: componentFrames(0, false, false) },
+      { element: root.querySelector('.spd-result-after'), frames: componentFrames(0, false, true) }
     );
     before.style.opacity = after.style.opacity = '1';
     titleBefore.style.opacity = titleAfter.style.opacity = '1';
