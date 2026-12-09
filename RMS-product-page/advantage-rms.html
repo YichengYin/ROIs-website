@@ -315,31 +315,29 @@
   let componentMotions = [];
   function componentFrames(x, merging, entering) {
     if (entering) return [
-      { offset: 0, x: 0, sx: merging ? 0.15 : 0.55, sy: merging ? 0.85 : 0.55, opacity: 0, radius: 28 },
-      { offset: 0.48, x: 0, sx: merging ? 0.15 : 0.55, sy: merging ? 0.85 : 0.55, opacity: 0, radius: 28 },
-      { offset: 0.72, x: 0, sx: 1.04, sy: 0.96, opacity: 1, radius: 18 },
-      { offset: 1, x: 0, sx: 1, sy: 1, opacity: 1, radius: 10 }
+      { offset: 0, x: 0, sx: merging ? 0.15 : 0.55, sy: merging ? 0.85 : 0.55, opacity: 0 },
+      { offset: 0.48, x: 0, sx: merging ? 0.15 : 0.55, sy: merging ? 0.85 : 0.55, opacity: 0 },
+      { offset: 0.72, x: 0, sx: 1.04, sy: 0.96, opacity: 1 },
+      { offset: 1, x: 0, sx: 1, sy: 1, opacity: 1 }
     ];
     return [
-      { offset: 0, x: 0, sx: 1, sy: 1, opacity: 1, radius: 10 },
-      { offset: 0.38, x: x * 0.65, sx: merging ? 1.12 : 0.8, sy: merging ? 0.92 : 0.8, opacity: 1, radius: 22 },
-      { offset: 0.6, x: x, sx: merging ? 0.48 : 0.55, sy: merging ? 1.08 : 0.55, opacity: 0, radius: 30 },
-      { offset: 1, x: x, sx: 0.48, sy: 1, opacity: 0, radius: 30 }
+      { offset: 0, x: 0, sx: 1, sy: 1, opacity: 1 },
+      { offset: 0.38, x: x * 0.65, sx: merging ? 1.12 : 0.8, sy: merging ? 0.92 : 0.8, opacity: 1 },
+      { offset: 0.6, x: x, sx: merging ? 0.48 : 0.55, sy: merging ? 1.08 : 0.55, opacity: 0 },
+      { offset: 1, x: x, sx: 0.48, sy: 1, opacity: 0 }
     ];
   }
   function frameStyle(key) {
     return {
       offset: key.offset,
       transform: 'translateX(' + key.x + 'px) scale(' + key.sx + ',' + key.sy + ')',
-      opacity: key.opacity,
-      borderRadius: key.radius + 'px'
+      opacity: key.opacity
     };
   }
   function prepareComponents() {
     componentMotions.forEach(motion => {
       motion.element.style.transform = '';
       motion.element.style.opacity = '';
-      motion.element.style.borderRadius = '';
     });
     const initial = Array.from(before.children);
     const final = Array.from(after.children);
@@ -387,7 +385,8 @@
   }
 
   function configurePin() {
-    animations.forEach(animation => animation.cancel());
+    if (document.hidden) return;
+    animations.forEach(({ animation }) => animation.cancel());
     animations = [];
     previousOffset = NaN;
     prepareComponents();
@@ -405,10 +404,11 @@
           // around the iframe must not become the animation timeline.
           const timeline = new host.ScrollTimeline({ source: host.document.scrollingElement, axis: 'y' });
           function bind(element, keyframes, distance, easing = 'linear') {
-            animations.push(element.animate(keyframes, {
+            const animation = element.animate(keyframes, {
               timeline, rangeStart: pinStart + 'px', rangeEnd: (pinStart + distance) + 'px',
               fill: 'both', easing
-            }));
+            });
+            animations.push({ animation, distance });
           }
           bind(sticky, [{ transform: 'translateY(0)' }, { transform: 'translateY(' + travel + 'px)' }], travel);
           bind(progressBar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], travel);
@@ -417,7 +417,7 @@
               'cubic-bezier(.333333,0,.666667,1)');
           });
         } catch (_) {
-          animations.forEach(animation => animation.cancel());
+          animations.forEach(({ animation }) => animation.cancel());
           animations = [];
         }
       }
@@ -426,13 +426,21 @@
   }
 
   function update() {
+    if (document.hidden) return;
     const height = host ? host.innerHeight : (parentViewport?.height ?? window.innerHeight);
     const frameTop = frame ? frame.getBoundingClientRect().top + frame.clientTop : (parentViewport?.top ?? 0);
     const sectionTop = frameTop + root.getBoundingClientRect().top;
     const centerTop = viewportCenter(height) - diagramCenter();
     if (animations.length) {
       // Re-anchor if late-loading content above the embed moves the section.
-      if (Math.abs(sectionTop + host.scrollY - centerTop - pinStart) > 1) configurePin();
+      const nextStart = sectionTop + host.scrollY - centerTop;
+      if (Math.abs(nextStart - pinStart) > 1) {
+        pinStart = nextStart;
+        for (const { animation, distance } of animations) {
+          animation.rangeStart = pinStart + 'px';
+          animation.rangeEnd = (pinStart + distance) + 'px';
+        }
+      }
       return;
     }
     const travel = root.offsetHeight - sticky.offsetHeight;
@@ -451,13 +459,12 @@
       const a = frames[index - 1], b = frames[index];
       const fraction = clamp((t - a.offset) / (b.offset - a.offset), 0, 1);
       const key = {};
-      for (const property of ['x', 'sx', 'sy', 'opacity', 'radius']) {
+      for (const property of ['x', 'sx', 'sy', 'opacity']) {
         key[property] = a[property] + (b[property] - a[property]) * fraction;
       }
       const style = frameStyle(key);
       motion.element.style.transform = style.transform;
       motion.element.style.opacity = style.opacity;
-      motion.element.style.borderRadius = style.borderRadius;
     });
     progressBar.style.transform = 'scaleX(' + progress + ')';
   }
@@ -465,18 +472,43 @@
   // Scroll events and bridge messages already carry a fresh position.
   // Deferring them to another animation frame makes the panel trail the page.
   function onScroll() { update(); }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      animations.forEach(({ animation }) => animation.cancel());
+      animations = [];
+    } else {
+      configurePin();
+    }
+  });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', configurePin);
+  const hostObservers = [];
   if (host) {
     host.addEventListener('scroll', onScroll, { passive: true, capture: true });
     host.addEventListener('resize', configurePin);
     host.visualViewport?.addEventListener('resize', configurePin);
     host.visualViewport?.addEventListener('scroll', onScroll);
-    if (hostNav && window.ResizeObserver) new ResizeObserver(onScroll).observe(hostNav);
+    if (hostNav && window.ResizeObserver) {
+      const observer = new ResizeObserver(onScroll);
+      observer.observe(hostNav);
+      hostObservers.push(observer);
+    }
   }
   if (frame && window.ResizeObserver) {
-    new ResizeObserver(configurePin).observe(frame);
+    const observer = new ResizeObserver(configurePin);
+    observer.observe(frame);
+    hostObservers.push(observer);
   }
+  window.addEventListener('pagehide', event => {
+    if (event.persisted || !host) return;
+    host.removeEventListener('scroll', onScroll, true);
+    host.removeEventListener('resize', configurePin);
+    host.visualViewport?.removeEventListener('resize', configurePin);
+    host.visualViewport?.removeEventListener('scroll', onScroll);
+    hostObservers.forEach(observer => observer.disconnect());
+    animations.forEach(({ animation }) => animation.cancel());
+    animations = [];
+  });
   // Restricted embeds do not receive the outer page's scroll events. The
   // browser can still report which slice of this section is actually visible.
   if (!localPin && !host && 'IntersectionObserver' in window) {
