@@ -53,9 +53,9 @@
     --spd-end-accent: #176c70;
     position: relative;
     width: 100%;
-    height: 700px;
-    min-height: 700px;
-    max-height: 700px;
+    /* Reserve a stable scroll distance even in an auto-height embed. */
+    --spd-panel-height: 440px;
+    height: calc(var(--spd-panel-height) + 560px);
     margin: 0;
     padding: 0;
     color: var(--spd-ink);
@@ -64,11 +64,9 @@
   }
   #scroll-process-diagram * { box-sizing: border-box; }
   #scroll-process-diagram .spd-sticky {
-    position: sticky;
-    top: calc(50vh - 220px);
-    height: 440px;
-    min-height: 440px;
-    max-height: 440px;
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--spd-panel-height);
     display: flex;
     align-items: center;
     overflow: visible;
@@ -178,10 +176,8 @@
   }
 
   @media (max-width: 760px) {
-    #scroll-process-diagram { height: 700px; min-height: 700px; max-height: 700px; margin: 0; padding: 0; }
+    #scroll-process-diagram { --spd-panel-height: 470px; }
     #scroll-process-diagram .spd-sticky {
-      top: calc(50vh - 235px);
-      height: 470px; min-height: 470px; max-height: 470px;
       padding: 14px 14px;
     }
     #scroll-process-diagram .spd-stage {
@@ -239,28 +235,42 @@
   const titleBefore = root.querySelector('.spd-title-before');
   const titleAfter = root.querySelector('.spd-title-after');
   const progressBar = root.querySelector('.spd-progress span');
-  let ticking = false, host = null, frame = null;
-
-  // Detect a same-origin GoDaddy iframe so outer-page scrolling can drive the animation.
-  try {
-    if (window.parent && window.parent !== window) {
-      host = window.parent;
+  let ticking = false;
+  let host = null;
+  let frame = null;
+  let parentViewport = null;
+  if (window !== window.parent) {
+    try {
       frame = window.frameElement;
-      void host.document.documentElement;
+      if (frame) host = window.parent;
+    } catch (_) { /* A restricted frame can use the parent helper below. */ }
+    if (!host) {
+      window.addEventListener('message', event => {
+        const data = event.data;
+        if (event.source !== window.parent || data?.type !== 'spd:viewport' ||
+            !Number.isFinite(data.top) || !Number.isFinite(data.height) || data.height <= 0) return;
+        parentViewport = data;
+        onScroll();
+      });
+      window.parent.postMessage({ type: 'spd:ready' }, '*');
+      // Also discover helpers installed after this block has loaded.
+      window.addEventListener('message', event => {
+        if (event.source === window.parent && event.data?.type === 'spd:discover')
+          window.parent.postMessage({ type: 'spd:ready' }, '*');
+      });
     }
-  } catch (e) { host = null; frame = null; }
+  }
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const vh = () => host ? host.innerHeight : window.innerHeight;
-  const sectionTop = () => {
-    const local = root.getBoundingClientRect().top;
-    return host && frame ? frame.getBoundingClientRect().top + local : local;
-  };
-
   function update() {
-    const centerTop = (vh() - sticky.getBoundingClientRect().height) / 2;
-    const travel = Math.max(1, root.offsetHeight - sticky.offsetHeight);
-    const progress = clamp((centerTop - sectionTop()) / travel, 0, 1);
+    const height = host ? host.innerHeight : (parentViewport?.height ?? window.innerHeight);
+    const frameTop = frame ? frame.getBoundingClientRect().top + frame.clientTop : (parentViewport?.top ?? 0);
+    const sectionTop = frameTop + root.getBoundingClientRect().top;
+    const centerTop = (height - sticky.offsetHeight) / 2;
+    const travel = root.offsetHeight - sticky.offsetHeight;
+    const offset = clamp(centerTop - sectionTop, 0, travel);
+    const progress = travel > 0 ? offset / travel : 0;
+    sticky.style.transform = 'translate3d(0,' + offset + 'px,0)';
     const morph = clamp(progress / 0.82, 0, 1);
     const t = morph * morph * (3 - 2 * morph);
 
@@ -285,7 +295,7 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   if (host) {
-    host.addEventListener('scroll', onScroll, { passive: true });
+    host.addEventListener('scroll', onScroll, { passive: true, capture: true });
     host.addEventListener('resize', onScroll);
   }
   update();
