@@ -1,4 +1,7 @@
 <!-- GoDaddy HTML section: Scroll-driven six-stage process diagram -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&amp;family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <div id="scroll-process-diagram">
   <div class="spd-sticky">
     <div class="spd-inner">
@@ -54,15 +57,20 @@
     position: relative;
     width: 100%;
     /* Reserve a stable scroll distance even in an auto-height embed. */
-    --spd-panel-height: 440px;
+    --spd-panel-height: 520px;
     height: calc(var(--spd-panel-height) + 560px);
     margin: 0;
     padding: 0;
     color: var(--spd-ink);
-    font-family: inherit;
+    font-family: 'Roboto', sans-serif;
     isolation: isolate;
   }
   #scroll-process-diagram * { box-sizing: border-box; }
+  #scroll-process-diagram .spd-title,
+  #scroll-process-diagram .spd-card strong {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+  }
   #scroll-process-diagram .spd-sticky {
     position: absolute;
     inset: 0 0 auto;
@@ -72,6 +80,10 @@
     overflow: visible;
     padding: 12px clamp(16px, 3vw, 44px);
     background: #fff;
+  }
+  #scroll-process-diagram.spd-local-pin .spd-sticky {
+    position: sticky;
+    top: calc((100vh - var(--spd-panel-height)) / 2);
   }
   #scroll-process-diagram .spd-inner { width: 100%; max-width: 1500px; margin: 0 auto; }
   #scroll-process-diagram .spd-heading {
@@ -103,38 +115,39 @@
     font-size: clamp(14px, 1.4vw, 18px);
   }
   #scroll-process-diagram .spd-stage {
-    position: relative; width: 100%; min-height: 190px;
-    overflow: visible; padding: 4px 0;
+    position: relative; display: grid; width: 100%; min-height: 0;
+    overflow: visible; padding: 4px 0 10px;
   }
   #scroll-process-diagram .spd-layout {
-    display: grid; align-items: center; column-gap: clamp(3px, .55vw, 9px);
+    grid-area: 1 / 1; display: grid; align-items: stretch; column-gap: clamp(3px, .55vw, 9px);
     width: 100%; min-width: 0;
   }
   #scroll-process-diagram .spd-layout-before {
     grid-template-columns: minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr);
   }
   #scroll-process-diagram .spd-layout-after {
-    position: absolute; inset: 4px 0 4px; opacity: 0; pointer-events: none;
+    opacity: 0; pointer-events: none;
     grid-template-columns: minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr);
     min-width: 0;
   }
   #scroll-process-diagram .spd-card {
-    min-width: 0; min-height: 145px; padding: clamp(9px, .9vw, 14px);
+    min-width: 0; min-height: 155px; padding: clamp(6px, 1vw, 12px);
     border-radius: 10px; background: var(--spd-start);
     display: flex; flex-direction: column; justify-content: flex-start; gap: 9px;
     text-align: left;
+    overflow-wrap: anywhere;
     color: #182334;
     transition: background-color .15s linear, color .15s linear;
   }
   #scroll-process-diagram .spd-card strong {
-    font-size: clamp(11px, 1.05vw, 16px); line-height: 1.35; font-weight: 750;
+    font-size: clamp(13px, 1.2vw, 16px); line-height: 1.35; font-weight: 750;
   }
   #scroll-process-diagram .spd-kicker {
-    font-size: clamp(9px, .82vw, 12px); letter-spacing: .02em;
+    font-size: 12px; letter-spacing: .02em;
     color: #78818c; line-height: 1.3;
   }
   #scroll-process-diagram .spd-detail {
-    font-size: clamp(9px, .88vw, 13px); line-height: 1.45; color: #78818c;
+    font-size: clamp(13px, 1.1vw, 15px); line-height: 1.45; color: #78818c;
   }
   #scroll-process-diagram .spd-gap { background: var(--spd-accent); color: #fff; }
   #scroll-process-diagram .spd-gap .spd-kicker,
@@ -142,7 +155,7 @@
   #scroll-process-diagram .spd-arrow {
     color: #405978; font-size: clamp(16px, 1.65vw, 24px);
     font-weight: 800; letter-spacing: -7px; white-space: nowrap;
-    transform: translateX(-2px);
+    align-self: center; text-align: center;
   }
   #scroll-process-diagram .spd-layout-after > :nth-child(1) { grid-column: 1; }
   #scroll-process-diagram .spd-layout-after > :nth-child(2) { grid-column: 2; }
@@ -167,7 +180,8 @@
     background: #e8edf1; border-radius: 9px; overflow: hidden;
   }
   #scroll-process-diagram .spd-progress span {
-    display: block; width: 0; height: 100%; background: var(--spd-end-accent);
+    display: block; width: 100%; height: 100%; background: var(--spd-end-accent);
+    transform-origin: left center; transform: scaleX(0);
     border-radius: inherit;
   }
   #scroll-process-diagram .spd-hint {
@@ -176,30 +190,30 @@
   }
 
   @media (max-width: 760px) {
-    #scroll-process-diagram { --spd-panel-height: 470px; }
+    #scroll-process-diagram { --spd-panel-height: 540px; }
     #scroll-process-diagram .spd-sticky {
       padding: 14px 14px;
     }
     #scroll-process-diagram .spd-stage {
-      min-height: 185px; overflow-x: auto; overflow-y: hidden;
+      min-height: 0; overflow: visible;
       padding-bottom: 10px; scrollbar-width: thin;
     }
     #scroll-process-diagram .spd-layout {
-      display: grid; align-items: center; column-gap: 8px;
-      width: max-content; min-width: 990px;
-      grid-template-columns: 132px 24px 132px 24px 132px 24px 132px 24px 132px 24px 132px;
+      display: grid; align-items: stretch; column-gap: 3px;
+      width: 100%; min-width: 0;
+      grid-template-columns: minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr);
     }
-    #scroll-process-diagram .spd-layout-before .spd-card { min-height: 132px; padding: 11px; }
+    #scroll-process-diagram .spd-layout-before .spd-card { min-height: 155px; padding: clamp(6px, 1vw, 12px); }
     #scroll-process-diagram .spd-layout-before .spd-card strong,
     #scroll-process-diagram .spd-layout-after .spd-card strong { font-size: 13px; }
     #scroll-process-diagram .spd-layout-before .spd-detail,
-    #scroll-process-diagram .spd-layout-after .spd-card .spd-detail { font-size: 11px; }
+    #scroll-process-diagram .spd-layout-after .spd-card .spd-detail { font-size: 13px; }
     #scroll-process-diagram .spd-layout-after {
       display: grid;
-      grid-template-columns: 132px 24px 132px 24px 132px 24px 132px 24px 132px 24px 132px;
+      grid-template-columns: minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr) 10px minmax(0,1fr);
       min-width: 0;
     }
-    #scroll-process-diagram .spd-layout-after .spd-card { min-height: 132px; padding: 11px; }
+    #scroll-process-diagram .spd-layout-after .spd-card { min-height: 155px; padding: clamp(6px, 1vw, 12px); }
     #scroll-process-diagram .spd-layout-after > :nth-child(1) { grid-column: 1; }
     #scroll-process-diagram .spd-layout-after > :nth-child(2) { grid-column: 2; }
     #scroll-process-diagram .spd-layout-after > :nth-child(3) { grid-column: 3 / span 3; }
@@ -235,14 +249,19 @@
   const titleBefore = root.querySelector('.spd-title-before');
   const titleAfter = root.querySelector('.spd-title-after');
   const progressBar = root.querySelector('.spd-progress span');
-  let ticking = false;
+  let previousOffset = NaN;
   let host = null;
   let frame = null;
   let parentViewport = null;
+  let clippedOffset = 0;
   if (window !== window.parent) {
     try {
-      frame = window.frameElement;
-      if (frame) host = window.parent;
+      // A nested wrapper may have the height of the entire HTML block.
+      // Only use parent coordinates when that parent is the page viewport.
+      if (window.parent === window.top) {
+        frame = window.frameElement;
+        if (frame) host = window.parent;
+      }
     } catch (_) { /* A restricted frame can use the parent helper below. */ }
     if (!host) {
       window.addEventListener('message', event => {
@@ -262,43 +281,192 @@
   }
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const localPin = window === window.parent;
+  root.classList.toggle('spd-local-pin', localPin);
+  let componentMotions = [];
+  function componentFrames(x, merging, entering) {
+    if (entering) return [
+      { offset: 0, x: 0, sx: merging ? 0.15 : 0.55, sy: merging ? 0.85 : 0.55, opacity: 0, radius: 28 },
+      { offset: 0.48, x: 0, sx: merging ? 0.15 : 0.55, sy: merging ? 0.85 : 0.55, opacity: 0, radius: 28 },
+      { offset: 0.72, x: 0, sx: 1.04, sy: 0.96, opacity: 1, radius: 18 },
+      { offset: 1, x: 0, sx: 1, sy: 1, opacity: 1, radius: 10 }
+    ];
+    return [
+      { offset: 0, x: 0, sx: 1, sy: 1, opacity: 1, radius: 10 },
+      { offset: 0.38, x: x * 0.65, sx: merging ? 1.12 : 0.8, sy: merging ? 0.92 : 0.8, opacity: 1, radius: 22 },
+      { offset: 0.6, x: x, sx: merging ? 0.48 : 0.55, sy: merging ? 1.08 : 0.55, opacity: 0, radius: 30 },
+      { offset: 1, x: x, sx: 0.48, sy: 1, opacity: 0, radius: 30 }
+    ];
+  }
+  function frameStyle(key) {
+    return {
+      offset: key.offset,
+      transform: 'translateX(' + key.x + 'px) scale(' + key.sx + ',' + key.sy + ')',
+      opacity: key.opacity,
+      borderRadius: key.radius + 'px'
+    };
+  }
+  function prepareComponents() {
+    componentMotions.forEach(motion => {
+      motion.element.style.transform = '';
+      motion.element.style.opacity = '';
+      motion.element.style.borderRadius = '';
+    });
+    const initial = Array.from(before.children);
+    const final = Array.from(after.children);
+    const bounds = initial.map(el => el.getBoundingClientRect());
+    function center(index) { return bounds[index].left + bounds[index].width / 2; }
+    componentMotions = initial.map((element, index) => {
+      let other = null;
+      if (index === 2) other = 4;
+      if (index === 4) other = 2;
+      if (index === 8) other = 10;
+      if (index === 10) other = 8;
+      const shift = other === null ? 0 : (center(other) - center(index)) / 2;
+      return { element, frames: componentFrames(shift, other !== null, false) };
+    });
+    final.forEach((element, index) => componentMotions.push({
+      element, frames: componentFrames(0, index === 2 || index === 6, true)
+    }));
+    componentMotions.push(
+      { element: titleBefore, frames: componentFrames(0, false, false) },
+      { element: titleAfter, frames: componentFrames(0, false, true) }
+    );
+    before.style.opacity = after.style.opacity = '1';
+    titleBefore.style.opacity = titleAfter.style.opacity = '1';
+    before.style.transform = after.style.transform = 'none';
+  }
+  let animations = [];
+  let pinStart = NaN;
+
+  function configurePin() {
+    animations.forEach(animation => animation.cancel());
+    animations = [];
+    previousOffset = NaN;
+    prepareComponents();
+    if (frame) {
+      frame.style.minHeight = root.offsetHeight + 'px';
+      const panelHeight = sticky.offsetHeight;
+      const travel = root.offsetHeight - panelHeight;
+      pinStart = frame.getBoundingClientRect().top + frame.clientTop +
+        root.getBoundingClientRect().top + host.scrollY - (host.innerHeight - panelHeight) / 2;
+      if (host.ScrollTimeline && 'rangeStart' in Animation.prototype &&
+          frame.clientHeight >= root.offsetHeight && travel > 0) {
+        try {
+          // Bind directly to the document that scrolls. A clipping wrapper
+          // around the iframe must not become the animation timeline.
+          const timeline = new host.ScrollTimeline({ source: host.document.scrollingElement, axis: 'y' });
+          function bind(element, keyframes, distance, easing = 'linear') {
+            animations.push(element.animate(keyframes, {
+              timeline, rangeStart: pinStart + 'px', rangeEnd: (pinStart + distance) + 'px',
+              fill: 'both', easing
+            }));
+          }
+          bind(sticky, [{ transform: 'translateY(0)' }, { transform: 'translateY(' + travel + 'px)' }], travel);
+          bind(progressBar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], travel);
+          componentMotions.forEach(motion => {
+            bind(motion.element, motion.frames.map(frameStyle), travel * 0.82,
+              'cubic-bezier(.333333,0,.666667,1)');
+          });
+        } catch (_) {
+          animations.forEach(animation => animation.cancel());
+          animations = [];
+        }
+      }
+    }
+    update();
+  }
+
   function update() {
     const height = host ? host.innerHeight : (parentViewport?.height ?? window.innerHeight);
     const frameTop = frame ? frame.getBoundingClientRect().top + frame.clientTop : (parentViewport?.top ?? 0);
     const sectionTop = frameTop + root.getBoundingClientRect().top;
     const centerTop = (height - sticky.offsetHeight) / 2;
+    if (animations.length) {
+      // Re-anchor if late-loading content above the embed moves the section.
+      if (Math.abs(sectionTop + host.scrollY - centerTop - pinStart) > 1) configurePin();
+      return;
+    }
     const travel = root.offsetHeight - sticky.offsetHeight;
-    const offset = clamp(centerTop - sectionTop, 0, travel);
+    const offset = clamp(!localPin && !host && !parentViewport ? clippedOffset : centerTop - sectionTop, 0, travel);
     const progress = travel > 0 ? offset / travel : 0;
-    sticky.style.transform = 'translate3d(0,' + offset + 'px,0)';
+    if (offset === previousOffset) return;
+    previousOffset = offset;
+    if (!localPin) sticky.style.transform = 'translate3d(0,' + offset + 'px,0)';
     const morph = clamp(progress / 0.82, 0, 1);
     const t = morph * morph * (3 - 2 * morph);
 
-    before.style.opacity = 1 - t;
-    before.style.transform = 'translateY(' + (-6 * t) + 'px)';
-    after.style.opacity = t;
-    after.style.transform = 'translateY(' + (6 * (1 - t)) + 'px)';
-    titleBefore.style.opacity = 1 - t;
-    titleBefore.style.transform = 'translateY(' + (-5 * t) + 'px)';
-    titleAfter.style.opacity = t;
-    titleAfter.style.transform = 'translateY(' + (5 * (1 - t)) + 'px)';
-    progressBar.style.width = (progress * 100) + '%';
-    ticking = false;
+    componentMotions.forEach(motion => {
+      const frames = motion.frames;
+      let index = 1;
+      while (index < frames.length - 1 && t > frames[index].offset) index++;
+      const a = frames[index - 1], b = frames[index];
+      const fraction = clamp((t - a.offset) / (b.offset - a.offset), 0, 1);
+      const key = {};
+      for (const property of ['x', 'sx', 'sy', 'opacity', 'radius']) {
+        key[property] = a[property] + (b[property] - a[property]) * fraction;
+      }
+      const style = frameStyle(key);
+      motion.element.style.transform = style.transform;
+      motion.element.style.opacity = style.opacity;
+      motion.element.style.borderRadius = style.borderRadius;
+    });
+    progressBar.style.transform = 'scaleX(' + progress + ')';
   }
 
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    const raf = host ? host.requestAnimationFrame.bind(host) : window.requestAnimationFrame.bind(window);
-    raf(update);
-  }
+  // Scroll events and bridge messages already carry a fresh position.
+  // Deferring them to another animation frame makes the panel trail the page.
+  function onScroll() { update(); }
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
+  window.addEventListener('resize', configurePin);
   if (host) {
     host.addEventListener('scroll', onScroll, { passive: true, capture: true });
-    host.addEventListener('resize', onScroll);
+    host.addEventListener('resize', configurePin);
   }
-  update();
-  window.setTimeout(update, 300);
+  if (frame && window.ResizeObserver) {
+    new ResizeObserver(configurePin).observe(frame);
+  }
+  // Restricted embeds do not receive the outer page's scroll events. The
+  // browser can still report which slice of this section is actually visible.
+  if (!localPin && !host && 'IntersectionObserver' in window) {
+    const count = 48;
+    let measuredHeight = 0;
+    const snapshot = new IntersectionObserver(([entry]) => {
+      snapshot.unobserve(root);
+      if (parentViewport || !entry.isIntersecting) return;
+      const section = entry.boundingClientRect;
+      const visible = entry.intersectionRect;
+      const start = visible.top - section.top;
+      const end = visible.bottom - section.top;
+      const innerTop = Math.max(section.top, 0);
+      const innerBottom = Math.min(section.bottom, window.innerHeight);
+      if (visible.top > innerTop + 0.5 && visible.bottom < innerBottom - 0.5) {
+        measuredHeight = visible.height;
+      }
+      // Before both viewport edges are observable, use the visible slice.
+      // The device screen can be much taller than the published browser tab.
+      let center = (start + end) / 2;
+      if (measuredHeight) {
+        center = start > 0.5 ? start + measuredHeight / 2 : end - measuredHeight / 2;
+      }
+      clippedOffset = center - sticky.offsetHeight / 2;
+      update();
+    });
+    // Probe crossings request one fresh section snapshot even when its
+    // intersection ratio stays constant as the viewport moves through it.
+    const observer = new IntersectionObserver(() => {
+      if (!parentViewport) snapshot.observe(root);
+    }, { threshold: Array.from({length: 21}, (_, i) => i / 20) });
+    observer.observe(root);
+    for (let i = 0; i < count; i++) {
+      const probe = document.createElement('span');
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'position:absolute;width:1px;pointer-events:none;left:50%;top:' +
+        (100 * i / count) + '%;height:' + (100 / count) + '%';
+      root.appendChild(probe);
+      observer.observe(probe);
+    }
+  }
+  configurePin();
 })();
 </script>
