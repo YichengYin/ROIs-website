@@ -1,4 +1,4 @@
-<!-- Crew Comparison -->
+<!-- Comparison Crew -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -695,6 +695,44 @@
     ================================= */
 
     const matrixRows = root.querySelectorAll(".lc-matrix-row");
+    const matrix = root.querySelector(".lc-matrix");
+
+    const matrixSection = root.querySelector(".lc-matrix-section");
+
+    function reserveBackgroundHeight() {
+      let expandedHeight = 0;
+      let tallestDetail = 0;
+
+      matrix.querySelectorAll(".lc-matrix-detail").forEach(function(detail) {
+        expandedHeight += detail.offsetHeight;
+        tallestDetail = Math.max(tallestDetail, detail.firstElementChild.scrollHeight);
+      });
+
+      // Let the table resize naturally while reserving expansion space in the background.
+      matrixSection.style.minHeight = "";
+      const collapsedHeight = matrixSection.offsetHeight - expandedHeight;
+      matrixSection.style.minHeight = Math.ceil(collapsedHeight + tallestDetail) + "px";
+    }
+
+    if (matrix && matrixSection) {
+      reserveBackgroundHeight();
+      window.addEventListener("resize", reserveBackgroundHeight);
+
+      if ("ResizeObserver" in window) {
+        let previousWidth = matrix.clientWidth;
+        new ResizeObserver(function() {
+          if (matrix.clientWidth !== previousWidth) {
+            previousWidth = matrix.clientWidth;
+            reserveBackgroundHeight();
+          }
+        }).observe(matrix);
+      }
+
+      if (document.fonts) {
+        document.fonts.ready.then(reserveBackgroundHeight);
+      }
+    }
+
 
     matrixRows.forEach(function(row) {
 
