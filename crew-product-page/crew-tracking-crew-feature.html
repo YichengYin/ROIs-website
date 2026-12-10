@@ -70,6 +70,7 @@ html {
 /* HORIZONTAL SCROLLING */
 
 .rois-scroll__track {
+  container-type: inline-size;
   display: flex;
   gap: 20px;
 
@@ -133,7 +134,8 @@ html {
 ================================= */
 
 .rois-scroll__card-link {
-  flex: 0 0 340px;
+  --preview-width: 340px;
+  flex: 0 0 var(--preview-width);
   min-width: 0;
 
   display: block;
@@ -145,7 +147,7 @@ html {
 }
 
 .rois-scroll__card {
-  height: 100%;
+  align-self: stretch;
   overflow: hidden;
 
   background: #ffffff;
@@ -153,18 +155,65 @@ html {
   border-radius: 10px;
 
   transition:
+    flex-basis 560ms cubic-bezier(.22, 1, .36, 1),
     transform 0.25s ease,
     box-shadow 0.25s ease;
 }
 
-.rois-scroll__card-link:hover .rois-scroll__card {
+.rois-scroll__card-link:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 28px rgba(21, 54, 83, 0.12);
 }
 
-.rois-scroll__card-link:focus-visible {
+.rois-scroll__card-link > summary:focus-visible {
   outline: 3px solid #1479bd;
-  outline-offset: 4px;
+  outline-offset: -3px;
+}
+
+.rois-scroll__card summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  cursor: pointer;
+}
+.rois-scroll__card summary::-webkit-details-marker { display: none; }
+
+/* Measure both faces at their displayed widths so toggling cannot resize the row. */
+.rois-scroll__card summary > * { grid-area: 1 / 1; }
+.crew-app-preview {
+  width: calc(var(--preview-width) - 2px);
+  align-self: start;
+}
+.rois-scroll__card summary > .rois-detail__inner {
+  width: calc(min(100cqw, 1000px) - 2px);
+  padding: 40px 24px;
+  align-self: center;
+  margin: 0;
+}
+.rois-scroll__card:not([open]) .rois-detail__inner,
+.rois-scroll__card[open] .crew-app-preview { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rois-scroll__card .crew-app-preview,
+  .rois-scroll__card[open] .rois-detail__inner {
+    opacity: 1;
+    transition: opacity 220ms ease-out 120ms, visibility 0s;
+  }
+  .rois-scroll__card:not([open]) .rois-detail__inner,
+  .rois-scroll__card[open] .crew-app-preview {
+    opacity: 0;
+    transition: opacity 120ms ease-in, visibility 0s 120ms;
+  }
+}
+
+.rois-scroll__card-link[open] {
+  flex-basis: min(100%, 1000px);
+  box-shadow: 0 8px 24px rgba(21, 54, 83, 0.14);
+}
+.rois-scroll__card-link[open]:hover { transform: none; }
+.rois-scroll__card .rois-detail__media img { aspect-ratio: auto; }
+@media (max-width: 600px) {
+  .rois-scroll__card summary > .rois-detail__inner { padding: 42px 18px; }
 }
 
 /* CARD IMAGE */
@@ -497,7 +546,7 @@ html {
   }
 
   .rois-detail__media:hover img {
-    transform: scale(1.30);
+    transform: scale(1.50);
 
     z-index: 60;
 
@@ -566,7 +615,7 @@ html {
 
 
   .rois-scroll__card-link {
-    flex-basis: 300px;
+    --preview-width: 300px;
   }
 
   .rois-detail__inner {
@@ -606,7 +655,7 @@ html {
   }
 
   .rois-scroll__card-link {
-    flex-basis: 280px;
+    --preview-width: 280px;
   }
 
   .rois-detail {
@@ -652,6 +701,7 @@ html {
   transform: translateY(55px) scale(0.96);
 
   transition:
+    flex-basis 560ms cubic-bezier(.22, 1, .36, 1),
     opacity 0.9s ease,
     transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -737,11 +787,9 @@ html {
 
 
       <!-- CARD 01 -->
-      <a class="rois-scroll__card-link"
-        href="#"
-        data-rois-target="rois-feature-detail-01"
-        aria-label="View details for Overall Crew Tracking">
-        <article class="rois-scroll__card">
+      <details class="rois-scroll__card-link rois-scroll__card" name="crew-tracking-crew-feature">
+        <summary>
+          <div class="crew-app-preview">
 
           <div class="rois-scroll__placeholder">
               Overall Crew Tracking
@@ -766,16 +814,44 @@ html {
             </span>
 
           </div>
-        </article>
-      </a>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Overall Crew Tracking / DETAILS
+      </span>
+
+      <h3 class="rois-detail__title"
+          id="rois-detail-title-01">
+        Overall Crew Tracking
+      </h3>
+
+      <p class="rois-detail__text">
+        Integrate data about flight movements with crew schedules to ensure consistent operational information. Control the assignment, pairing, rosters, and check-in processes through the operational interface, perform legality checks, and receive automated crew recommendations.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <img
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/attendance%20manager.png/:/rs=w:2320"
+        alt="Overall Crew Tracking UI"
+        loading="lazy"
+      />
+    </div>
+
+  </div>
+        </summary>
+      </details>
 
       <!-- CARD 02 -->
-      <a class="rois-scroll__card-link"
-        href="#"
-        data-rois-target="rois-feature-detail-02"
-        aria-label="View details for Operational Monitoring">
-
-        <article class="rois-scroll__card">
+      <details class="rois-scroll__card-link rois-scroll__card" name="crew-tracking-crew-feature">
+        <summary>
+          <div class="crew-app-preview">
 
           <img
             src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Forecast%20Manager%402x-6e2b78e.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"
@@ -802,16 +878,44 @@ html {
             </span>
 
           </div>
-        </article>
-      </a>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Operational Monitoring / DETAILS
+      </span>
+
+      <h3 class="rois-detail__title"
+          id="rois-detail-title-02">
+        Operational Monitoring
+      </h3>
+
+      <p class="rois-detail__text">
+        Visualize operational disruption, connections between crew members, and schedule changes using the integrated monitoring interface. Quickly split or merge pairings and rosters, find out about transfer risks, and make required adjustments.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <img
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Forecast%20manager.png/:/rs=w:1023,h:531"
+        alt="Operational Monitoring UI"
+        loading="lazy"
+      />
+    </div>
+
+  </div>
+        </summary>
+      </details>
 
       <!-- CARD 03 -->
-      <a class="rois-scroll__card-link"
-        href="#"
-        data-rois-target="rois-feature-detail-03"
-        aria-label="View details for Intelligent Crew Recovery">
-
-        <article class="rois-scroll__card">
+      <details class="rois-scroll__card-link rois-scroll__card" name="crew-tracking-crew-feature">
+        <summary>
+          <div class="crew-app-preview">
 
           <img
             src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Demand%20Manager%402x-67e318d.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"
@@ -838,15 +942,44 @@ html {
             </span>
 
           </div>
-        </article>
-      </a>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Intelligent Crew Recovery / DETAILS
+      </span>
+
+      <h3 class="rois-detail__title"
+          id="rois-detail-title-03">
+        Intelligent Crew Recovery
+      </h3>
+
+      <p class="rois-detail__text">
+        Find suitable crew for uncovered flights based on the best-fit algorithm and real-time legality checks. Manage standbys and call-outs and have complete visibility of current and future standbys to speed up the recovery process.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <img
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/approval%20workflow.png/:/rs=w:2320"
+        alt="Intelligent Crew Recovery UI"
+        loading="lazy"
+      />
+    </div>
+
+  </div>
+        </summary>
+      </details>
 
       <!-- CARD 04 -->
-      <a class="rois-scroll__card-link"
-        href="#"
-        data-rois-target="rois-feature-detail-04"
-        aria-label="View details for Duty Swap">
-        <article class="rois-scroll__card">
+      <details class="rois-scroll__card-link rois-scroll__card" name="crew-tracking-crew-feature">
+        <summary>
+          <div class="crew-app-preview">
 
           <div class="rois-scroll__placeholder">
               Duty Swap
@@ -871,15 +1004,40 @@ html {
             </span>
 
           </div>
-        </article>
-      </a>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Duty Swap / DETAILS
+      </span>
+
+      <h3 class="rois-detail__title"
+          id="rois-detail-title-04">
+        Duty Swap
+      </h3>
+
+      <p class="rois-detail__text">
+        Offer a customizable duty swap marketplace where crew members can publish, search, and swap their assignments. Compare the impact of proposed swaps on working time, rest periods, earnings, and perform automated regulatory checks and approve eligible swaps.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <div class="rois-scroll__placeholder">Duty Swap</div>
+    </div>
+
+  </div>
+        </summary>
+      </details>
 
       <!-- CARD 05 -->
-      <a class="rois-scroll__card-link"
-        href="#"
-        data-rois-target="rois-feature-detail-05"
-        aria-label="View details for Fatigue Management">
-        <article class="rois-scroll__card">
+      <details class="rois-scroll__card-link rois-scroll__card" name="crew-tracking-crew-feature">
+        <summary>
+          <div class="crew-app-preview">
 
           <div class="rois-scroll__placeholder">
               Fatigue Management
@@ -904,15 +1062,40 @@ html {
             </span>
 
           </div>
-        </article>
-      </a>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Fatigue Management / DETAILS
+      </span>
+
+      <h3 class="rois-detail__title"
+          id="rois-detail-title-05">
+        Fatigue Management
+      </h3>
+
+      <p class="rois-detail__text">
+        Integrate the fatigue risk management process into the process of crew planning and operations. Provide compliance with multiple aviation regulations for international flights and include fatigue modeling to detect any risks and keep compliant crew planning.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <div class="rois-scroll__placeholder">Fatigue Management</div>
+    </div>
+
+  </div>
+        </summary>
+      </details>
 
       <!-- CARD 06 -->
-      <a class="rois-scroll__card-link"
-        href="#"
-        data-rois-target="rois-feature-detail-06"
-        aria-label="View details for GD &amp; APIS Management">
-        <article class="rois-scroll__card">
+      <details class="rois-scroll__card-link rois-scroll__card" name="crew-tracking-crew-feature">
+        <summary>
+          <div class="crew-app-preview">
 
           <div class="rois-scroll__placeholder">
               GD &amp; APIS Management
@@ -937,15 +1120,40 @@ html {
             </span>
 
           </div>
-        </article>
-      </a>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        GD &amp; APIS Management / DETAILS
+      </span>
+
+      <h3 class="rois-detail__title"
+          id="rois-detail-title-06">
+        GD &amp; APIS Management
+      </h3>
+
+      <p class="rois-detail__text">
+        Provide the automated process of generating and delivering documents such as General Declaration and Advanced Passenger Information System documentation. Define document templates, recipients, and schedule of sending for each country and track the process of delivery and detect any failed deliveries.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <div class="rois-scroll__placeholder">GD &amp; APIS Management</div>
+    </div>
+
+  </div>
+        </summary>
+      </details>
 
       <!-- CARD 07 -->
-      <a class="rois-scroll__card-link"
-        href="#"
-        data-rois-target="rois-feature-detail-07"
-        aria-label="View details for HOTAC Management">
-        <article class="rois-scroll__card">
+      <details class="rois-scroll__card-link rois-scroll__card" name="crew-tracking-crew-feature">
+        <summary>
+          <div class="crew-app-preview">
 
           <div class="rois-scroll__placeholder">
               HOTAC Management
@@ -970,8 +1178,35 @@ html {
             </span>
 
           </div>
-        </article>
-      </a>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        HOTAC Management / DETAILS
+      </span>
+
+      <h3 class="rois-detail__title"
+          id="rois-detail-title-07">
+        HOTAC Management
+      </h3>
+
+      <p class="rois-detail__text">
+        Provide the automated process of handling crew accommodations, deadheading flights, and ground transportation. Create the accommodation and transportation needs from crew pairing.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <div class="rois-scroll__placeholder">HOTAC Management</div>
+    </div>
+
+  </div>
+        </summary>
+      </details>
 
 
     </div>  
@@ -992,764 +1227,6 @@ html {
   </div>
 </section>
 
-<!-- =================================
-     PART 2: FEATURE DETAILS
-================================= -->
-
-
-<!-- DETAIL 01 -->
-
-<section class="rois-detail is-active"
-         id="rois-feature-detail-01"
-         tabindex="-1"
-         aria-labelledby="rois-detail-title-01">
-
-  <div class="rois-detail__inner">
-
-    <div class="rois-detail__content">
-
-      <span class="rois-detail__label">
-        Overall Crew Tracking / DETAILS
-      </span>
-
-      <h3 class="rois-detail__title"
-          id="rois-detail-title-01">
-        Overall Crew Tracking
-      </h3>
-
-      <p class="rois-detail__text">
-        Integrate data about flight movements with crew schedules to ensure consistent operational information. Control the assignment, pairing, rosters, and check-in processes through the operational interface, perform legality checks, and receive automated crew recommendations.
-      </p>
-
-      <a class="rois-detail__back"
-        href="#"
-        data-rois-target="rois-feature-top"
-        aria-label="Return to product features">
-        ↑ BACK TO FEATURES
-      </a>
-
-    </div>
-
-    <div class="rois-detail__media">
-      <img
-        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/attendance%20manager.png/:/rs=w:2320"
-        alt="Overall Crew Tracking UI"
-        loading="lazy"
-      />
-    </div>
-
-  </div>
-</section>
-
-<!-- DETAIL 02 -->
-
-<section class="rois-detail"
-         id="rois-feature-detail-02"
-         tabindex="-1"
-         aria-labelledby="rois-detail-title-02">
-
-  <div class="rois-detail__inner">
-
-    <div class="rois-detail__content">
-
-      <span class="rois-detail__label">
-        Operational Monitoring / DETAILS
-      </span>
-
-      <h3 class="rois-detail__title"
-          id="rois-detail-title-02">
-        Operational Monitoring
-      </h3>
-
-      <p class="rois-detail__text">
-        Visualize operational disruption, connections between crew members, and schedule changes using the integrated monitoring interface. Quickly split or merge pairings and rosters, find out about transfer risks, and make required adjustments.
-      </p>
-
-      <a class="rois-detail__back"
-        href="#"
-        data-rois-target="rois-feature-top"
-        aria-label="Return to product features">
-        ↑ BACK TO FEATURES
-      </a>
-
-    </div>
-
-    <div class="rois-detail__media">
-      <img
-        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Forecast%20manager.png/:/rs=w:1023,h:531"
-        alt="Operational Monitoring UI"
-        loading="lazy"
-      />
-    </div>
-
-  </div>
-</section>
-
-<!-- DETAIL 03 -->
-
-<section class="rois-detail"
-         id="rois-feature-detail-03"
-         tabindex="-1"
-         aria-labelledby="rois-detail-title-03">
-
-  <div class="rois-detail__inner">
-
-    <div class="rois-detail__content">
-
-      <span class="rois-detail__label">
-        Intelligent Crew Recovery / DETAILS
-      </span>
-
-      <h3 class="rois-detail__title"
-          id="rois-detail-title-03">
-        Intelligent Crew Recovery
-      </h3>
-
-      <p class="rois-detail__text">
-        Find suitable crew for uncovered flights based on the best-fit algorithm and real-time legality checks. Manage standbys and call-outs and have complete visibility of current and future standbys to speed up the recovery process.
-      </p>
-
-      <a class="rois-detail__back"
-        href="#"
-        data-rois-target="rois-feature-top"
-        aria-label="Return to product features">
-        ↑ BACK TO FEATURES
-      </a>
-
-    </div>
-
-    <div class="rois-detail__media">
-      <img
-        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/approval%20workflow.png/:/rs=w:2320"
-        alt="Intelligent Crew Recovery UI"
-        loading="lazy"
-      />
-    </div>
-
-  </div>
-</section>
-
-<!-- DETAIL 04 -->
-
-<section class="rois-detail"
-         id="rois-feature-detail-04"
-         tabindex="-1"
-         aria-labelledby="rois-detail-title-04">
-
-  <div class="rois-detail__inner">
-
-    <div class="rois-detail__content">
-
-      <span class="rois-detail__label">
-        Duty Swap / DETAILS
-      </span>
-
-      <h3 class="rois-detail__title"
-          id="rois-detail-title-04">
-        Duty Swap
-      </h3>
-
-      <p class="rois-detail__text">
-        Offer a customizable duty swap marketplace where crew members can publish, search, and swap their assignments. Compare the impact of proposed swaps on working time, rest periods, earnings, and perform automated regulatory checks and approve eligible swaps.
-      </p>
-
-      <a class="rois-detail__back"
-        href="#"
-        data-rois-target="rois-feature-top"
-        aria-label="Return to product features">
-        ↑ BACK TO FEATURES
-      </a>
-
-    </div>
-
-    <div class="rois-detail__media">
-      <div class="rois-scroll__placeholder">Duty Swap</div>
-    </div>
-
-  </div>
-</section>
-
-<!-- DETAIL 05 -->
-
-<section class="rois-detail"
-         id="rois-feature-detail-05"
-         tabindex="-1"
-         aria-labelledby="rois-detail-title-05">
-
-  <div class="rois-detail__inner">
-
-    <div class="rois-detail__content">
-
-      <span class="rois-detail__label">
-        Fatigue Management / DETAILS
-      </span>
-
-      <h3 class="rois-detail__title"
-          id="rois-detail-title-05">
-        Fatigue Management
-      </h3>
-
-      <p class="rois-detail__text">
-        Integrate the fatigue risk management process into the process of crew planning and operations. Provide compliance with multiple aviation regulations for international flights and include fatigue modeling to detect any risks and keep compliant crew planning.
-      </p>
-
-      <a class="rois-detail__back"
-        href="#"
-        data-rois-target="rois-feature-top"
-        aria-label="Return to product features">
-        ↑ BACK TO FEATURES
-      </a>
-
-    </div>
-
-    <div class="rois-detail__media">
-      <div class="rois-scroll__placeholder">Fatigue Management</div>
-    </div>
-
-  </div>
-</section>
-
-<!-- DETAIL 06 -->
-
-<section class="rois-detail"
-         id="rois-feature-detail-06"
-         tabindex="-1"
-         aria-labelledby="rois-detail-title-06">
-
-  <div class="rois-detail__inner">
-
-    <div class="rois-detail__content">
-
-      <span class="rois-detail__label">
-        GD &amp; APIS Management / DETAILS
-      </span>
-
-      <h3 class="rois-detail__title"
-          id="rois-detail-title-06">
-        GD &amp; APIS Management
-      </h3>
-
-      <p class="rois-detail__text">
-        Provide the automated process of generating and delivering documents such as General Declaration and Advanced Passenger Information System documentation. Define document templates, recipients, and schedule of sending for each country and track the process of delivery and detect any failed deliveries.
-      </p>
-
-      <a class="rois-detail__back"
-        href="#"
-        data-rois-target="rois-feature-top"
-        aria-label="Return to product features">
-        ↑ BACK TO FEATURES
-      </a>
-
-    </div>
-
-    <div class="rois-detail__media">
-      <div class="rois-scroll__placeholder">GD &amp; APIS Management</div>
-    </div>
-
-  </div>
-</section>
-
-<!-- DETAIL 07 -->
-
-<section class="rois-detail"
-         id="rois-feature-detail-07"
-         tabindex="-1"
-         aria-labelledby="rois-detail-title-07">
-
-  <div class="rois-detail__inner">
-
-    <div class="rois-detail__content">
-
-      <span class="rois-detail__label">
-        HOTAC Management / DETAILS
-      </span>
-
-      <h3 class="rois-detail__title"
-          id="rois-detail-title-07">
-        HOTAC Management
-      </h3>
-
-      <p class="rois-detail__text">
-        Provide the automated process of handling crew accommodations, deadheading flights, and ground transportation. Create the accommodation and transportation needs from crew pairing.
-      </p>
-
-      <a class="rois-detail__back"
-        href="#"
-        data-rois-target="rois-feature-top"
-        aria-label="Return to product features">
-        ↑ BACK TO FEATURES
-      </a>
-
-    </div>
-
-    <div class="rois-detail__media">
-      <div class="rois-scroll__placeholder">HOTAC Management</div>
-    </div>
-
-  </div>
-</section>
-
-
-<script>
-(function () {
-
-  const root = document.querySelector('.rois-scroll-page');
-
-  if (!root) return;
-
-  // Distance reserved for the GoDaddy website header.
-  const HEADER_OFFSET = 110;
-
-  function scrollToFeature(targetId) {
-
-    const target = document.getElementById(targetId);
-
-    // Make sure the destination belongs to this HTML block.
-    if (!target || !root.contains(target)) return;
-
-    const reducedMotion =
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const behavior = reducedMotion ? 'auto' : 'smooth';
-    const isDetail = target.classList.contains('rois-detail');
-
-    // Calculate target position inside the embedded document.
-    const targetTop =
-      target.getBoundingClientRect().top + window.scrollY;
-
-    let parentScrollHandled = false;
-
-    /*
-      TRY 1:
-      Scroll the actual GoDaddy webpage.
-
-      This requires the browser to permit access
-      to the parent frame.
-    */
-
-    try {
-
-      const frame = window.frameElement;
-      const parentWindow = window.parent;
-
-      // Accessing the parent document also checks
-      // whether the frame is same-origin accessible.
-      const parentDocument = parentWindow.document;
-
-      if (frame && parentWindow !== window && parentDocument) {
-
-        const frameRect = frame.getBoundingClientRect();
-
-        // Position of the HTML block within the main page.
-        const frameTop =
-          frameRect.top + parentWindow.scrollY;
-
-        const contentHeight = Math.max(
-          document.documentElement.scrollHeight,
-          document.body.scrollHeight
-        );
-
-        const frameHeight =
-          window.innerHeight || frame.clientHeight;
-        const viewportHeight = parentWindow.innerHeight ||
-          parentDocument.documentElement.clientHeight;
-        const targetOffset = isDetail
-          ? Math.max(0, (viewportHeight - target.offsetHeight) / 2)
-          : HEADER_OFFSET;
-
-        // Determine whether the iframe itself needs scrolling.
-        const iframeNeedsScrolling =
-          contentHeight > frameHeight + 2;
-
-        if (iframeNeedsScrolling) {
-
-          // Account for the frame's scroll limit in the outer page.
-          const innerScrollTop = Math.min(
-            Math.max(0, targetTop - targetOffset),
-            Math.max(0, contentHeight - frameHeight)
-          );
-
-          // Scroll within the HTML block.
-          window.scrollTo({
-            top: innerScrollTop,
-            behavior: behavior
-          });
-
-          // Position the HTML block within the website viewport.
-          parentWindow.scrollTo({
-            top: Math.max(
-              0,
-              frameTop + targetTop - innerScrollTop - targetOffset
-            ),
-            behavior: behavior
-          });
-
-        } else {
-
-          // The iframe fits its entire content.
-          // Scroll the actual GoDaddy webpage to the feature.
-          parentWindow.scrollTo({
-            top: Math.max(
-              0,
-              frameTop + targetTop - targetOffset
-            ),
-            behavior: behavior
-          });
-
-        }
-
-        parentScrollHandled = true;
-
-      }
-
-    } catch (error) {
-
-      // Parent-frame access may be restricted by browser security.
-      // Fall back to scrolling within the HTML block.
-
-    }
-
-    /*
-      TRY 2:
-      Fallback for browsers that restrict
-      access to the parent webpage.
-    */
-
-    if (!parentScrollHandled) {
-
-      if (isDetail && window.parent === window) {
-        window.scrollTo({
-          top: Math.max(0, targetTop - Math.max(
-            0, (window.innerHeight - target.offsetHeight) / 2
-          )),
-          behavior: behavior
-        });
-      } else {
-        const scrollTarget = isDetail
-          ? target.closest('.rois-detail-viewport') || target
-          : target;
-        scrollTarget.scrollIntoView({
-          behavior: behavior,
-          block: isDetail ? 'center' : 'start'
-        });
-      }
-
-    }
-
-    // Move keyboard/screen-reader focus to the destination.
-    requestAnimationFrame(function () {
-
-      try {
-        target.focus({ preventScroll: true });
-      } catch (error) {
-        target.focus();
-      }
-
-    });
-
-  }
-
-
-  /*
-    INTERCEPT FEATURE CARD CLICKS
-
-    Prevents normal anchor navigation and page reload.
-  */
-
-
-  let currentFeatureId = 'rois-feature-detail-01';
-  const detailPanels = Array.from(root.querySelectorAll('.rois-detail'));
-  const detailStage = document.createElement('div');
-  detailStage.className = 'rois-detail-stage';
-  const detailViewport = document.createElement('div');
-  detailViewport.className = 'rois-detail-viewport';
-  const detailTrack = document.createElement('div');
-  detailTrack.className = 'rois-detail-track';
-  detailPanels[0].before(detailStage);
-  detailStage.appendChild(detailViewport);
-  detailViewport.appendChild(detailTrack);
-  detailPanels.forEach(function (panel, index) {
-    detailTrack.appendChild(panel);
-    panel.inert = index !== 0;
-    panel.setAttribute('aria-hidden', String(index !== 0));
-  });
-
-
-  let wheelTimer = null;
-  let wheelSettling = false;
-  let lastWheelTime = 0;
-  let lastWheelDelta = 0;
-
-  function stepFeature(direction) {
-
-    const index = detailPanels.findIndex(function (panel) {
-      return panel.id === currentFeatureId;
-    });
-    const next = detailPanels[index + direction];
-    if (next) switchFeature(next.id, false);
-  }
-
-  detailPanels.forEach(function (panel, index) {
-    const nav = document.createElement('nav');
-    nav.className = 'rois-detail__nav';
-    nav.setAttribute('aria-label', 'Feature detail navigation');
-
-    function addButton(text, label, onClick, disabled) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = text;
-      button.setAttribute('aria-label', label);
-      button.disabled = Boolean(disabled);
-      button.addEventListener('click', onClick);
-      nav.appendChild(button);
-      return button;
-    }
-
-    addButton('←', 'Previous feature', function () {
-      stepFeature(-1);
-    }, index === 0);
-    const indicator = document.createElement('span');
-    indicator.className = 'rois-detail__number';
-    indicator.textContent = (index + 1) + ' / ' + detailPanels.length;
-    indicator.setAttribute('aria-label', 'Feature ' + (index + 1) + ' of ' + detailPanels.length);
-    nav.appendChild(indicator);
-    addButton('→', 'Next feature', function () {
-      stepFeature(1);
-    }, index === detailPanels.length - 1);
-    const progress = document.createElement('progress');
-    progress.className = 'rois-detail__progress';
-    progress.max = detailPanels.length;
-    progress.value = index + 1;
-    progress.setAttribute('aria-label', 'Feature progress');
-    nav.appendChild(progress);
-    nav.hidden = index !== 0;
-    detailStage.appendChild(nav);
-
-  });
-
-  let trackWidth = detailTrack.clientWidth;
-  let heldPosition = null;
-  let dragFrame = null;
-  let snapFrame = null;
-
-  function updateTrackWidth() {
-    trackWidth = detailTrack.clientWidth;
-  }
-  window.addEventListener('resize', updateTrackWidth, { passive: true });
-  if (typeof ResizeObserver !== 'undefined') {
-    const trackObserver = new ResizeObserver(updateTrackWidth);
-    trackObserver.observe(detailTrack);
-  }
-
-  function renderedOffset() {
-    if (heldPosition !== null) return heldPosition;
-    const transform = getComputedStyle(detailTrack).transform;
-    return transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;
-  }
-
-  function paintHeldPosition() {
-    dragFrame = null;
-    detailTrack.style.transform = 'translate3d(' + heldPosition + 'px, 0, 0)';
-  }
-
-  function holdOffset(position) {
-    if (snapFrame !== null) {
-      cancelAnimationFrame(snapFrame);
-      snapFrame = null;
-    }
-    heldPosition = position;
-    detailTrack.classList.add('is-dragging');
-    if (dragFrame === null) dragFrame = requestAnimationFrame(paintHeldPosition);
-  }
-
-  function snapToIndex(index) {
-    if (snapFrame !== null) cancelAnimationFrame(snapFrame);
-    const target = 'translate3d(calc(-' + index + ' * (100% + 20px)), 0, 0)';
-    if (heldPosition === null) {
-      detailTrack.style.transform = target;
-      return;
-    }
-    if (dragFrame !== null) cancelAnimationFrame(dragFrame);
-    // Paint the final held position before starting the CSS transition.
-    paintHeldPosition();
-    snapFrame = requestAnimationFrame(function () {
-      snapFrame = requestAnimationFrame(function () {
-        snapFrame = null;
-        heldPosition = null;
-        detailTrack.classList.remove('is-dragging');
-        detailTrack.style.transform = target;
-      });
-    });
-  }
-
-  function settleAt(position) {
-    const stride = trackWidth + 20;
-    const index = Math.max(0, Math.min(detailPanels.length - 1, Math.round(-position / stride)));
-    switchFeature(detailPanels[index].id, false);
-    wheelSettling = true;
-  }
-
-  detailViewport.addEventListener('wheel', function (event) {
-    if (detailDrag || event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-    event.preventDefault();
-    const stride = trackWidth + 20;
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stride : 1;
-    const delta = event.deltaX * unit;
-    const now = performance.now();
-    const isMomentum = wheelSettling && now - lastWheelTime < 160 &&
-      Math.sign(delta) === Math.sign(lastWheelDelta) &&
-      Math.abs(delta) <= Math.max(4, Math.abs(lastWheelDelta) * 1.25);
-    lastWheelTime = now;
-    lastWheelDelta = delta;
-    if (isMomentum) return;
-    wheelSettling = false;
-    const offset = Math.max(-(detailPanels.length - 1) * stride,
-      Math.min(0, renderedOffset() - delta * 1.3));
-    holdOffset(offset);
-    window.clearTimeout(wheelTimer);
-    wheelTimer = window.setTimeout(function () { settleAt(offset); }, 25);
-  }, { passive: false });
-
-  // Move the complete card row with the pointer, then snap on release.
-  let detailDrag = null;
-  detailTrack.addEventListener('dragstart', function (event) {
-    event.preventDefault();
-  });
-  detailViewport.addEventListener('pointerdown', function (event) {
-    if (!event.isPrimary || event.button !== 0 ||
-        event.target.closest('a, button, input, textarea, select')) return;
-    const index = detailPanels.findIndex(function (panel) {
-      return panel.id === currentFeatureId;
-    });
-    window.clearTimeout(wheelTimer);
-    wheelSettling = false;
-    const start = renderedOffset();
-    holdOffset(start);
-    detailTrack.setPointerCapture(event.pointerId);
-    detailDrag = {
-      id: event.pointerId, x: event.clientX, y: event.clientY,
-      index: index, start: start, dx: 0, moving: false
-    };
-  });
-  detailTrack.addEventListener('pointermove', function (event) {
-    if (!detailDrag || event.pointerId !== detailDrag.id) return;
-    const dx = event.clientX - detailDrag.x;
-    const dy = event.clientY - detailDrag.y;
-    if (!detailDrag.moving) {
-      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
-        finishDetailDrag(event);
-        return;
-      }
-      if (Math.abs(dx) < 2) return;
-      detailDrag.moving = true;
-
-      detailTrack.classList.add('is-dragging');
-    }
-    event.preventDefault();
-    detailDrag.dx = dx;
-    const limit = -(detailPanels.length - 1) * (trackWidth + 20);
-    let position = detailDrag.start + dx;
-    if (position > 0) position *= 0.25;
-    if (position < limit) position = limit + (position - limit) * 0.25;
-    holdOffset(position);
-  });
-
-  function finishDetailDrag(event) {
-    if (!detailDrag || event.pointerId !== detailDrag.id) return;
-    const drag = detailDrag;
-    detailDrag = null;
-    if (detailTrack.hasPointerCapture(event.pointerId)) {
-      detailTrack.releasePointerCapture(event.pointerId);
-    }
-    if (!drag.moving) {
-      switchFeature(detailPanels[drag.index].id, false);
-      return;
-    }
-    let index = drag.index;
-    const threshold = Math.min(85, trackWidth * 0.15);
-    if (event.type === 'pointerup' && Math.abs(drag.dx) > threshold) {
-      index += drag.dx < 0 ? 1 : -1;
-    }
-    index = Math.max(0, Math.min(detailPanels.length - 1, index));
-    switchFeature(detailPanels[index].id, false);
-  }
-  detailTrack.addEventListener('pointerup', finishDetailDrag);
-  detailTrack.addEventListener('pointercancel', finishDetailDrag);
-  detailTrack.addEventListener('lostpointercapture', finishDetailDrag);
-
-  // Keep the first feature selected on initial load.
-  const firstCard = root.querySelector(
-    '.rois-scroll__card-link[data-rois-target="rois-feature-detail-01"]'
-  );
-  if (firstCard) {
-    firstCard.classList.add('is-selected');
-    firstCard.setAttribute('aria-current', 'true');
-  }
-
-  function switchFeature(targetId, centerDetail = true) {
-    window.clearTimeout(wheelTimer);
-    wheelSettling = false;
-    const nextPanel = document.getElementById(targetId);
-    if (!nextPanel || !root.contains(nextPanel)) return;
-
-    // Update the selected-card styling immediately.
-    root.querySelectorAll('.rois-scroll__card-link').forEach(function (card) {
-      const selected = card.getAttribute('data-rois-target') === targetId;
-      card.classList.toggle('is-selected', selected);
-
-      if (selected) {
-        card.setAttribute('aria-current', 'true');
-      } else {
-        card.removeAttribute('aria-current');
-      }
-    });
-
-    const index = detailPanels.indexOf(nextPanel);
-    const changed = currentFeatureId !== targetId;
-    currentFeatureId = targetId;
-    detailPanels.forEach(function (panel, position) {
-      const selected = position === index;
-      panel.classList.toggle('is-active', selected);
-      panel.inert = !selected;
-      panel.setAttribute('aria-hidden', String(!selected));
-    });
-    detailStage.querySelectorAll('.rois-detail__nav').forEach(function (nav, position) {
-      nav.hidden = position !== index;
-    });
-    nextPanel.querySelectorAll('.rois-reveal').forEach(function (element) {
-      element.classList.add('is-visible');
-    });
-    snapToIndex(index);
-    if (centerDetail) scrollToFeature(targetId);
-    else if (changed) nextPanel.focus({ preventScroll: true });
-  }
-
-  root.addEventListener('click', function (event) {
-
-    const link = event.target.closest('a[data-rois-target]');
-
-    if (!link || !root.contains(link)) return;
-
-    // Stop GoDaddy/browser from navigating to the href.
-    event.preventDefault();
-
-    const targetId = link.getAttribute('data-rois-target');
-
-    if (targetId && targetId.indexOf('rois-feature-detail-') === 0) {
-      switchFeature(targetId);
-    } else if (targetId) {
-      // Preserve the existing Back to Features navigation.
-      scrollToFeature(targetId);
-    }
-
-  });
-
-})();
-</script>
-
-
-
 <script>
 (function () {
 
@@ -1759,6 +1236,24 @@ html {
 
   // Expand only while the pointer is over the horizontal scrollbar.
   root.querySelectorAll('.rois-scroll__track').forEach(function (track) {
+    function alignOpenCard(card) {
+      if (!card.matches('details[open]')) return;
+      const left = track.scrollLeft + card.getBoundingClientRect().left -
+        track.getBoundingClientRect().left - track.clientLeft;
+      track.scrollTo({ left, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    }
+    // Align after the width settles, including when the previous card closes.
+    track.addEventListener('transitionend', function (event) {
+      if (event.propertyName !== 'flex-basis') return;
+      const openCard = track.querySelector('details[open]');
+      if (openCard) alignOpenCard(openCard);
+    });
+    track.addEventListener('toggle', function (event) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        alignOpenCard(event.target);
+      }
+    }, true);
+
     let hideScrollbarTimer;
 
     track.addEventListener('scroll', function () {
@@ -1794,13 +1289,7 @@ html {
     '.rois-scroll__intro',
     '.rois-scroll__hint',
     '.rois-scroll__card-link',
-    '.rois-scroll__footer',
-    '.rois-detail__label',
-    '.rois-detail__title',
-    '.rois-detail__text',
-    // Keep the return link visible; viewport reveal callbacks can run
-    // while smooth scrolling or switching panels is still in progress.
-    '.rois-detail__media'
+    '.rois-scroll__footer'
   ];
 
   const elements = Array.from(
