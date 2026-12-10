@@ -1253,6 +1253,13 @@ html {
         width: bounds.width + 'px', height: bounds.height + 'px'
       });
     }
+    function removeOverlay() {
+      if (!overlay) return;
+      window.removeEventListener('scroll', position, true);
+      window.removeEventListener('resize', close);
+      overlay.remove();
+      overlay = null;
+    }
     function close() {
       if (!overlay || !overlay.classList.contains('is-zoomed')) return;
       const closing = overlay;
@@ -1260,10 +1267,7 @@ html {
       closing.classList.remove('is-zoomed');
       Promise.allSettled(closing.getAnimations().map(animation => animation.finished)).then(() => {
         if (overlay !== closing || closing.classList.contains('is-zoomed') || closing.getAnimations().some(animation => animation.playState === 'running')) return;
-        window.removeEventListener('scroll', position, true);
-        window.removeEventListener('resize', close);
-        closing.remove();
-        overlay = null;
+        removeOverlay();
       });
     }
     media.addEventListener('pointerenter', () => {
@@ -1286,7 +1290,7 @@ html {
     });
     media.addEventListener('pointerleave', close);
     media.closest('details').addEventListener('toggle', event => {
-      if (!event.currentTarget.open) close();
+      if (!event.currentTarget.open) removeOverlay();
     });
   });
 
