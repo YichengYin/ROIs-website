@@ -573,6 +573,23 @@ html.crew-feature-embedded body {
   transform: scale(1.5);
   box-shadow: 0 18px 40px rgba(21, 54, 83, .22);
 }
+.rois-detail__media--stack img:first-child {
+  position: absolute;
+  top: -12px;
+  left: 12px;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.rois-detail__media--stack img.has-zoom-overlay { opacity: 0; }
+.schedule-zoom-image.stack-back { object-fit: cover; }
+.schedule-zoom-image.stack-front { z-index: 1001; }
+.schedule-zoom-image.stack-back.is-zoomed {
+  transform: translate(-12px, calc(-62.5% + 4px)) scale(1.25);
+}
+.schedule-zoom-image.stack-front.is-zoomed {
+  transform: translateY(calc(62.5% + 8px)) scale(1.25);
+}
 @media (prefers-reduced-motion: reduce) {
   .schedule-zoom-image { transition: none; }
 }
@@ -918,7 +935,8 @@ html.crew-feature-embedded body {
 
     </div>
 
-    <div class="rois-detail__media">
+    <div class="rois-detail__media rois-detail__media--stack">
+      <img src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Forecast%20Manager%402x-6e2b78e.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m" alt="" loading="lazy" />
       <img
         src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Forecast%20manager.png/:/rs=w:1023,h:531"
         alt="Operational Monitoring UI"
@@ -1256,6 +1274,7 @@ html.crew-feature-embedded body {
   const canZoom = window.matchMedia('(min-width: 801px) and (hover: hover) and (pointer: fine)');
   root.querySelectorAll('.rois-detail__media img').forEach(image => {
     const media = image.parentElement;
+    const stacked = media.classList.contains('rois-detail__media--stack');
     let overlay;
     function position() {
       const bounds = image.getBoundingClientRect();
@@ -1268,6 +1287,7 @@ html.crew-feature-embedded body {
       if (!overlay) return;
       window.removeEventListener('scroll', position, true);
       window.removeEventListener('resize', close);
+      image.classList.remove('has-zoom-overlay');
       overlay.remove();
       overlay = null;
     }
@@ -1292,6 +1312,10 @@ html.crew-feature-embedded body {
       overlay.src = image.currentSrc || image.src;
       overlay.alt = '';
       overlay.className = 'schedule-zoom-image';
+      if (stacked) {
+        overlay.classList.add(image === media.firstElementChild ? 'stack-back' : 'stack-front');
+        image.classList.add('has-zoom-overlay');
+      }
       document.body.appendChild(overlay);
       position();
       overlay.getBoundingClientRect();
