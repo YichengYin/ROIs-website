@@ -374,6 +374,13 @@ html {
   overflow: visible;
 }
 
+@media (min-width: 801px) {
+  .rois-detail__inner.rois-detail__inner--holistic {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+    column-gap: 32px;
+  }
+}
+
 /* Reverse layout while preserving image/text proportions */
 .rois-detail--reverse .rois-detail__inner {
   grid-template-columns: 1.2fr 0.8fr;
@@ -790,6 +797,36 @@ html {
       <details class="rois-scroll__card-link rois-scroll__card" name="schedule-optimization-crew-feature">
         <summary>
           <div class="crew-app-preview">
+            <div class="rois-scroll__placeholder" aria-hidden="true">Holistic Optimization</div>
+            <div class="rois-scroll__body">
+              <span class="rois-scroll__number">04 / FEATURE</span>
+              <h3 class="rois-scroll__card-title">Holistic Optimization</h3>
+              <p class="rois-scroll__text">Connect pairing, training, and roster optimization through a structured scheduling workflow.</p>
+              <span class="rois-scroll__action">VIEW DETAILS →</span>
+            </div>
+          </div>
+          <div class="rois-detail__inner rois-detail__inner--holistic">
+            <div class="rois-detail__content">
+              <span class="rois-detail__label">Holistic Optimization / DETAILS</span>
+              <h3 class="rois-detail__title" id="rois-detail-title-01">Holistic Optimization</h3>
+              <p class="rois-detail__text">Connect pairing, training, and roster optimization through a structured scheduling workflow. Generate flight pairings, incorporate training assignments, and build optimized crew rosters while allowing planners to review, adjust, and finalize results.</p>
+              <span class="rois-detail__back">← BACK TO FEATURES</span>
+            </div>
+            <div class="rois-detail__media" aria-hidden="true">
+              <img
+                src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/holistic%20optimization%20detail.png/:/rs=w:2320"
+                alt="Holistic Optimization Process"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </summary>
+      </details>
+
+      <!-- CARD 02 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="schedule-optimization-crew-feature">
+        <summary>
+          <div class="crew-app-preview">
 
           <div class="rois-scroll__placeholder">
               Pairing Optimization
@@ -798,7 +835,7 @@ html {
           <div class="rois-scroll__body">
 
             <span class="rois-scroll__number">
-              04 / FEATURE
+              05 / FEATURE
             </span>
 
             <h3 class="rois-scroll__card-title">
@@ -824,7 +861,7 @@ html {
       </span>
 
       <h3 class="rois-detail__title"
-          id="rois-detail-title-01">
+          id="rois-detail-title-02">
         Pairing Optimization
       </h3>
 
@@ -849,7 +886,7 @@ html {
       </details>
 
 
-      <!-- CARD 02 -->
+      <!-- CARD 03 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="schedule-optimization-crew-feature">
         <summary>
           <div class="crew-app-preview">
@@ -863,7 +900,7 @@ html {
           <div class="rois-scroll__body">
 
             <span class="rois-scroll__number">
-              05 / FEATURE
+              06 / FEATURE
             </span>
 
             <h3 class="rois-scroll__card-title">
@@ -889,7 +926,7 @@ html {
       </span>
 
       <h3 class="rois-detail__title"
-          id="rois-detail-title-02">
+          id="rois-detail-title-03">
         Roster Optimization
       </h3>
 
@@ -914,7 +951,7 @@ html {
       </details>
 
 
-      <!-- CARD 03 -->
+      <!-- CARD 04 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="schedule-optimization-crew-feature">
         <summary>
           <div class="crew-app-preview">
@@ -928,7 +965,7 @@ html {
           <div class="rois-scroll__body">
 
             <span class="rois-scroll__number">
-              06 / FEATURE
+              07 / FEATURE
             </span>
 
             <h3 class="rois-scroll__card-title">
@@ -954,7 +991,7 @@ html {
       </span>
 
       <h3 class="rois-detail__title"
-          id="rois-detail-title-03">
+          id="rois-detail-title-04">
         Training Optimization
       </h3>
 
@@ -968,8 +1005,8 @@ html {
 
     <div class="rois-detail__media">
       <img
-        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/approval%20workflow.png/:/rs=w:2320"
-        alt="Training Optimization UI"
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/traning-optimization-detail.png/:/rs=w:2320"
+        alt="Training Optimization Process"
         loading="lazy"
       />
     </div>
