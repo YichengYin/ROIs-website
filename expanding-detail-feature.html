@@ -1,4 +1,9 @@
 <!-- Expanding detail feature template. Replace bracketed labels and image placeholders with your content. -->
+<script>
+  if (window.self !== window.top) {
+    document.documentElement.classList.add('expanding-feature-embedded');
+  }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -12,6 +17,12 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+/* Let GoDaddy measure the full body while its outer page handles vertical gestures. */
+html.expanding-feature-embedded,
+html.expanding-feature-embedded body {
+  overflow-y: clip;
 }
 
 .rois-scroll-page,

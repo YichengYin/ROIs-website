@@ -1,4 +1,9 @@
 <!-- Feature RMS -->
+<script>
+  if (window.self !== window.top) {
+    document.documentElement.classList.add('rms-feature-embedded');
+  }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -12,6 +17,12 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+/* Keep the body measurable while GoDaddy adjusts the iframe height. */
+html.rms-feature-embedded,
+html.rms-feature-embedded body {
+  overflow-y: clip;
 }
 
 .rois-scroll-page,
@@ -1644,45 +1655,10 @@ html {
         const frameTop =
           frameRect.top + parentWindow.scrollY;
 
-        const contentHeight = Math.max(
-          document.documentElement.scrollHeight,
-          document.body.scrollHeight
-        );
-
-        const frameHeight =
-          window.innerHeight || frame.clientHeight;
-
-        // Determine whether the iframe itself needs scrolling.
-        const iframeNeedsScrolling =
-          contentHeight > frameHeight + 2;
-
-        if (iframeNeedsScrolling) {
-
-          // Scroll within the HTML block.
-          window.scrollTo({
-            top: Math.max(0, targetTop - HEADER_OFFSET),
-            behavior: behavior
-          });
-
-          // Position the HTML block within the website viewport.
-          parentWindow.scrollTo({
-            top: Math.max(0, frameTop - HEADER_OFFSET),
-            behavior: behavior
-          });
-
-        } else {
-
-          // The iframe fits its entire content.
-          // Scroll the actual GoDaddy webpage to the feature.
-          parentWindow.scrollTo({
-            top: Math.max(
-              0,
-              frameTop + targetTop - HEADER_OFFSET
-            ),
-            behavior: behavior
-          });
-
-        }
+        parentWindow.scrollTo({
+          top: Math.max(0, frameTop + frame.clientTop + targetTop - HEADER_OFFSET),
+          behavior
+        });
 
         parentScrollHandled = true;
 
@@ -1691,7 +1667,7 @@ html {
     } catch (error) {
 
       // Parent-frame access may be restricted by browser security.
-      // Fall back to scrolling within the HTML block.
+      // Use native target navigation when the parent is inaccessible.
 
     }
 
