@@ -43,8 +43,8 @@
         <p class="spd-result-before"><span><strong>Result:</strong> High manual effort and reactive adjustments causing over-Buffering</span></p>
         <p class="spd-result-after" aria-hidden="true"><span><strong>Result:</strong> Supporting human experience with algorithm precision</span></p>
       </div>
-      <div class="spd-progress" aria-hidden="true"><span></span></div>
-      <p class="spd-hint">SCROLL TO EXPLORE THE TRANSFORMATION</p>
+      <!-- <div class="spd-progress" aria-hidden="true"><span></span></div>
+      <p class="spd-hint">SCROLL TO EXPLORE THE TRANSFORMATION</p> -->
     </div>
   </div>
 </div>
@@ -54,7 +54,7 @@
   #scroll-process-diagram {
     --spd-ink: #243246;
     --spd-muted: #778394;
-    --spd-start: #e1e7f0;
+    --spd-start: #ffffff;
     --spd-accent: #243246;
     --spd-end: #E6EFEB;
     --spd-end-accent: #85B091;
@@ -63,6 +63,7 @@
     /* Reserve a stable scroll distance even in an auto-height embed. */
     --spd-panel-height: 520px;
     height: calc(var(--spd-panel-height) + 560px);
+    background: radial-gradient(ellipse closest-side at center, #fff 0%, #E4EAF3 100%);
     margin: 0;
     padding: 0;
     color: var(--spd-ink);
@@ -83,7 +84,6 @@
     align-items: center;
     overflow: visible;
     padding: 12px clamp(16px, 3vw, 44px);
-    background: #fff;
   }
   #scroll-process-diagram.spd-local-pin .spd-sticky {
     position: sticky;
@@ -367,6 +367,10 @@
   }
   let animations = [];
   let pinStart = NaN;
+  let pinLayout = '';
+  function insidePin(scroll, start, travel) {
+    return scroll >= start && scroll <= start + travel;
+  }
   const stage = root.querySelector('.spd-stage');
   // GoDaddy keeps its navigation above the iframe on the published page.
   const hostNav = host?.document.querySelector('[data-stickynav="true"]');
@@ -375,8 +379,10 @@
     const top = viewport?.offsetTop ?? 0;
     const bottom = top + (viewport?.height ?? height);
     const nav = hostNav?.getBoundingClientRect();
-    const visibleTop = nav && nav.top <= top + 1 && nav.bottom > top && nav.bottom < bottom
-      ? nav.bottom : top;
+    // On a fast jump GoDaddy can apply its sticky-header styles one frame late.
+    const headerBottom = nav && nav.bottom <= top ? top + nav.height : nav?.bottom;
+    const visibleTop = nav && nav.top <= top + 1 && headerBottom < bottom
+      ? headerBottom : top;
     const navClearance = visibleTop > top ? 6 : 0;
     return (visibleTop + bottom) / 2 + navClearance;
   }
@@ -384,8 +390,74 @@
     return stage.offsetTop + stage.offsetHeight / 2;
   }
 
+  // The outer document owns the scroll. Fix its existing iframe in place
+  // during the pin; moving a child in the opposite direction can lag a paint.
+  let spacer = null;
+  let frameRules = null;
+  function releaseFrame() {
+    if (!spacer) return;
+    root.style.removeProperty('background-color');
+    root.style.removeProperty('background-image');
+    frame.classList.remove('spd-pinned-frame');
+    spacer.remove();
+    spacer = null;
+  }
+  function pinFrame(top, panelBottom) {
+    if (spacer) {
+      if (frame.style.getPropertyValue('--spd-frame-top') !== top + 'px') {
+        frame.style.setProperty('--spd-frame-top', top + 'px');
+      }
+      return;
+    }
+    const box = frame.getBoundingClientRect();
+    const style = host.getComputedStyle(frame);
+    spacer = host.document.createElement('span');
+    spacer.setAttribute('aria-hidden', 'true');
+    Object.assign(spacer.style, {
+      display: style.display === 'inline' ? 'inline-block' : style.display,
+      boxSizing: 'border-box', width: box.width + 'px', height: box.height + 'px',
+      margin: style.margin, verticalAlign: style.verticalAlign,
+      background: getComputedStyle(root).backgroundImage, overflowAnchor: 'none'
+    });
+    frame.before(spacer);
+    root.style.backgroundImage = 'none';
+    root.style.backgroundColor = 'transparent';
+    if (!frameRules) {
+      frameRules = host.document.createElement('style');
+      frameRules.textContent = `
+        iframe.spd-pinned-frame {
+          position: fixed !important;
+          inset: var(--spd-frame-top) auto auto var(--spd-frame-left) !important;
+          width: var(--spd-frame-width) !important;
+          margin: 0 !important;
+          clip-path: inset(0 0 var(--spd-frame-clip) 0);
+        }`;
+      host.document.head.appendChild(frameRules);
+    }
+    frame.style.setProperty('--spd-frame-width', style.boxSizing === 'border-box' ? box.width + 'px' : style.width);
+    frame.style.setProperty('--spd-frame-left', box.left + 'px');
+    frame.style.setProperty('--spd-frame-clip', Math.max(0, box.height - panelBottom) + 'px');
+    frame.style.setProperty('--spd-frame-top', top + 'px');
+    frame.classList.add('spd-pinned-frame');
+  }
+  function sectionFrameTop() {
+    return (spacer || frame).getBoundingClientRect().top + frame.clientTop;
+  }
+
   function configurePin() {
     if (document.hidden) return;
+    if (frame) {
+      // GoDaddy can resize the iframe several times without changing the diagram.
+      const layout = [stage.offsetWidth, stage.offsetHeight, diagramCenter(), sticky.offsetHeight,
+        root.offsetHeight, host.innerWidth, host.innerHeight, host.visualViewport?.height, frame.clientHeight >= root.offsetHeight,
+        document.fonts?.status].join('/');
+      if (layout === pinLayout) {
+        update();
+        return;
+      }
+      releaseFrame();
+      pinLayout = layout;
+    }
     animations.forEach(({ animation }) => animation.cancel());
     animations = [];
     previousOffset = NaN;
@@ -395,7 +467,7 @@
       frame.style.minHeight = root.offsetHeight + 'px';
       const panelHeight = sticky.offsetHeight;
       const travel = root.offsetHeight - panelHeight;
-      pinStart = frame.getBoundingClientRect().top + frame.clientTop +
+      pinStart = sectionFrameTop() +
         root.getBoundingClientRect().top + host.scrollY - (viewportCenter(host.innerHeight) - diagramCenter());
       if (host.ScrollTimeline && 'rangeStart' in Animation.prototype &&
           frame.clientHeight >= root.offsetHeight && travel > 0) {
@@ -410,8 +482,9 @@
             });
             animations.push({ animation, distance });
           }
-          bind(sticky, [{ transform: 'translateY(0)' }, { transform: 'translateY(' + travel + 'px)' }], travel);
-          bind(progressBar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], travel);
+          if (progressBar) {
+            bind(progressBar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], travel);
+          }
           componentMotions.forEach(motion => {
             bind(motion.element, motion.frames.map(frameStyle), travel * 0.82,
               'cubic-bezier(.333333,0,.666667,1)');
@@ -428,27 +501,40 @@
   function update() {
     if (document.hidden) return;
     const height = host ? host.innerHeight : (parentViewport?.height ?? window.innerHeight);
-    const frameTop = frame ? frame.getBoundingClientRect().top + frame.clientTop : (parentViewport?.top ?? 0);
+    const frameTop = frame ? sectionFrameTop() : (parentViewport?.top ?? 0);
     const sectionTop = frameTop + root.getBoundingClientRect().top;
     const centerTop = viewportCenter(height) - diagramCenter();
-    if (animations.length) {
-      // Re-anchor if late-loading content above the embed moves the section.
-      const nextStart = sectionTop + host.scrollY - centerTop;
-      if (Math.abs(nextStart - pinStart) > 1) {
+    const travel = root.offsetHeight - sticky.offsetHeight;
+    if (host) {
+      const scroll = host.scrollY;
+      const sectionY = sectionTop + scroll;
+      const nextStart = sectionY - centerTop;
+      const pinned = travel > 0 && frame.clientHeight >= root.offsetHeight &&
+        insidePin(scroll, nextStart, travel);
+      if (pinned) {
+        const inset = frame.clientTop + root.getBoundingClientRect().top;
+        pinFrame(centerTop - inset, inset + sticky.offsetHeight);
+      } else {
+        releaseFrame();
+      }
+      const offset = pinned ? 0 : clamp(scroll - nextStart, 0, travel);
+      const transform = 'translateY(' + offset + 'px)';
+      if (sticky.style.transform !== transform) sticky.style.transform = transform;
+      if (Math.abs(nextStart - pinStart) > 0.5) {
         pinStart = nextStart;
         for (const { animation, distance } of animations) {
           animation.rangeStart = pinStart + 'px';
           animation.rangeEnd = (pinStart + distance) + 'px';
         }
       }
-      return;
     }
-    const travel = root.offsetHeight - sticky.offsetHeight;
-    const offset = clamp(!localPin && !host && !parentViewport ? clippedOffset : centerTop - sectionTop, 0, travel);
+    if (animations.length) return;
+    const offset = clamp(host ? host.scrollY - pinStart :
+      (!localPin && !parentViewport ? clippedOffset : centerTop - sectionTop), 0, travel);
     const progress = travel > 0 ? offset / travel : 0;
     if (offset === previousOffset) return;
     previousOffset = offset;
-    if (!localPin) sticky.style.transform = 'translate3d(0,' + offset + 'px,0)';
+    if (!localPin && !host) sticky.style.transform = 'translate3d(0,' + offset + 'px,0)';
     const morph = clamp(progress / 0.82, 0, 1);
     const t = morph * morph * (3 - 2 * morph);
 
@@ -466,7 +552,7 @@
       motion.element.style.transform = style.transform;
       motion.element.style.opacity = style.opacity;
     });
-    progressBar.style.transform = 'scaleX(' + progress + ')';
+    if (progressBar) progressBar.style.transform = 'scaleX(' + progress + ')';
   }
 
   // Scroll events and bridge messages already carry a fresh position.
@@ -474,6 +560,8 @@
   function onScroll() { update(); }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      releaseFrame();
+      pinLayout = '';
       animations.forEach(({ animation }) => animation.cancel());
       animations = [];
     } else {
@@ -501,6 +589,8 @@
   }
   window.addEventListener('pagehide', event => {
     if (event.persisted || !host) return;
+    releaseFrame();
+    frameRules?.remove();
     host.removeEventListener('scroll', onScroll, true);
     host.removeEventListener('resize', configurePin);
     host.visualViewport?.removeEventListener('resize', configurePin);
