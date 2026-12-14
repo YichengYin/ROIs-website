@@ -143,7 +143,12 @@
     text-align: left;
     overflow-wrap: anywhere;
     color: #182334;
-    transition: background-color .15s linear, color .15s linear;
+    transition: background-color .15s linear, color .15s linear, scale .18s ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #scroll-process-diagram .spd-card:hover { scale: 1.04; }
+    #scroll-process-diagram.spd-show-after .spd-layout-before { pointer-events: none; }
+    #scroll-process-diagram.spd-show-after .spd-layout-after { pointer-events: auto; }
   }
   #scroll-process-diagram .spd-card strong {
     font-size: clamp(13px, 1.2vw, 16px); line-height: 1.35; font-weight: 750;
@@ -529,10 +534,11 @@
         }
       }
     }
-    if (animations.length) return;
     const offset = clamp(host ? host.scrollY - pinStart :
       (!localPin && !parentViewport ? clippedOffset : centerTop - sectionTop), 0, travel);
     const progress = travel > 0 ? offset / travel : 0;
+    root.classList.toggle('spd-show-after', progress >= 0.44);
+    if (animations.length) return;
     if (offset === previousOffset) return;
     previousOffset = offset;
     if (!localPin && !host) sticky.style.transform = 'translate3d(0,' + offset + 'px,0)';
