@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Advanced Resource Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&amp;display=swap">
 <style>
 :root {
   --ink:#181447;
@@ -17,7 +20,7 @@
   --edge:max(5vw, (100vw - 1320px)/2);
 }
 * {box-sizing:border-box}
-body,h1,h2,h3,p {margin:0}
+body,h1,h2,p {margin:0}
 body {color:var(--ink); background:white; font:16px/1.55 "Helvetica Neue",Arial,sans-serif}
 .embedded, .embedded body {overflow-y:clip}
 button,a {cursor:pointer; color:inherit; text-decoration:none}
@@ -27,42 +30,74 @@ header,section,footer {padding-inline:var(--edge)}
 header {display:grid; grid-template-columns:auto 1fr 27%; align-items:center; gap:min(3.2vw,50px); padding-block:clamp(36px,4.4vw,76px)}
 .brand {width:clamp(92px,9vw,140px); display:block}
 .brand img {display:block; width:100%; transform:translateY(5%)}
-h1,h2,h3 {line-height:1.03; letter-spacing:-.048em}
+h1,h2,.choice {font-family:"Montserrat","Helvetica Neue",Arial,sans-serif}
+h1,h2 {line-height:1.03; letter-spacing:-.048em}
 h1 {font-size:clamp(36px,5vw,74px); border-left:1px solid var(--rule); padding-left:min(3.2vw,50px)}
 header p {font-size:clamp(17px,1.45vw,22px); line-height:1.42; color:var(--text); max-width:29ch}
 .small, .index, .number {font:600 12px/1.5 ui-monospace,Menlo,monospace; letter-spacing:.055em; font-variant-numeric:tabular-nums}
 header a.small {display:inline-block; margin-top:20px; color:#343ec8}
 section {padding-block:34px 58px; border-top:1px solid var(--rule)}
 section + section {background:var(--wash)}
-.heading,footer,.caption {display:flex; align-items:center; justify-content:space-between; gap:24px}
-.heading {margin-bottom:28px}
-h2 {font-size:clamp(28px,2.6vw,40px)}
-.controls {display:flex; align-items:center; gap:10px}
-.controls button {border:1px solid #a4a5bf; border-radius:50%; width:44px; height:44px; text-align:center; font-size:24px; line-height:1; transition:transform .4s var(--ease)}
-.controls button:hover {background:var(--ink); color:white; transform:translateY(-2px)}
-.index {margin-right:12px}
-.explorer {display:grid; grid-template-columns:32% minmax(0,1fr); gap:min(4.2vw,64px); align-items:start}
-nav {border-top:1px solid var(--rule)}
-nav button {position:relative; width:100%; display:flex; align-items:center; gap:1.5vw; padding:clamp(15px,1.5vw,24px) 0; border-bottom:1px solid var(--rule); font-size:clamp(18px,1.64vw,26px); font-weight:600; line-height:1.2; letter-spacing:-.035em}
-.number {color:var(--text); font-size:14px}
-nav button::after {content:"↗"; margin-left:auto; opacity:0; transform:translate(-6px,6px); transition:transform .45s var(--ease), opacity .45s var(--ease)}
-nav button::before {content:""; position:absolute; inset:auto 0 -1px; height:3px; background:linear-gradient(90deg,var(--blue),var(--violet),var(--pink)); transform-origin:left; transform:scaleX(0); transition:transform .6s var(--ease)}
-nav button[aria-current]::before {transform:scaleX(1)}
-nav button:is(:hover,[aria-current]),nav button[aria-current] .number {color:#3340d6}
-nav button:is(:hover,[aria-current])::after {opacity:1; transform:none}
-.photo, .media {display:block; width:100%}
+.heading,footer {display:flex; align-items:center; justify-content:space-between; gap:24px}
+.heading {align-items:baseline; margin-bottom:28px; font-size:clamp(28px,2.6vw,40px)}
+h2 {font-size:inherit}
+.controls {display:flex; align-items:baseline; gap:10px}
+.controls button {width:44px; min-height:44px; text-align:center; font:700 1em/1.03 "Aptos",sans-serif}
+.controls button svg {width:.61em; height:1em; vertical-align:-.17em; stroke:currentColor; fill:none; stroke-width:2.8; stroke-linejoin:round}
+.controls button:first-of-type svg {transform:scaleX(-1)}
+.controls button:hover {color:var(--blue)}
+.index {align-self:center; margin-right:12px}
+.explorer {
+  display:grid;
+  grid-template-columns:33% minmax(0,1fr);
+  column-gap:clamp(28px,4vw,60px);
+  align-items:start;
+  grid-template-rows:repeat(8,auto);
+  align-content:start;
+}
+.choice {
+  position:relative;
+  grid-column:1;
+  display:grid;
+  grid-template-columns:2ch 1fr;
+  column-gap:clamp(12px,1.2vw,20px);
+  width:100%;
+  padding:clamp(14px,1.25vw,20px) 0;
+  border-bottom:1px solid var(--rule);
+  font-size:clamp(17px,1.5vw,23px);
+  font-weight:600;
+  line-height:1.25;
+  letter-spacing:-.03em;
+}
+.choice:first-child {border-top:1px solid var(--rule)}
+.number {color:var(--text); font-size:14px; align-self:center}
+.choice::before {
+  content:"";
+  position:absolute;
+  inset:auto 0 -1px;
+  height:3px;
+  background:linear-gradient(90deg,var(--blue),var(--violet),var(--pink));
+  transform-origin:left;
+  transform:scaleX(0);
+  transition:transform .6s var(--ease);
+}
+.choice[aria-pressed=true]::before {transform:scaleX(1)}
+.choice:is(:hover,[aria-pressed=true]),.choice[aria-pressed=true] .number {color:#3340d6}
+.brief {
+  display:none;
+  grid-column:2;
+  margin-top:10px;
+  font:400 clamp(15px,1.1vw,17px)/1.5 "Helvetica Neue",Arial,sans-serif;
+  letter-spacing:normal;
+  color:var(--text);
+}
+.choice[aria-pressed=true] .brief {display:block}
+article {grid-column:2; grid-row:1/-1; min-width:0}
+article p {margin-top:20px; color:var(--text); font-size:clamp(16px,1.16vw,18px); line-height:1.65; text-wrap:pretty}
 img {display:block; width:100%; height:auto}
-.photo img,.placeholder {border-radius:0 44px 0 0}
-.placeholder {aspect-ratio:1658/976; display:grid; place-content:center; background:var(--ink); color:white; font:14px monospace}
-.caption {align-items:flex-start; margin-top:22px}
-.caption p {max-width:55ch; color:var(--text); text-wrap:pretty}
-.action, .back {flex:none; color:#313bc5; padding-bottom:5px; border-bottom:2px solid; transition:transform .45s var(--ease)}
-.action:hover,.back:hover,header a.small:hover {transform:translateX(4px)}
-.detail {display:grid; grid-template-columns:34% minmax(0,1fr); gap:3vw; align-items:start}
-.detail .small {color:#313bc5}
-h3 {font-size:clamp(30px,3vw,50px); margin:12px 0 20px}
-.detail p {color:var(--text); margin-bottom:24px}
-.media {cursor:zoom-in}
+.media {display:block; width:100%; cursor:zoom-in}
+.media img {max-height:500px; object-fit:contain; object-position:left center}
+.placeholder {aspect-ratio:2; display:grid; place-content:center; background:var(--ink); color:white; font:14px monospace}
 dialog {border:0; padding:0; background:transparent; cursor:zoom-out}
 dialog img {width:auto; max-width:94vw; max-height:90vh}
 dialog::backdrop {background:#181447df}
@@ -73,17 +108,15 @@ footer a:first-child {font-weight:600; font-size:20px; letter-spacing:-.03em}
 @keyframes reveal {from {opacity:.3; clip-path:inset(0 6% 0 0)} to {opacity:1; clip-path:inset(0)}}
 @media(prefers-reduced-motion:no-preference) {
   html {scroll-behavior:smooth}
-  nav button,.caption, .detail {animation:enter .55s var(--ease) var(--wait,0ms) backwards}
-  .photo {animation:reveal .65s var(--ease)}
+  .choice,.brief,article p {animation:enter .55s var(--ease) var(--wait,0ms) backwards}
+  .media {animation:reveal .65s var(--ease)}
 }
 @media(max-width:950px) {
   header {grid-template-columns:auto 1fr; gap:20px 30px}
   header div {grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:20px}
   header p {max-width:42ch}
   header a.small {margin:0; flex:none}
-  .caption {flex-direction:column; gap:14px}
   .explorer {grid-template-columns:36% minmax(0,1fr)}
-  .detail {grid-template-columns:1fr}
 }
 @media(max-width:740px) {
   header {display:block; padding-block:18px 28px}
@@ -92,16 +125,14 @@ footer a:first-child {font-weight:600; font-size:20px; letter-spacing:-.03em}
   header div {display:block; margin-top:14px}
   header a.small {margin-top:14px}
   section {padding-block:24px 36px}
-  .heading {gap:12px; margin-bottom:16px}
-  h2 {font-size:clamp(21px,5.6vw,30px); line-height:1.1}
+  .heading {gap:12px; margin-bottom:16px; font-size:clamp(21px,5.6vw,30px)}
+  h2 {line-height:1.1}
   .index {position:absolute; width:1px; height:1px; clip-path:inset(50%)}
   .controls {gap:6px}
   .explorer {display:block}
-  nav {display:flex; overflow:auto; gap:24px; border:0; margin-bottom:18px; scrollbar-width:thin}
-  nav button {flex:none; width:auto; padding:10px 0 13px; gap:9px; margin-bottom:6px}
-  nav button::after {display:none}
-  .photo img,.placeholder {border-radius:0 24px 0 0}
-  .caption {margin-top:15px}
+  .choice {font-size:18px; padding-block:16px}
+  article {padding-block:20px; border-bottom:1px solid var(--rule)}
+  article p {margin-top:14px; line-height:1.55}
   footer {flex-wrap:wrap; gap:10px}
 }
 @media(prefers-reduced-motion:reduce) {
@@ -115,7 +146,7 @@ footer a:first-child {font-weight:600; font-size:20px; letter-spacing:-.03em}
   <h1>Advanced Resource<br> Management</h1>
   <div>
     <p>Discover the capabilities and functionality of our integrated product solutions.</p>
-    <a class="small" href="#mobile">SCROLL TO EXPLORE →</a>
+    <a class="small" href="#mobile">EXPLORE →</a>
   </div>
 </header>
 <main>
@@ -124,165 +155,65 @@ footer a:first-child {font-weight:600; font-size:20px; letter-spacing:-.03em}
     <h2 class="rms-row-title" id="rms-planning-title">Mobile Resource Management</h2>
     <div class="controls">
       <span class="index"></span>
-      <button aria-label="Previous feature">←</button>
-      <button aria-label="Next feature">→</button>
+      <button aria-label="Previous feature"><svg aria-hidden="true" viewBox="0 0 20 32"><path d="M1.5 16H18 M11 9L18 16L11 23"/></svg></button>
+      <button aria-label="Next feature"><svg aria-hidden="true" viewBox="0 0 20 32"><path d="M1.5 16H18 M11 9L18 16L11 23"/></svg></button>
     </div>
   </div>
   <div class="explorer">
-    <nav aria-label="Mobile Resource Management">
-      <button id="feature-01" aria-controls="preview-01" style="--wait:0ms"><span class="number">01</span>Forecast Manager</button>
-      <button id="feature-02" aria-controls="preview-02" style="--wait:55ms"><span class="number">02</span>Demand Manager</button>
-      <button id="feature-03" aria-controls="preview-03" style="--wait:110ms"><span class="number">03</span>Roster Manager</button>
-      <button id="feature-04" aria-controls="preview-04" style="--wait:165ms"><span class="number">04</span>Assignment Manager</button>
-      <button id="feature-05" aria-controls="preview-05" style="--wait:220ms"><span class="number">05</span>Staff Care Manager</button>
-      <button id="feature-06" aria-controls="preview-06" style="--wait:275ms"><span class="number">06</span>Analytics Manager</button>
-    </nav>
-    <div aria-live="polite">
-      <article id="preview-01" aria-labelledby="feature-01" >
-        <button class="photo" aria-label="View Forecast Manager details"><img alt="Forecast Manager" width="1658" height="976" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Forecast%20Manager%402x-6e2b78e.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"/></button>
-        <div class="caption">
-          <p>Enables risk-free smart operational simulations to identify, 
-              uncover efficiency opportunities, and achieve the right balance 
-              between pricing and profitability.</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-      <article id="preview-02" aria-labelledby="feature-02" hidden>
-        <button class="photo" aria-label="View Demand Manager details"><img alt="Demand Manager" width="1658" height="976" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Demand%20Manager%402x-67e318d.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"/></button>
-        <div class="caption">
-          <p>Optimizes task calculations for varying operational scenarios, 
-              delivering precise resource demand insights.</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-      <article id="preview-03" aria-labelledby="feature-03" hidden>
-        <button class="photo" aria-label="View Roster Manager details"><img alt="Roster Manager" width="1658" height="976" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Roster%20Manager%402x-88a503b.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"/></button>
-        <div class="caption">
-          <p>Improves staff and equipment utilization, identifies bottlenecks, 
-              and allows for compliance in rosters.</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-      <article id="preview-04" aria-labelledby="feature-04" hidden>
-        <button class="photo" aria-label="View Assignment Manager details"><img alt="Assignment Manager" width="1658" height="976" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Assignment%20Manager%402x-52fd1a5.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"/></button>
-        <div class="caption">
-          <p>Automated, highly productive task assignment and reassignment focused on fairness, 
-              fatigue, and preferences, with a 24-hour demand forecast to predict resource needs.</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-      <article id="preview-05" aria-labelledby="feature-05" hidden>
-        <button class="photo" aria-label="View Staff Care Manager details"><img alt="Staff Care Manager" width="1658" height="976" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Staff%20Care%20Manager%402x-4dd7a5b.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"/></button>
-        <div class="caption">
-          <p>Provides a staff portal for access to the schedule, 
-              time-off requests, and shift swapping according to preferences.</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-      <article id="preview-06" aria-labelledby="feature-06" hidden>
-        <button class="photo" aria-label="View Analytics Manager details"><div class="placeholder">IMAGE 11</div></button>
-        <div class="caption">
-          <p>Gain real-time visibility and actionable insights to make smarter, data-driven decisions that optimize scheduling, operations, and labor costs.</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-    </div>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Forecast Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rois-detail-title-02">
-        Forecast Manager
-      </h3>
-      <p>Enables risk-free smart operational simulations to identify, 
-        uncover efficiency opportunities, and achieve the right balance 
-        between pricing and profitability. Key features include workforce 
-        forecasting to accurately predict staffing needs; Adaptive operations 
-        management for peak and off peak seasons; Configurable resource 
-        parameters to align with business goals; Comprehensive KPI 
-        reporting covering cost, efficiency, and SLAs. The module delivers 
-        data-driven insights to optimize resource planning, and support 
-        strategic decisions.</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <button class="media" aria-label="Zoom Forecast Manager"><img alt="Forecast Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Forecast%20manager.png/:/rs=w:1023,h:531"/></button>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Demand Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rois-detail-title-03">
-        Demand Manager
-      </h3>
-      <p>Optimizes task calculations in various operational scenarios, 
-        allowing getting accurate insights about resources demand. 
-        Key features include configurable demand rules, automated 
-        generation aligned with KPIs and guidelines, and multi-scenes 
-        storage for analysis. Demand curve visually shows the peaks 
-        of workload, and real-time updates consider flight dynamics. 
-        Thus, tasks are allocated precisely according to the qualifications 
-        of staff and operational units.</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <button class="media" aria-label="Zoom Demand Manager"><img alt="Demand Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/demand%20manager.png/:/rs=w:2320"/></button>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Roster Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rois-detail-title-04">
-        Roster Manager
-      </h3>
-      <p>Improves staff and equipment utilization, identifies bottlenecks, 
-        and allows for compliance in rosters. Features of the tool: optimal 
-        rosters; shifts; qualifications matching; tracking leave and training. 
-        Tools take into account the principles of fairness, preference, fatigue, 
-        and help in scenario comparison for decision-making based on KPIs.</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <button class="media" aria-label="Zoom Roster Manager"><img alt="Roster Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/roster%20manager.png/:/rs=w:2320"/></button>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Assignment Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rois-detail-title-05">
-        Assignment Manager
-      </h3>
-      <p>Automated, highly productive task assignment and 
-        reassignment focused on fairness, fatigue, and preferences, 
-        with a 24-hour demand forecast to predict resource needs. 
-        Allows for proactive task assignment, quick task adjustments, 
-        and warnings for any violations to facilitate compliance.</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <button class="media" aria-label="Zoom Assignment Manager"><img alt="Assignment Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Assignment%20manager.png/:/rs=w:2320"/></button>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Staff Care Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rois-detail-title-07">
-        Staff Care Manager
-      </h3>
-      <p>Provides a staff portal for access to the schedule, time-off requests, 
-        and shift swapping according to preferences. Fairness manager facilitates 
-        equitable task distribution according to seniority, skills, and workload. 
-        Fatigue manager follows regulations regarding rest. Auto-grouping facilitates 
-        real-time communication.</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <button class="media" aria-label="Zoom Staff Care Manager"><img alt="Staff Care Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/staff%20care.png/:/rs=w:2320"/></button>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Analytics Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rois-detail-title-11">
-        Analytics Manager
-      </h3>
-      <p>Gain real-time visibility and actionable insights to make smarter, 
-        data-driven decisions that optimize scheduling, operations, and labor costs. 
-        Dynamic dashboards and reporting empower organizations to refine workforce 
-        efficiency and resource allocation for improved service quality.</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <button class="media" aria-label="Zoom Analytics Manager"><img alt="Analytics Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/analytics.png/:/rs=w:1023,h:533"/></button>
+    <button class="choice" id="feature-01" aria-controls="panel-01" aria-pressed="true" style="--wait:0ms">
+      <span class="number">01</span>
+      <span>Forecast Manager</span>
+      <span class="brief">Enables risk-free smart operational simulations to identify, uncover efficiency opportunities, and achieve the right balance between pricing and profitability.</span>
+    </button>
+    <article id="panel-01" aria-labelledby="feature-01">
+      <button aria-label="Zoom Forecast Manager" class="media"><img alt="Forecast Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Forecast%20manager.png/:/rs=w:1023,h:531"/></button>
+      <p>Enables risk-free smart operational simulations to identify, uncover efficiency opportunities, and achieve the right balance between pricing and profitability. Key features include workforce forecasting to accurately predict staffing needs; Adaptive operations management for peak and off peak seasons; Configurable resource parameters to align with business goals; Comprehensive KPI reporting covering cost, efficiency, and SLAs. The module delivers data-driven insights to optimize resource planning, and support strategic decisions.</p>
+    </article>
+    <button class="choice" id="feature-02" aria-controls="panel-02" aria-pressed="false" style="--wait:55ms">
+      <span class="number">02</span>
+      <span>Demand Manager</span>
+      <span class="brief">Optimizes task calculations for varying operational scenarios, delivering precise resource demand insights.</span>
+    </button>
+    <article id="panel-02" aria-labelledby="feature-02" hidden>
+      <button aria-label="Zoom Demand Manager" class="media"><img alt="Demand Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/demand%20manager.png/:/rs=w:2320"/></button>
+      <p>Optimizes task calculations in various operational scenarios, allowing getting accurate insights about resources demand. Key features include configurable demand rules, automated generation aligned with KPIs and guidelines, and multi-scenes storage for analysis. Demand curve visually shows the peaks of workload, and real-time updates consider flight dynamics. Thus, tasks are allocated precisely according to the qualifications of staff and operational units.</p>
+    </article>
+    <button class="choice" id="feature-03" aria-controls="panel-03" aria-pressed="false" style="--wait:110ms">
+      <span class="number">03</span>
+      <span>Roster Manager</span>
+      <span class="brief">Improves staff and equipment utilization, identifies bottlenecks, and allows for compliance in rosters.</span>
+    </button>
+    <article id="panel-03" aria-labelledby="feature-03" hidden>
+      <button aria-label="Zoom Roster Manager" class="media"><img alt="Roster Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/roster%20manager.png/:/rs=w:2320"/></button>
+      <p>Improves staff and equipment utilization, identifies bottlenecks, and allows for compliance in rosters. Features of the tool: optimal rosters; shifts; qualifications matching; tracking leave and training. Tools take into account the principles of fairness, preference, fatigue, and help in scenario comparison for decision-making based on KPIs.</p>
+    </article>
+    <button class="choice" id="feature-04" aria-controls="panel-04" aria-pressed="false" style="--wait:165ms">
+      <span class="number">04</span>
+      <span>Assignment Manager</span>
+      <span class="brief">Automated, highly productive task assignment and reassignment focused on fairness, fatigue, and preferences, with a 24-hour demand forecast to predict resource needs.</span>
+    </button>
+    <article id="panel-04" aria-labelledby="feature-04" hidden>
+      <button aria-label="Zoom Assignment Manager" class="media"><img alt="Assignment Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Assignment%20manager.png/:/rs=w:2320"/></button>
+      <p>Automated, highly productive task assignment and reassignment focused on fairness, fatigue, and preferences, with a 24-hour demand forecast to predict resource needs. Allows for proactive task assignment, quick task adjustments, and warnings for any violations to facilitate compliance.</p>
+    </article>
+    <button class="choice" id="feature-05" aria-controls="panel-05" aria-pressed="false" style="--wait:220ms">
+      <span class="number">05</span>
+      <span>Staff Care Manager</span>
+      <span class="brief">Provides a staff portal for access to the schedule, time-off requests, and shift swapping according to preferences.</span>
+    </button>
+    <article id="panel-05" aria-labelledby="feature-05" hidden>
+      <button aria-label="Zoom Staff Care Manager" class="media"><img alt="Staff Care Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/staff%20care.png/:/rs=w:2320"/></button>
+      <p>Provides a staff portal for access to the schedule, time-off requests, and shift swapping according to preferences. Fairness manager facilitates equitable task distribution according to seniority, skills, and workload. Fatigue manager follows regulations regarding rest. Auto-grouping facilitates real-time communication.</p>
+    </article>
+    <button class="choice" id="feature-06" aria-controls="panel-06" aria-pressed="false" style="--wait:275ms">
+      <span class="number">06</span>
+      <span>Analytics Manager</span>
+      <span class="brief">Gain real-time visibility and actionable insights to make smarter, data-driven decisions that optimize scheduling, operations, and labor costs.</span>
+    </button>
+    <article id="panel-06" aria-labelledby="feature-06" hidden>
+      <button aria-label="Zoom Analytics Manager" class="media"><img alt="Analytics Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/analytics.png/:/rs=w:1023,h:533"/></button>
+      <p>Gain real-time visibility and actionable insights to make smarter, data-driven decisions that optimize scheduling, operations, and labor costs. Dynamic dashboards and reporting empower organizations to refine workforce efficiency and resource allocation for improved service quality.</p>
+    </article>
   </div>
 </section>
 <section id="fixed" aria-labelledby="rms-support-title">
@@ -290,230 +221,128 @@ footer a:first-child {font-weight:600; font-size:20px; letter-spacing:-.03em}
     <h2 class="rms-row-title" id="rms-support-title">Fixed Resource Management</h2>
     <div class="controls">
       <span class="index"></span>
-      <button aria-label="Previous feature">←</button>
-      <button aria-label="Next feature">→</button>
+      <button aria-label="Previous feature"><svg aria-hidden="true" viewBox="0 0 20 32"><path d="M1.5 16H18 M11 9L18 16L11 23"/></svg></button>
+      <button aria-label="Next feature"><svg aria-hidden="true" viewBox="0 0 20 32"><path d="M1.5 16H18 M11 9L18 16L11 23"/></svg></button>
     </div>
   </div>
   <div class="explorer">
-    <nav aria-label="Fixed Resource Management">
-      <button id="feature-07" aria-controls="preview-07" style="--wait:0ms"><span class="number">07</span>Stand Manager</button>
-      <button id="feature-08" aria-controls="preview-08" style="--wait:55ms"><span class="number">08</span>Check-in Counter Manager</button>
-      <button id="feature-09" aria-controls="preview-09" style="--wait:110ms"><span class="number">09</span>Simulation Manager</button>
-      <button id="feature-10" aria-controls="preview-10" style="--wait:165ms"><span class="number">10</span>Planning Manager</button>
-      <button id="feature-11" aria-controls="preview-11" style="--wait:220ms"><span class="number">11</span>Pre-Assignment Manager</button>
-      <button id="feature-12" aria-controls="preview-12" style="--wait:275ms"><span class="number">12</span>Monitor Manager</button>
-      <button id="feature-13" aria-controls="preview-13" style="--wait:330ms"><span class="number">13</span>Analytics Manager</button>
-      <button id="feature-14" aria-controls="preview-14" style="--wait:385ms"><span class="number">14</span>Towing Manager (Stand Only)</button>
-    </nav>
-    <div aria-live="polite">
-      <article id="preview-07" aria-labelledby="feature-07" >
-        <button class="photo" aria-label="View Stand Manager details"><img alt="Stand Manager" width="1658" height="976" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Stand%20Manager%402x-9abf199.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"/></button>
-        <div class="caption">
-          <p>An alert-oriented module for allocating gates and stands via Gantt chart, 
-              flight display, or terminal map views.</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-      <article id="preview-08" aria-labelledby="feature-08" hidden>
-        <button class="photo" aria-label="View Check-in Counter Manager details"><div class="placeholder">IMAGE 10</div></button>
-        <div class="caption">
-          <p>Improves the efficiency of allocating and staffing check-in 
-              counters based on passenger arrivals and service level objectives.</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-      <article id="preview-09" aria-labelledby="feature-09" hidden>
-        <button class="photo" aria-label="View Simulation Manager details"><div class="placeholder">[Preview image]</div></button>
-        <div class="caption">
-          <p>[Brief feature description]</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-      <article id="preview-10" aria-labelledby="feature-10" hidden>
-        <button class="photo" aria-label="View Planning Manager details"><div class="placeholder">[Preview image]</div></button>
-        <div class="caption">
-          <p>[Brief feature description]</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-      <article id="preview-11" aria-labelledby="feature-11" hidden>
-        <button class="photo" aria-label="View Pre-Assignment Manager details"><div class="placeholder">[Preview image]</div></button>
-        <div class="caption">
-          <p>[Brief feature description]</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-      <article id="preview-12" aria-labelledby="feature-12" hidden>
-        <button class="photo" aria-label="View Monitor Manager details"><div class="placeholder">[Preview image]</div></button>
-        <div class="caption">
-          <p>[Brief feature description]</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-      <article id="preview-13" aria-labelledby="feature-13" hidden>
-        <button class="photo" aria-label="View Analytics Manager details"><div class="placeholder">[Preview image]</div></button>
-        <div class="caption">
-          <p>[Brief feature description]</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-      <article id="preview-14" aria-labelledby="feature-14" hidden>
-        <button class="photo" aria-label="View Towing Manager (Stand Only) details"><div class="placeholder">[Preview image]</div></button>
-        <div class="caption">
-          <p>[Brief feature description]</p>
-          <button class="action small">VIEW DETAILS →</button>
-        </div>
-      </article>
-    </div>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Stand Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rois-detail-title-09">
-        Stand Manager
-      </h3>
-      <p>An alert-oriented module for allocating gates and stands via Gantt chart, 
-        flight display, or terminal map views. It can work standalone or together 
-        with an A-ODB and be customized for different users like airlines, ground 
-        handlers, or airports. It integrates with other systems and helps manage 
-        aircraft towing plans.</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <button class="media" aria-label="Zoom Stand Manager"><img alt="Stand Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/stand%20manager.png/:/rs=w:1023,h:529"/></button>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Check-in Counter Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rois-detail-title-10">
-        Check-in Counter Manager
-      </h3>
-      <p>Improves the efficiency of allocating and staffing check-in counters 
-        based on passenger arrivals and service level objectives. Features include 
-        counter layout, allocating passengers to check-in categories such as CIP/VIP, 
-        express lines, and special-needs passengers for each airline, and setting SLAs 
-        for passenger handling and queuing. By analyzing aircraft capacity, passenger 
-        load factors (PLF), or upstream data along with distribution models of passenger 
-        arrivals, the module determines how many check-in counters and their operating 
-        hours are needed to achieve the desired SLAs. Total check-in counter hours are 
-        divided into smaller operational legs and assigned directly to check-in staff 
-        to ensure efficient coverage.</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <button class="media" aria-label="Zoom Check-in Counter Manager"><img alt="Check-in Counter Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/check-in%20counter.png/:/rs=w:1023,h:472"/></button>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Simulation Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rms-fixed-detail-title-09">Simulation Manager</h3>
+    <button class="choice" id="feature-07" aria-controls="panel-07" aria-pressed="true" style="--wait:0ms">
+      <span class="number">07</span>
+      <span>Stand Manager</span>
+      <span class="brief">An alert-oriented module for allocating gates and stands via Gantt chart, flight display, or terminal map views.</span>
+    </button>
+    <article id="panel-07" aria-labelledby="feature-07">
+      <button aria-label="Zoom Stand Manager" class="media"><img alt="Stand Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/stand%20manager.png/:/rs=w:1023,h:529"/></button>
+      <p>An alert-oriented module for allocating gates and stands via Gantt chart, flight display, or terminal map views. It can work standalone or together with an A-ODB and be customized for different users like airlines, ground handlers, or airports. It integrates with other systems and helps manage aircraft towing plans.</p>
+    </article>
+    <button class="choice" id="feature-08" aria-controls="panel-08" aria-pressed="false" style="--wait:55ms">
+      <span class="number">08</span>
+      <span>Check-in Counter Manager</span>
+      <span class="brief">Improves the efficiency of allocating and staffing check-in counters based on passenger arrivals and service level objectives.</span>
+    </button>
+    <article id="panel-08" aria-labelledby="feature-08" hidden>
+      <button aria-label="Zoom Check-in Counter Manager" class="media"><img alt="Check-in Counter Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/check-in%20counter.png/:/rs=w:1023,h:472"/></button>
+      <p>Improves the efficiency of allocating and staffing check-in counters based on passenger arrivals and service level objectives. Features include counter layout, allocating passengers to check-in categories such as CIP/VIP, express lines, and special-needs passengers for each airline, and setting SLAs for passenger handling and queuing. By analyzing aircraft capacity, passenger load factors (PLF), or upstream data along with distribution models of passenger arrivals, the module determines how many check-in counters and their operating hours are needed to achieve the desired SLAs. Total check-in counter hours are divided into smaller operational legs and assigned directly to check-in staff to ensure efficient coverage.</p>
+    </article>
+    <button class="choice" id="feature-09" aria-controls="panel-09" aria-pressed="false" style="--wait:110ms">
+      <span class="number">09</span>
+      <span>Simulation Manager</span>
+      <span class="brief">[Brief feature description]</span>
+    </button>
+    <article id="panel-09" aria-labelledby="feature-09" hidden>
+      <div class="placeholder">[Detail image]</div>
       <p>[Full feature description]</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <div class="placeholder">[Detail image]</div>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Planning Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rms-fixed-detail-title-10">Planning Manager</h3>
+    </article>
+    <button class="choice" id="feature-10" aria-controls="panel-10" aria-pressed="false" style="--wait:165ms">
+      <span class="number">10</span>
+      <span>Planning Manager</span>
+      <span class="brief">[Brief feature description]</span>
+    </button>
+    <article id="panel-10" aria-labelledby="feature-10" hidden>
+      <div class="placeholder">[Detail image]</div>
       <p>[Full feature description]</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <div class="placeholder">[Detail image]</div>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Pre-Assignment Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rms-fixed-detail-title-11">Pre-Assignment Manager</h3>
+    </article>
+    <button class="choice" id="feature-11" aria-controls="panel-11" aria-pressed="false" style="--wait:220ms">
+      <span class="number">11</span>
+      <span>Pre-Assignment Manager</span>
+      <span class="brief">[Brief feature description]</span>
+    </button>
+    <article id="panel-11" aria-labelledby="feature-11" hidden>
+      <div class="placeholder">[Detail image]</div>
       <p>[Full feature description]</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <div class="placeholder">[Detail image]</div>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Monitor Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rms-fixed-detail-title-12">Monitor Manager</h3>
+    </article>
+    <button class="choice" id="feature-12" aria-controls="panel-12" aria-pressed="false" style="--wait:275ms">
+      <span class="number">12</span>
+      <span>Monitor Manager</span>
+      <span class="brief">[Brief feature description]</span>
+    </button>
+    <article id="panel-12" aria-labelledby="feature-12" hidden>
+      <div class="placeholder">[Detail image]</div>
       <p>[Full feature description]</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <div class="placeholder">[Detail image]</div>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Analytics Manager / DETAILS</span>
-      <h3 class="rois-detail__title" id="rms-fixed-detail-title-13">Analytics Manager</h3>
+    </article>
+    <button class="choice" id="feature-13" aria-controls="panel-13" aria-pressed="false" style="--wait:330ms">
+      <span class="number">13</span>
+      <span>Analytics Manager</span>
+      <span class="brief">[Brief feature description]</span>
+    </button>
+    <article id="panel-13" aria-labelledby="feature-13" hidden>
+      <div class="placeholder">[Detail image]</div>
       <p>[Full feature description]</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <div class="placeholder">[Detail image]</div>
-  </div>
-  <div class="detail" hidden>
-    <div>
-      <span class="small">Towing Manager (Stand Only) / DETAILS</span>
-      <h3 class="rois-detail__title" id="rms-fixed-detail-title-14">Towing Manager (Stand Only)</h3>
+    </article>
+    <button class="choice" id="feature-14" aria-controls="panel-14" aria-pressed="false" style="--wait:385ms">
+      <span class="number">14</span>
+      <span>Towing Manager (Stand Only)</span>
+      <span class="brief">[Brief feature description]</span>
+    </button>
+    <article id="panel-14" aria-labelledby="feature-14" hidden>
+      <div class="placeholder">[Detail image]</div>
       <p>[Full feature description]</p>
-      <button class="back small">← BACK TO FEATURES</button>
-    </div>
-    <div class="placeholder">[Detail image]</div>
+    </article>
   </div>
 </section>
 </main>
 <footer>
   <a href="#mobile">Explore all the features</a>
-  <a class="small" href="#rois-feature-top">← SCROLL TO EXPLORE →</a>
+  <a class="small" href="#rois-feature-top">- BACK TO TOP -</a>
 </footer>
 <dialog aria-label="Enlarged feature image"><img alt=""></dialog>
 <script>
 if (self !== top) document.documentElement.classList.add('embedded');
+// Keep the vector arrows if Aptos is only available inside Office.
+const aptos = new FontFace('Aptos', 'local("Aptos Bold"), local("Aptos-Bold")', {weight:'700'});
+aptos.load().then(font => {
+  document.fonts.add(font);
+  document.querySelectorAll('.controls').forEach(controls => {
+    const [prev,next] = controls.querySelectorAll('button');
+    prev.textContent = '←';
+    next.textContent = '→';
+  });
+}).catch(() => {});
+
 const zoom = document.querySelector('dialog');
 zoom.onclick = () => zoom.close();
 document.querySelectorAll('section').forEach(section => {
-  const explorer = section.querySelector('.explorer');
-  const nav = section.querySelector('nav');
-  const choices = [...nav.children];
-  const previews = section.querySelectorAll('article');
-  const details = section.querySelectorAll('.detail');
+  const choices = [...section.querySelectorAll('.choice')];
+  const panels = section.querySelectorAll('article');
   const [previous,next] = section.querySelectorAll('.controls button');
   let current = 0;
-  let opener;
 
-  function show(index, expanded = false) {
+  function show(index) {
     current = (index + choices.length) % choices.length;
-    explorer.hidden = expanded;
     choices.forEach((choice,i) => {
-      if (i === current) choice.setAttribute('aria-current','true');
-      else choice.removeAttribute('aria-current');
-      previews[i].hidden = i !== current;
-      details[i].hidden = !expanded || i !== current;
+      choice.setAttribute('aria-pressed',String(i === current));
+      panels[i].hidden = i !== current;
     });
-    section.querySelector('.index').textContent = choices[current].firstElementChild.textContent + ' / FEATURE';
-    if (!expanded) {
-      const offset = choices[current].getBoundingClientRect().left - nav.getBoundingClientRect().left;
-      nav.scrollLeft += offset;
-    }
-  }
-  function restore() {
-    show(current);
-    const target = previews[current].contains(opener) ? opener : choices[current];
-    target.focus({preventScroll:true});
-    if (section.getBoundingClientRect().top < 0) section.scrollIntoView();
+    section.querySelector('.index').textContent = choices[current].querySelector('.number').textContent + ' / FEATURE';
   }
   choices.forEach((choice,i) => {
-    choice.onclick = () => show(i);
-    previews[i].querySelectorAll('button').forEach(button => {
-      button.onclick = () => {
-        opener = button;
-        show(i,true);
-        details[i].querySelector('.back').focus({preventScroll:true});
-        if (section.getBoundingClientRect().top < 0) section.scrollIntoView();
-      };
-    });
-    details[i].querySelector('.back').onclick = restore;
-    details[i].onkeydown = event => {
-      if (event.key === 'Escape') restore();
+    choice.onclick = () => {
+      show(i);
+      if (choice.getBoundingClientRect().top < 0) choice.scrollIntoView({block:'start'});
     };
   });
-  previous.onclick = () => show(current-1,explorer.hidden);
-  next.onclick = () => show(current+1,explorer.hidden);
+  previous.onclick = () => show(current-1);
+  next.onclick = () => show(current+1);
   section.querySelectorAll('.media').forEach(button => {
     button.onclick = () => {
       const image = button.querySelector('img');

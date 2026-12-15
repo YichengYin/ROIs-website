@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Resource Management</title>
+<!-- Feature RMS -->
+<link rel="preconnect" href="https://img1.wsimg.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&amp;display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --canvas: #090b0e;
+  --surface: #11151b;
+  --ink: #f4f5f6;
+  --quiet: #b0b8c4;
+  --accent: #c4b5fd;
+  --line: 1px solid rgb(255 255 255 / 8%);
+  --radius: 5px;
+  --gutter: max(5.5vw, (100vw - 1490px) / 2);
+  --gap: clamp(16px, 2.5vmin, 32px);
+  --dock: calc(106px + env(safe-area-inset-bottom));
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  font: 16px/1.55 "Helvetica Neue", Arial, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { overflow: hidden }
+body, h2, h3, h4, p { margin: 0 }
+body {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) var(--gutter) var(--dock);
+}
+/* Give auto-sizing hosts a measurable body even when frameElement is unavailable. */
+html.auto-embed body { height: 720px }
+html.auto-embed .flow { position: absolute }
+html.embedded .rois-scroll__track { overscroll-behavior: auto }
+h2, h3, h4 { font: 500 1rem/1.1 Montserrat, Arial, sans-serif; letter-spacing: -.04em }
+p { color: var(--quiet); text-wrap: pretty }
+button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius);
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+::selection { color: var(--canvas); background: var(--accent) }
+.rois-detail__label {
+  font: 500 12px/1.45 ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+}
+
+/* The masthead and topic stay outside the feature's overflow area. */
+.rois-scroll, .rois-scroll__inner { height: 100% }
+.rois-scroll__inner, .rms-feature-row {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+.rois-scroll__header > div, .topic {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+.rois-scroll__header > div {
+  justify-content: space-between;
+  padding-block: clamp(14px, 3.2dvh, 42px);
+  border-bottom: var(--line);
+}
+h2 { font-size: clamp(21px, 1.95vw, 32px) }
+.rois-scroll__intro { max-width: 41ch; font-size: 14px; line-height: 1.45 }
+.topic { gap: 4px; padding-top: var(--gap) }
+h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(16px, 1.35vw, 23px);
+  letter-spacing: -.025em;
+  margin-right: auto;
+}
+h3::before { content: ""; width: 26px; height: 2px; background: var(--accent); flex: none }
+.topic button {
+  flex: 0 0 46px;
+  border: 1px solid #3b414b;
+  font: 22px/1 Arial, sans-serif;
+}
+.topic button:disabled { opacity: .35; cursor: default }
+.topic button:enabled:hover { border-color: var(--accent); color: var(--accent) }
+.topic button:enabled:active { transform: scale(.94) }
+.rois-scroll__track {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #505763 transparent;
+  padding-block: var(--gap);
+}
+article { flex: none; margin-block: auto }
+.rois-detail__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  align-items: center;
+  gap: var(--gap);
+}
+.rois-detail__label { color: var(--accent) }
+.rois-detail__title {
+  font-size: clamp(30px, min(3.3vw, 6dvh), 56px);
+  margin-block: 12px 16px;
+  line-height: 1.02;
+  letter-spacing: -.06em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.rois-detail__text { max-width: 65ch; font-size: clamp(15px, 1.1vw, 18px) }
+img, .rois-detail__placeholder {
+  display: block;
+  width: 100%;
+  max-height: 50dvh;
+  border-radius: var(--radius);
+  aspect-ratio: auto 1.93;
+  object-fit: contain;
+}
+.rois-detail__placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--quiet);
+  background: var(--surface);
+  border: var(--line);
+  font: 13px ui-monospace, Menlo, monospace;
+}
+.rois-detail__media { overflow: hidden; border-radius: var(--radius) }
+
+/* The tracker shares the stage canvas. Only the rail and its markers are drawn. */
+.flow {
+  --icon: clamp(18px, 4.8vw, 26px);
+  --edge: clamp(0px, 3vw - 10px, 13px);
+  position: fixed;
+  inset: auto 0 0;
+  height: var(--dock);
+  padding: 0 var(--gutter) env(safe-area-inset-bottom);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.nodes {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 44px;
+  /* Keep the first and last icon edges aligned with the page gutters. */
+  margin-inline: calc((var(--edge) * var(--count) - 50%) / (var(--count) - 1));
+}
+.rail {
+  position: absolute;
+  inset-inline: calc(50% / var(--count));
+  height: 1px;
+  background: #444b55;
+  pointer-events: none;
+}
+.fill {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: var(--accent);
+  transform: scaleX(var(--progress, 0));
+}
+.nodes button {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.nodes button::before, .nodes svg { grid-area: 1 / 1; pointer-events: none }
+.nodes button::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #87919e;
+  outline: 3px solid var(--canvas);
+}
+.nodes button:focus-visible::before { background: var(--ink); transform: scale(1.5) }
+.nodes button[aria-current]::before { opacity: 0; transform: scale(.3) }
+.nodes svg {
+  width: var(--icon);
+  height: var(--icon);
+  color: var(--accent);
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  background: var(--canvas);
+  outline: 4px solid var(--canvas);
+  opacity: 0;
+  transform: scale(.25);
+}
+.nodes button[aria-current] svg { opacity: 1; transform: scale(1) }
+@media (hover: hover) {
+  .nodes button:hover::before { opacity: 0; transform: scale(.3) }
+  .nodes button:hover svg { opacity: 1; transform: scale(1) }
+  /* Dim only the strokes so the rail stays masked behind the selected icon. */
+  .nodes:has(button:hover:not([aria-current])) button[aria-current] svg {
+    stroke-opacity: .4;
+  }
+}
+/* The small underline can travel continuously even while the icon masks the rail. */
+.cursor {
+  position: absolute;
+  top: calc(50% + var(--icon) / 2 + 4px);
+  width: calc(100% / var(--count));
+  transform: translateX(calc(100% * var(--position, 0)));
+  pointer-events: none;
+}
+.cursor::after {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 2px;
+  margin: auto;
+  border-radius: var(--radius);
+  background: var(--accent);
+}
+.caption {
+  position: relative;
+  container-type: inline-size;
+  line-height: 1.25;
+}
+.current-title {
+  --center: calc(var(--edge) + var(--label-position, 0) * (100cqw - 2 * var(--edge)));
+  width: max-content;
+  max-width: 100%;
+  font-size: 16px;
+  letter-spacing: -.015em;
+  /* Center on the selected point, stopping at either edge of the caption. */
+  translate: clamp(0px, var(--center) - 50%, 100cqw - 100%) 0;
+}
+
+@media (max-height: 760px) {
+  :root { --dock: calc(84px + env(safe-area-inset-bottom)); --gap: 14px }
+  .rois-scroll__header > div { padding-block: 12px }
+  .topic { padding-top: 8px }
+  .rois-detail__text { font-size: 15px; line-height: 1.45 }
+}
+@media (max-width: 800px) {
+  :root { --gutter: 5vw; --gap: 14px; --dock: calc(86px + env(safe-area-inset-bottom)) }
+  .rois-scroll__header > div { display: block; padding-block: 14px }
+  .rois-scroll__intro { font-size: 13px; margin-top: 6px; max-width: none }
+  h2 { font-size: clamp(16px, 4.8vw, 24px) }
+  h3 { font-size: 16px; max-width: 24ch }
+  h3::before { width: 14px }
+  .topic { padding-top: 8px }
+  .topic button { flex-basis: 44px }
+  .current-title { font-size: 14px }
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 520px) {
+  .rois-detail__inner { grid-template-columns: minmax(0, 1fr); gap: var(--gap) }
+  .rois-detail__media { grid-row: 1 }
+  .rois-detail__title { font-size: clamp(26px, 7vw, 38px) }
+  img, .rois-detail__placeholder { max-height: 30dvh }
+}
+@media (max-width: 370px) {
+  .current-title { font-size: 12px; text-wrap: balance }
+}
+@media (max-height: 680px) and (max-width: 520px) {
+  :root { --gap: 8px }
+  .rois-scroll__header > div { padding-block: 8px }
+  .rois-scroll__intro { font-size: 12px; line-height: 1.3 }
+  .topic { padding-top: 4px }
+  img, .rois-detail__placeholder { max-height: 22dvh }
+}
+@media (max-height: 520px) and (min-width: 521px) {
+  :root { --gap: 8px }
+  .rois-scroll__header > div { display: flex; padding-block: 6px }
+  .rois-scroll__intro { margin: 0; max-width: 43ch; font-size: 12px }
+  h2 { font-size: 17px }
+  .topic { padding-top: 4px }
+  .flow { --icon: 20px; gap: 0 }
+  .current-title { font-size: 12px }
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateX(var(--shift, 20px)) }
+  to { opacity: 1; transform: translateX(0) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rois-detail__inner > * { animation: arrive .48s var(--ease) backwards }
+  .rois-detail__media { animation-delay: 45ms }
+  .topic button, .rois-detail__media img {
+    transition: transform .35s var(--ease);
+  }
+  .nodes button::before, .nodes svg {
+    transition: transform .38s var(--ease), opacity .22s var(--ease), stroke-opacity .22s var(--ease);
+  }
+  .nodes.jumping .fill, .nodes.jumping .cursor { transition: transform .5s var(--ease) }
+  .nodes.wheeling .fill, .nodes.wheeling .cursor { transition: transform .1s var(--ease) }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rois-detail__media img:hover { transform: scale(1.3); transform-origin: var(--origin,center); cursor: zoom-in }
+}
+</style>
+<body>
+<section aria-labelledby="rois-scroll-heading" class="rois-scroll" id="rois-feature-top" tabindex="-1">
+ <div class="rois-scroll__inner">
+  <header class="rois-scroll__header">
+   <div>
+    <h2 class="rois-scroll__title" id="rois-scroll-heading">
+     Advanced Resource Management
+    </h2>
+    <p class="rois-scroll__intro">
+     Discover the capabilities and functionality
+          of our integrated product solutions.
+    </p>
+   </div>
+  </header>
+  <div class="rms-feature-row">
+   <div class="topic">
+    <h3 class="rms-row-title" id="rms-planning-title">
+     Mobile Resource Management
+    </h3>
+    <button aria-label="Previous feature in Mobile Resource Management" type="button">
+     ←
+    </button>
+    <button aria-label="Next feature in Mobile Resource Management" type="button">
+     →
+    </button>
+   </div>
+   <div aria-labelledby="rms-planning-title" class="rois-scroll__track" role="region">
+    <!-- FEATURE 01 -->
+    <article aria-labelledby="rois-detail-title-02">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Forecast Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rois-detail-title-02">
+        Forecast Manager
+       </h4>
+       <p class="rois-detail__text">
+        Enables risk-free smart operational simulations to identify,
+        uncover efficiency opportunities, and achieve the right balance
+        between pricing and profitability. Key features include workforce
+        forecasting to accurately predict staffing needs; Adaptive operations
+        management for peak and off peak seasons; Configurable resource
+        parameters to align with business goals; Comprehensive KPI
+        reporting covering cost, efficiency, and SLAs. The module delivers
+        data-driven insights to optimize resource planning, and support
+        strategic decisions.
+       </p>
+      </div>
+      <div class="rois-detail__media">
+       <img alt="Forecast Manager UI" loading="eager" fetchpriority="high" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Forecast%20manager.png/:/rs=w:1023,h:531"/>
+      </div>
+     </div>
+    </article>
+    <!-- FEATURE 02 -->
+    <article aria-labelledby="rois-detail-title-03">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Demand Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rois-detail-title-03">
+        Demand Manager
+       </h4>
+       <p class="rois-detail__text">
+        Optimizes task calculations in various operational scenarios,
+        allowing getting accurate insights about resources demand.
+        Key features include configurable demand rules, automated
+        generation aligned with KPIs and guidelines, and multi-scenes
+        storage for analysis. Demand curve visually shows the peaks
+        of workload, and real-time updates consider flight dynamics.
+        Thus, tasks are allocated precisely according to the qualifications
+        of staff and operational units.
+       </p>
+      </div>
+      <div class="rois-detail__media">
+       <img alt="Demand Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/demand%20manager.png/:/rs=w:2320"/>
+      </div>
+     </div>
+    </article>
+    <!-- FEATURE 03 -->
+    <article aria-labelledby="rois-detail-title-04">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Roster Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rois-detail-title-04">
+        Roster Manager
+       </h4>
+       <p class="rois-detail__text">
+        Improves staff and equipment utilization, identifies bottlenecks,
+        and allows for compliance in rosters. Features of the tool: optimal
+        rosters; shifts; qualifications matching; tracking leave and training.
+        Tools take into account the principles of fairness, preference, fatigue,
+        and help in scenario comparison for decision-making based on KPIs.
+       </p>
+      </div>
+      <div class="rois-detail__media">
+       <img alt="Roster Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/roster%20manager.png/:/rs=w:2320"/>
+      </div>
+     </div>
+    </article>
+    <!-- FEATURE 04 -->
+    <article aria-labelledby="rois-detail-title-05">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Assignment Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rois-detail-title-05">
+        Assignment Manager
+       </h4>
+       <p class="rois-detail__text">
+        Automated, highly productive task assignment and
+        reassignment focused on fairness, fatigue, and preferences,
+        with a 24-hour demand forecast to predict resource needs.
+        Allows for proactive task assignment, quick task adjustments,
+        and warnings for any violations to facilitate compliance.
+       </p>
+      </div>
+      <div class="rois-detail__media">
+       <img alt="Assignment Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Assignment%20manager.png/:/rs=w:2320"/>
+      </div>
+     </div>
+    </article>
+    <!-- FEATURE 05 -->
+    <article aria-labelledby="rois-detail-title-07">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Staff Care Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rois-detail-title-07">
+        Staff Care Manager
+       </h4>
+       <p class="rois-detail__text">
+        Provides a staff portal for access to the schedule, time-off requests,
+        and shift swapping according to preferences. Fairness manager facilitates
+        equitable task distribution according to seniority, skills, and workload.
+        Fatigue manager follows regulations regarding rest. Auto-grouping facilitates
+        real-time communication.
+       </p>
+      </div>
+      <div class="rois-detail__media">
+       <img alt="Staff Care Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/staff%20care.png/:/rs=w:2320"/>
+      </div>
+     </div>
+    </article>
+    <!-- FEATURE 06 -->
+    <article aria-labelledby="rois-detail-title-11">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Analytics Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rois-detail-title-11">
+        Analytics Manager
+       </h4>
+       <p class="rois-detail__text">
+        Gain real-time visibility and actionable insights to make smarter,
+        data-driven decisions that optimize scheduling, operations, and labor costs.
+        Dynamic dashboards and reporting empower organizations to refine workforce
+        efficiency and resource allocation for improved service quality.
+       </p>
+      </div>
+      <div class="rois-detail__media">
+       <img alt="Analytics Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/analytics.png/:/rs=w:1023,h:533"/>
+      </div>
+     </div>
+    </article>
+   </div>
+  </div>
+  <div class="rms-feature-row">
+   <div class="topic">
+    <h3 class="rms-row-title" id="rms-support-title">
+     Fixed Resource Management
+    </h3>
+    <button aria-label="Previous feature in Fixed Resource Management" type="button">
+     ←
+    </button>
+    <button aria-label="Next feature in Fixed Resource Management" type="button">
+     →
+    </button>
+   </div>
+   <div aria-labelledby="rms-support-title" class="rois-scroll__track" role="region">
+    <!-- FEATURE 07 -->
+    <article aria-labelledby="rois-detail-title-09">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Stand Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rois-detail-title-09">
+        Stand Manager
+       </h4>
+       <p class="rois-detail__text">
+        An alert-oriented module for allocating gates and stands via Gantt chart,
+        flight display, or terminal map views. It can work standalone or together
+        with an A-ODB and be customized for different users like airlines, ground
+        handlers, or airports. It integrates with other systems and helps manage
+        aircraft towing plans.
+       </p>
+      </div>
+      <div class="rois-detail__media">
+       <img alt="Stand Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/stand%20manager.png/:/rs=w:1023,h:529"/>
+      </div>
+     </div>
+    </article>
+    <!-- FEATURE 08 -->
+    <article aria-labelledby="rois-detail-title-10">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Check-in Counter Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rois-detail-title-10">
+        Check-in Counter Manager
+       </h4>
+       <p class="rois-detail__text">
+        Improves the efficiency of allocating and staffing check-in counters
+        based on passenger arrivals and service level objectives. Features include
+        counter layout, allocating passengers to check-in categories such as CIP/VIP,
+        express lines, and special-needs passengers for each airline, and setting SLAs
+        for passenger handling and queuing. By analyzing aircraft capacity, passenger
+        load factors (PLF), or upstream data along with distribution models of passenger
+        arrivals, the module determines how many check-in counters and their operating
+        hours are needed to achieve the desired SLAs. Total check-in counter hours are
+        divided into smaller operational legs and assigned directly to check-in staff
+        to ensure efficient coverage.
+       </p>
+      </div>
+      <div class="rois-detail__media">
+       <img alt="Check-in Counter Manager UI" loading="lazy" src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/check-in%20counter.png/:/rs=w:1023,h:472"/>
+      </div>
+     </div>
+    </article>
+    <!-- FEATURE 09 -->
+    <article aria-labelledby="rms-fixed-detail-title-09">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Simulation Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rms-fixed-detail-title-09">
+        Simulation Manager
+       </h4>
+       <p class="rois-detail__text">
+        [Full feature description]
+       </p>
+      </div>
+      <div aria-hidden="true" class="rois-detail__media">
+       <div class="rois-detail__placeholder">
+        [Detail image]
+       </div>
+      </div>
+     </div>
+    </article>
+    <!-- FEATURE 10 -->
+    <article aria-labelledby="rms-fixed-detail-title-10">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Planning Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rms-fixed-detail-title-10">
+        Planning Manager
+       </h4>
+       <p class="rois-detail__text">
+        [Full feature description]
+       </p>
+      </div>
+      <div aria-hidden="true" class="rois-detail__media">
+       <div class="rois-detail__placeholder">
+        [Detail image]
+       </div>
+      </div>
+     </div>
+    </article>
+    <!-- FEATURE 11 -->
+    <article aria-labelledby="rms-fixed-detail-title-11">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Pre-Assignment Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rms-fixed-detail-title-11">
+        Pre-Assignment Manager
+       </h4>
+       <p class="rois-detail__text">
+        [Full feature description]
+       </p>
+      </div>
+      <div aria-hidden="true" class="rois-detail__media">
+       <div class="rois-detail__placeholder">
+        [Detail image]
+       </div>
+      </div>
+     </div>
+    </article>
+    <!-- FEATURE 12 -->
+    <article aria-labelledby="rms-fixed-detail-title-12">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Monitor Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rms-fixed-detail-title-12">
+        Monitor Manager
+       </h4>
+       <p class="rois-detail__text">
+        [Full feature description]
+       </p>
+      </div>
+      <div aria-hidden="true" class="rois-detail__media">
+       <div class="rois-detail__placeholder">
+        [Detail image]
+       </div>
+      </div>
+     </div>
+    </article>
+    <!-- FEATURE 13 -->
+    <article aria-labelledby="rms-fixed-detail-title-13">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Analytics Manager / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rms-fixed-detail-title-13">
+        Analytics Manager
+       </h4>
+       <p class="rois-detail__text">
+        [Full feature description]
+       </p>
+      </div>
+      <div aria-hidden="true" class="rois-detail__media">
+       <div class="rois-detail__placeholder">
+        [Detail image]
+       </div>
+      </div>
+     </div>
+    </article>
+    <!-- FEATURE 14 -->
+    <article aria-labelledby="rms-fixed-detail-title-14">
+     <div class="rois-detail__inner">
+      <div class="rois-detail__content">
+       <span class="rois-detail__label">
+        Towing Manager (Stand Only) / DETAILS
+       </span>
+       <h4 class="rois-detail__title" id="rms-fixed-detail-title-14">
+        Towing Manager (Stand Only)
+       </h4>
+       <p class="rois-detail__text">
+        [Full feature description]
+       </p>
+      </div>
+      <div aria-hidden="true" class="rois-detail__media">
+       <div class="rois-detail__placeholder">
+        [Detail image]
+       </div>
+      </div>
+     </div>
+    </article>
+   </div>
+  </div>
+ </div>
+</section>
+<!-- Let the HTML parser supply the SVG namespace. GoDaddy rewrites literal HTTP URLs. -->
+<template id="rms-tracker-icon">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path></path></svg>
+</template>
+<nav class="flow" aria-label="Feature navigation">
+ <div class="nodes">
+  <span class="rail" aria-hidden="true"><span class="fill"></span></span>
+  <span class="cursor" aria-hidden="true"></span>
+ </div>
+ <div class="caption">
+  <div class="current-title" aria-live="polite" aria-atomic="true"></div>
+ </div>
+</nav>
+<script>
+(() => {
+  // GoDaddy measures the body inside a 150px srcdoc frame. Resolve viewport
+  // units on our iframe in the host document, outside that measurement loop.
+  const embedded = window.self !== window.top;
+  const host = window.frameElement;
+  if (embedded) {
+    document.documentElement.classList.add('embedded');
+    if (host) {
+      const height = CSS.supports('height', '100dvh') ? '100dvh' : '100vh';
+      const size = 'max(300px, ' + height + ' - clamp(48px, 12vh, 112px))';
+      host.style.minHeight = size;
+      host.style.maxHeight = size;
+    } else if (innerHeight < 280) {
+      document.documentElement.classList.add('auto-embed');
+    }
+  }
+
+  const stages = [...document.querySelectorAll('.rois-scroll__track article')];
+  const flow = document.querySelector('.flow');
+  const nodes = flow.querySelector('.nodes');
+  const iconTemplate = document.getElementById('rms-tracker-icon').content.firstElementChild;
+  const cursor = nodes.querySelector('.cursor');
+  const caption = flow.querySelector('.current-title');
+  const canHover = window.matchMedia('(hover: hover)');
+  const total = stages.length;
+  const last = total - 1;
+  const number = index => String(index + 1).padStart(2, '0');
+  const titles = stages.map(stage => stage.querySelector('h4').textContent.trim());
+  const rows = [...document.querySelectorAll('.rms-feature-row')];
+  const groupOf = stage => stage.closest('.rms-feature-row');
+  const groups = stages.map(stage => groupOf(stage).querySelector('h3').textContent.trim());
+  const clamp = value => Math.max(0, Math.min(last, value));
+  let current = -1;
+  let hovered = null;
+  let position = 0;
+  let frame = 0;
+
+  // Replaceable tracker icons, in feature order. Each path uses a 24 × 24 viewBox.
+  const icons = [
+    'M3 4v16h18M6 14l5-5 4 3 6-7m-6 0h6v6', // Forecast
+    'M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 20v-1a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v1M18 5a4 4 0 0 1 0 7m1 3a5 5 0 0 1 3 5', // Demand
+    'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4m8-4v4M3 10h18M7 14h1m4 0h1m4 0h.1M7 17h1m4 0h1', // Roster
+    'M9 5H6q-1 0-1 1v14q0 1 1 1h12q1 0 1-1V6q0-1-1-1h-3M9 3h6v4H9ZM9 14l2 2 5-5', // Assignment
+    'M12 21 4 13C-2 6 6 0 12 6c6-6 14 0 8 7ZM6 12h3l2-3 2 6 2-3h3', // Staff Care
+    'M10 3a9 9 0 1 0 11 11H10ZM14 3a8 8 0 0 1 7 7h-7Z', // Mobile Analytics
+    'M10.5 8V4.5a1.5 1.5 0 0 1 3 0V8l8 5v2l-8-2.5V18l2.5 2v1l-4-1-4 1v-1l2.5-2v-5.5L2.5 15v-2Z', // Stand
+    'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2ZM9 7V4h6v3M7 7v13M17 7v13', // Check-in Counter
+    'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM10 8l6 4-6 4Z', // Simulation
+    'M4 4v16h17M7 7h7m-3 5h9M8 16h5', // Planning
+    'M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 10l2 2 4-5', // Pre-Assignment
+    'M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM12 17v4m-4 0h8M5 11h3l2-4 4 7 2-4h3', // Monitor
+    'M4 20V10h3v10ZM11 20V4h3v16ZM18 20v-7h3v7Z', // Fixed Analytics
+    'M3 16V9h6l3 4v3h9v2h-1M3 18h1m4 0h8M12 14l6-10h3v4m-3-4 2 9M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z' // Towing
+  ];
+
+  function updateCaption() {
+    const index = hovered ?? current;
+    caption.style.setProperty('--label-position', index / last);
+    caption.textContent = titles[index];
+  }
+
+  function restoreCaption() {
+    hovered = null;
+    updateCaption();
+  }
+
+  nodes.addEventListener('pointerleave', restoreCaption);
+  nodes.addEventListener('pointercancel', restoreCaption);
+  canHover.addEventListener('change', restoreCaption);
+  nodes.style.setProperty('--count', total);
+  const markers = stages.map((stage, index) => {
+    const marker = document.createElement('button');
+    stage.id = 'feature-' + number(index);
+    marker.type = 'button';
+    marker.setAttribute('aria-label', [groups[index], titles[index]].join(' · '));
+    marker.setAttribute('aria-controls', stage.id);
+    const svg = iconTemplate.cloneNode(true);
+    svg.querySelector('path').setAttribute('d', icons[index]);
+    marker.appendChild(svg);
+    marker.onpointerenter = event => {
+      if (!canHover.matches || event.pointerType === 'touch') return;
+      hovered = index;
+      updateCaption();
+    };
+    marker.onclick = () => jump(index);
+    nodes.insertBefore(marker, cursor);
+    return marker;
+  });
+
+  function show(index) {
+    const previous = stages[current];
+    const stage = stages[index];
+    const group = groupOf(stage);
+    const focused = document.activeElement;
+    const direction = index > current ? 1 : -1;
+    const controls = group.querySelectorAll('.topic button');
+
+    if (previous) {
+      previous.hidden = true;
+      markers[current].removeAttribute('aria-current');
+    }
+    current = index;
+    rows.forEach(row => { row.hidden = row !== group; });
+    stage.style.setProperty('--shift', direction * 20 + 'px');
+    stage.hidden = false;
+    stage.parentElement.scrollTop = 0;
+    controls[0].disabled = index === 0;
+    controls[1].disabled = index === last;
+    controls[0].setAttribute('aria-label', 'Previous feature in ' + groups[clamp(index - 1)]);
+    controls[1].setAttribute('aria-label', 'Next feature in ' + groups[clamp(index + 1)]);
+    markers[index].setAttribute('aria-current', 'step');
+    updateCaption();
+
+    // Ready the next detail image while the current feature is being read.
+    const upcoming = stages[index + direction]?.querySelector('.rois-detail__media img');
+    if (upcoming && upcoming.loading === 'lazy') {
+      upcoming.fetchPriority = 'low';
+      upcoming.loading = 'eager';
+    }
+
+    if (focused?.closest('.topic') && (!group.contains(focused) || focused.disabled)) {
+      const target = controls[direction > 0 ? 1 : 0];
+      (target.disabled ? markers[index] : target).focus({preventScroll: true});
+    }
+  }
+
+  // Keep the physical position fractional. Only the feature selection is rounded.
+  function paint(motion) {
+    frame = 0;
+    nodes.classList.toggle('jumping', motion === 'jump');
+    nodes.classList.toggle('wheeling', motion === 'wheel');
+    nodes.style.setProperty('--position', position);
+    nodes.style.setProperty('--progress', position / last);
+    const index = Math.round(position);
+    if (index !== current) show(index);
+  }
+
+  function advance(delta, motion) {
+    position = clamp(position + delta);
+    if (!frame) frame = requestAnimationFrame(() => paint(motion));
+  }
+
+  function jump(index) {
+    cancelAnimationFrame(frame);
+    position = clamp(index);
+    paint('jump');
+  }
+
+  for (const row of rows) {
+    const [prev, next] = row.querySelectorAll('.topic button');
+    prev.onclick = () => jump(current - 1);
+    next.onclick = () => jump(current + 1);
+  }
+
+  stages.forEach(stage => { stage.hidden = true; });
+  paint();
+
+  // Only a feature taller than the available frame gets native vertical scrolling.
+  function canRead(panel, delta) {
+    if (!panel || panel.scrollHeight <= panel.clientHeight + 1) return false;
+    return delta < 0 ? panel.scrollTop > 0 :
+      panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1;
+  }
+
+  // Leave vertical input to the surrounding page on entry and at either end.
+  function scrollPage(delta) {
+    if (!embedded) return false;
+    if (delta < 0 ? position <= 0 : position >= last) return true;
+    if (!host) return false;
+    const rect = host.getBoundingClientRect();
+    return delta > 0 ? rect.bottom > window.parent.innerHeight + 1 : rect.top < -1;
+  }
+
+  document.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.metaKey) return;
+    const vertical = Math.abs(event.deltaY) >= Math.abs(event.deltaX);
+    const delta = vertical ? event.deltaY : event.deltaX;
+    if (vertical && canRead(event.target.closest('.rois-scroll__track'), delta)) return;
+    if (vertical && scrollPage(delta)) return;
+    if (event.cancelable) event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 220 : 1;
+    const distance = delta * unit;
+    // Smooth discrete wheel notches, but follow small trackpad deltas directly.
+    advance(distance / 220, Math.abs(distance) >= 40 ? 'wheel' : 'direct');
+  }, {passive: false});
+
+  // Decide once per gesture so reaching the end of a paragraph doesn't skip a stage.
+  let gesture;
+  document.addEventListener('touchstart', event => {
+    gesture = null;
+    if (event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    gesture = {
+      x: touch.clientX, y: touch.clientY,
+      panel: event.target.closest('.rois-scroll__track')
+    };
+  }, {passive: true});
+  document.addEventListener('touchmove', event => {
+    if (!gesture || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const dx = gesture.x - touch.clientX;
+    const dy = gesture.y - touch.clientY;
+    if (!gesture.axis) {
+      gesture.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (gesture.axis === 'y' && (canRead(gesture.panel, dy) || scrollPage(dy))) {
+        gesture = null;
+        return;
+      }
+    }
+    if (event.cancelable) event.preventDefault();
+    const horizontal = gesture.axis === 'x';
+    const pixels = Math.min(260, (horizontal ? innerWidth : innerHeight) * .42);
+    advance((horizontal ? dx : dy) / pixels);
+    gesture.x = touch.clientX;
+    gesture.y = touch.clientY;
+  }, {passive: false});
+
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const stage = stages[current];
+    if (event.key === 'PageDown' || event.key === 'PageUp') {
+      const panel = stage.parentElement;
+      const sign = event.key === 'PageDown' ? 1 : -1;
+      if (canRead(panel, sign)) {
+        event.preventDefault();
+        panel.scrollBy(0, sign * panel.clientHeight * .8);
+        return;
+      }
+    }
+    const keys = {
+      ArrowLeft: current - 1, ArrowUp: current - 1, PageUp: current - 1,
+      ArrowRight: current + 1, ArrowDown: current + 1, PageDown: current + 1,
+      Home: 0, End: last
+    };
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    jump(keys[event.key]);
+    if (nodes.contains(event.target)) markers[current].focus({preventScroll: true});
+  });
+
+  document.querySelectorAll('.rois-detail__media img').forEach(image => {
+    image.onpointermove = event => {
+      const box = image.parentElement.getBoundingClientRect();
+      image.style.setProperty('--origin', (event.clientX - box.left) + 'px ' + (event.clientY - box.top) + 'px');
+    };
+  });
+})();
+</script>
+</body>
+</html>
