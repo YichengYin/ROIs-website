@@ -1,0 +1,1243 @@
+<!-- Feature RMS -->
+<script>
+  if (window.self !== window.top) {
+    document.documentElement.classList.add('rms-feature-embedded');
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Montserrat:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --ink: #10263b;
+  --paper: #faf7ef;
+  --signal: #b62f19;
+  --display: 'Montserrat', Arial, sans-serif;
+  --body: 'DM Sans', Arial, sans-serif;
+  --mono: ui-monospace, 'Courier New', monospace;
+  --snap: cubic-bezier(.16, 1, .3, 1);
+  --gutter: max(5vw, (100vw - 1260px) / 2);
+}
+html, body { margin: 0; background: var(--paper); }
+html.rms-feature-embedded, html.rms-feature-embedded body { overflow-y: clip; }
+.rois-scroll-page { overflow: clip; color: var(--ink); font: 400 16px/1.55 var(--body); }
+.rois-scroll-page * { box-sizing: border-box; margin: 0; }
+.rois-scroll-page :focus-visible { outline: 3px solid var(--accent, var(--signal)); outline-offset: -3px; }
+.rois-scroll__header, .rois-scroll__footer, .rms-category {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.rois-scroll__header { padding: clamp(40px,6vw,90px) var(--gutter); }
+.rois-scroll__header > div { display: contents; }
+.rois-scroll__title, .rms-row-title, .rois-scroll__card-title, .rois-detail__title { overflow-wrap: anywhere; }
+.rois-scroll__title {
+  flex: 1 0 100%;
+  font: 700 clamp(46px,8.8vw,126px)/.94 var(--display);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.rois-scroll__title em { color: var(--signal); }
+.rois-scroll__intro { max-width: 48ch; font-size: clamp(17px,1.5vw,21px); }
+.rois-scroll__hint, .rois-scroll__number, .rois-detail__label,
+.rois-scroll__action, .rois-detail__back, .rois-scroll__footer {
+  font: 600 12px/1.5 var(--mono);
+  letter-spacing: .07em;
+  font-variant-numeric: tabular-nums;
+}
+.rms-feature-row {
+  position: relative;
+  --accent: #ff9478;
+  --rule: #526272;
+  background: var(--ink);
+  color: var(--paper);
+  padding: clamp(32px,4vw,60px) var(--gutter) 28px;
+}
+.rms-feature-row + .rms-feature-row {
+  --accent: var(--signal);
+  --rule: #b8bab4;
+  color: var(--ink);
+  background: var(--paper);
+}
+.rms-category { padding-bottom: 22px; border-bottom: 1px solid currentColor; }
+.rms-row-title { font: 700 clamp(36px,4vw,64px)/1 var(--display); letter-spacing: -.02em; }
+.rms-shelf-controls:not([hidden]) { display: flex; }
+.rms-shelf-controls button {
+  background: transparent;
+  border: 1px solid currentColor;
+  color: inherit;
+  font: 26px/1 var(--body);
+  width: 56px;
+  height: 46px;
+  cursor: pointer;
+}
+.rms-shelf-controls button + button { margin-left: -1px; }
+.rms-shelf-controls button:disabled { opacity: .38; cursor: default; }
+.rms-shelf-controls button:enabled:hover { color: var(--accent); }
+.rois-scroll__track {
+  display: flex;
+  container-type: inline-size;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  padding-block: 28px;
+  scrollbar-color: transparent transparent;
+}
+.rois-scroll__track.is-scrolling { scrollbar-color: var(--accent) transparent; }
+@supports selector(::-webkit-scrollbar) {
+  .rois-scroll__track, .rois-scroll__track.is-scrolling { scrollbar-color: auto; }
+}
+.rois-scroll__track::-webkit-scrollbar { height: 14px; background: transparent; }
+.rois-scroll__track.is-scrolling::-webkit-scrollbar-thumb {
+  background: var(--accent) padding-box;
+  border: 4px solid transparent;
+  border-inline-width: 12px;
+  border-radius: 20px;
+}
+.rois-scroll__track.is-scrollbar-hovered::-webkit-scrollbar-thumb { border-block-width: 0; }
+.rois-scroll__card {
+  flex: 0 0 clamp(350px,38cqw,490px);
+  min-width: 0;
+  scroll-snap-align: start;
+  border-right: 1px solid var(--rule);
+}
+.rois-scroll__card[open] { flex-basis: 100%; border-color: transparent; }
+.rois-scroll__card summary { display: grid; height: 100%; list-style: none; cursor: pointer; }
+.rois-scroll__card summary::-webkit-details-marker { display: none; }
+.feature-preview, .rois-detail__inner { padding-inline: clamp(14px,2cqw,30px); }
+.feature-preview, .rois-scroll__body { display: flex; flex-direction: column; }
+.rois-scroll__body { flex: 1; align-items: start; }
+.rois-scroll__card[open] .feature-preview,
+.rois-scroll__card:not([open]) .rois-detail__inner { display: none; }
+.feature-preview img, .rois-scroll__placeholder, .rois-detail__placeholder {
+  width: 100%;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(135deg,#eae7de 0 15px,#dedbd2 15px 16px);
+  color: var(--ink);
+  font: 13px var(--mono);
+}
+.rois-scroll__number { margin-top: 24px; }
+.rois-scroll__number, .rois-detail__label, .rois-scroll__action, .rois-detail__back { color: var(--accent); }
+.rois-scroll__card-title, .rois-detail__title {
+  font: 700 clamp(25px,2.1vw,33px)/1.12 var(--display);
+  letter-spacing: -.04em;
+  margin-block: 10px 14px;
+}
+.rois-scroll__text, .rois-detail__text { max-width: 60ch; padding-bottom: 26px; }
+.rois-scroll__action, .rois-detail__back { display: inline-block; margin-top: auto; }
+.rois-scroll__action::after, .rois-detail__back::after {
+  content: '';
+  display: block;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(.18);
+}
+summary:is(:hover,:focus-visible) :is(.rois-scroll__action,.rois-detail__back)::after { transform: scaleX(1); }
+.rois-detail__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: 4cqw;
+  align-items: center;
+}
+.rois-detail__title { font: 700 clamp(38px,4vw,60px)/1 var(--display); }
+.rois-detail__media img { width: 100%; display: block; pointer-events: none; }
+.schedule-zoom-image { position: fixed; z-index: 1000; pointer-events: none; transform-origin: right center; }
+.schedule-zoom-image.is-zoomed { transform: scale(1.5); box-shadow: 0 14px 48px #07182740; }
+.rois-scroll__footer { margin-inline: var(--gutter); border-top: 1px solid; padding-block: 24px 44px; }
+@media (max-width: 850px) {
+  .rois-detail__inner { grid-template-columns: minmax(0,1fr); align-content: center; gap: 24px; }
+}
+@media (max-width: 540px) {
+  .rois-scroll__card { flex-basis: 100%; border: 0; }
+  .rms-category { gap: 16px; }
+  .rois-scroll__header, .rois-scroll__footer { gap: 16px; }
+  .rois-scroll__title { font-size: 12vw; }
+}
+.rois-scroll__card[open] summary { position: relative; }
+.rois-scroll__card[open] summary::before,
+.rois-scroll__card[open] summary::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--rule);
+  pointer-events: none;
+  z-index: 1;
+}
+.rois-scroll__card[open] summary::before {
+  left: 0;
+  --travel: var(--left-gap, 0px);
+}
+.rois-scroll__card[open] summary::after {
+  right: 0;
+  --travel: calc(-1 * var(--right-gap, 0px));
+}
+/* Keep a noninteractive copy above the restored previews during collapse. */
+.rms-feature-row:has(> .closing-detail) .rois-scroll__card {
+  border-right-color: transparent;
+}
+.closing-detail {
+  position: absolute;
+  container-type: inline-size;
+  pointer-events: none;
+  z-index: 2;
+  --close-motion: cubic-bezier(.25, .65, .25, 1);
+}
+.closing-surface, .closing-detail .rois-detail__inner { height: 100%; }
+.closing-surface { background: var(--ink); }
+.rms-feature-row + .rms-feature-row .closing-surface { background: var(--paper); }
+
+/* The rules stay crisp while the surface below them dissolves. */
+.closing-detail::before, .closing-detail::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  z-index: 1;
+  background: var(--rule);
+  transform-origin: top;
+  animation: close-rule 300ms var(--close-motion) both;
+}
+.closing-detail::before { left: 0; --travel: var(--left-gap); }
+.closing-detail::after { right: 0; --travel: calc(-1 * var(--right-gap)); }
+@keyframes close-rule {
+  from { transform: translateX(0) scaleY(1); }
+  to { transform: translateX(var(--travel)) scaleY(var(--preview-scale)); }
+}
+@keyframes spread-rule {
+  from { transform: translateX(var(--travel)); }
+  to { transform: translateX(0); }
+}
+@keyframes uncover-detail {
+  from { clip-path: inset(0 var(--right-gap, 0px) 0 var(--left-gap, 0px)); }
+  to { clip-path: inset(0); }
+}
+@keyframes enter-feature {
+  from { opacity: 0; transform: translateY(14px); clip-path: inset(0 0 10%); }
+  to { opacity: 1; transform: none; clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rois-scroll__track { scroll-behavior: smooth; }
+  .rois-scroll__card[open] { animation: none; }
+  .rois-scroll__card[open] summary::before,
+  .rois-scroll__card[open] summary::after,
+  .rois-scroll__card[open] .rois-detail__inner {
+    animation: spread-rule 300ms var(--snap) both;
+  }
+  .rois-scroll__card[open] .rois-detail__inner { animation-name: uncover-detail; }
+  .schedule-zoom-image, .rms-shelf-controls button, .rois-scroll__action::after, .rois-detail__back::after {
+    transition: transform 260ms var(--snap);
+  }
+  .rms-shelf-controls button:enabled:active { transform: scale(.9); }
+  .is-visible {
+    animation: enter-feature 300ms var(--snap) backwards;
+  }
+  .rois-scroll__card.is-visible { animation-delay: var(--delay); }
+}
+</style>
+
+
+<div class="rois-scroll-page">
+
+
+<!-- =================================
+     PART 1: FEATURE NAVIGATION
+================================= -->
+
+<section class="rois-scroll"
+         id="rois-feature-top"
+         tabindex="-1"
+         aria-labelledby="rois-scroll-heading">
+
+  <div class="rois-scroll__inner">
+
+    <header class="rois-scroll__header">
+
+      <div>
+        <h2 class="rois-scroll__title"
+            id="rois-scroll-heading">
+          Advanced <em>Resource</em> Management
+        </h2>
+
+        <p class="rois-scroll__intro">
+          Discover the capabilities and functionality
+          of our integrated product solutions.
+        </p>
+      </div>
+
+      <span class="rois-scroll__hint">
+        SCROLL TO EXPLORE →
+      </span>
+
+    </header>
+
+
+    <div class="rms-feature-row">
+      <div class="rms-category">
+        <h3 class="rms-row-title" id="rms-planning-title">Mobile Resource Management</h3>
+        <div class="rms-shelf-controls" hidden>
+          <button type="button" aria-controls="rms-planning-track" aria-label="Previous feature in Mobile Resource Management" disabled>←</button>
+          <button type="button" aria-controls="rms-planning-track" aria-label="Next feature in Mobile Resource Management">→</button>
+        </div>
+      </div>
+      <div class="rois-scroll__track" tabindex="0" id="rms-planning-track" role="region" aria-labelledby="rms-planning-title">
+      <!-- CARD 01 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+
+          <img
+            src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Forecast%20Manager%402x-6e2b78e.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"
+            alt="Forecast Manager"
+            loading="lazy"
+          />
+          
+          <div class="rois-scroll__body">
+
+            <span class="rois-scroll__number">
+              01 / FEATURE
+            </span>
+
+            <h4 class="rois-scroll__card-title">
+              Forecast Manager
+            </h4>
+
+            <p class="rois-scroll__text">
+              Enables risk-free smart operational simulations to identify, 
+              uncover efficiency opportunities, and achieve the right balance 
+              between pricing and profitability.
+            </p>
+
+            <span class="rois-scroll__action">
+              VIEW DETAILS →
+            </span>
+
+          </div>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Forecast Manager / DETAILS
+      </span>
+
+      <h4 class="rois-detail__title"
+          id="rois-detail-title-02">
+        Forecast Manager
+      </h4>
+
+      <p class="rois-detail__text">
+        Enables risk-free smart operational simulations to identify, 
+        uncover efficiency opportunities, and achieve the right balance 
+        between pricing and profitability. Key features include workforce 
+        forecasting to accurately predict staffing needs; Adaptive operations 
+        management for peak and off peak seasons; Configurable resource 
+        parameters to align with business goals; Comprehensive KPI 
+        reporting covering cost, efficiency, and SLAs. The module delivers 
+        data-driven insights to optimize resource planning, and support 
+        strategic decisions.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <img
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Forecast%20manager.png/:/rs=w:1023,h:531"
+        alt="Forecast Manager UI"
+        loading="lazy"
+      />
+    </div>
+
+  </div>
+        </summary>
+      </details>
+
+      <!-- CARD 02 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+
+          <img
+            src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Demand%20Manager%402x-67e318d.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"
+            alt="Demand Manager"
+            loading="lazy"
+          />
+
+          <div class="rois-scroll__body">
+
+            <span class="rois-scroll__number">
+              02 / FEATURE
+            </span>
+
+            <h4 class="rois-scroll__card-title">
+              Demand Manager
+            </h4>
+
+            <p class="rois-scroll__text">
+              Optimizes task calculations for varying operational scenarios, 
+              delivering precise resource demand insights. 
+            </p>
+
+            <span class="rois-scroll__action">
+              VIEW DETAILS →
+            </span>
+
+          </div>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Demand Manager / DETAILS
+      </span>
+
+      <h4 class="rois-detail__title"
+          id="rois-detail-title-03">
+        Demand Manager
+      </h4>
+
+      <p class="rois-detail__text">
+        Optimizes task calculations in various operational scenarios, 
+        allowing getting accurate insights about resources demand. 
+        Key features include configurable demand rules, automated 
+        generation aligned with KPIs and guidelines, and multi-scenes 
+        storage for analysis. Demand curve visually shows the peaks 
+        of workload, and real-time updates consider flight dynamics. 
+        Thus, tasks are allocated precisely according to the qualifications 
+        of staff and operational units.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <img
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/demand%20manager.png/:/rs=w:2320"
+        alt="Demand Manager UI"
+        loading="lazy"
+      />
+    </div>
+
+  </div>
+        </summary>
+      </details>
+
+      <!-- CARD 03 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+
+          <img
+            src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Roster%20Manager%402x-88a503b.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"
+            alt="Roster Manager"
+            loading="lazy"
+          />
+
+          <div class="rois-scroll__body">
+
+            <span class="rois-scroll__number">
+              03 / FEATURE
+            </span>
+
+            <h4 class="rois-scroll__card-title">
+              Roster Manager
+            </h4>
+
+            <p class="rois-scroll__text">
+              Improves staff and equipment utilization, identifies bottlenecks, 
+              and allows for compliance in rosters. 
+            </p>
+
+            <span class="rois-scroll__action">
+              VIEW DETAILS →
+            </span>
+
+          </div>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Roster Manager / DETAILS
+      </span>
+
+      <h4 class="rois-detail__title"
+          id="rois-detail-title-04">
+        Roster Manager
+      </h4>
+
+      <p class="rois-detail__text">
+        Improves staff and equipment utilization, identifies bottlenecks, 
+        and allows for compliance in rosters. Features of the tool: optimal 
+        rosters; shifts; qualifications matching; tracking leave and training. 
+        Tools take into account the principles of fairness, preference, fatigue, 
+        and help in scenario comparison for decision-making based on KPIs.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <img
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/roster%20manager.png/:/rs=w:2320"
+        alt="Roster Manager UI"
+        loading="lazy"
+      />
+    </div>
+
+  </div>
+        </summary>
+      </details>
+
+      <!-- CARD 04 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+
+          <img
+            src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Assignment%20Manager%402x-52fd1a5.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"
+            alt="Assignment Manager"
+            loading="lazy"
+          />
+
+          <div class="rois-scroll__body">
+
+            <span class="rois-scroll__number">
+              04 / FEATURE
+            </span>
+
+            <h4 class="rois-scroll__card-title">
+              Assignment Manager
+            </h4>
+
+            <p class="rois-scroll__text">
+              Automated, highly productive task assignment and reassignment focused on fairness, 
+              fatigue, and preferences, with a 24-hour demand forecast to predict resource needs. 
+            </p>
+
+            <span class="rois-scroll__action">
+              VIEW DETAILS →
+            </span>
+
+          </div>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Assignment Manager / DETAILS
+      </span>
+
+      <h4 class="rois-detail__title"
+          id="rois-detail-title-05">
+        Assignment Manager
+      </h4>
+
+      <p class="rois-detail__text">
+        Automated, highly productive task assignment and 
+        reassignment focused on fairness, fatigue, and preferences, 
+        with a 24-hour demand forecast to predict resource needs. 
+        Allows for proactive task assignment, quick task adjustments, 
+        and warnings for any violations to facilitate compliance.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <img
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Assignment%20manager.png/:/rs=w:2320"
+        alt="Assignment Manager UI"
+        loading="lazy"
+      />
+    </div>
+
+  </div>
+        </summary>
+      </details>
+
+      <!-- CARD 05 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+
+          <img
+            src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Staff%20Care%20Manager%402x-4dd7a5b.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"
+            alt="Staff Care Manager"
+            loading="lazy"
+          />
+
+          <div class="rois-scroll__body">
+
+            <span class="rois-scroll__number">
+              05 / FEATURE
+            </span>
+
+            <h4 class="rois-scroll__card-title">
+              Staff Care Manager
+            </h4>
+
+            <p class="rois-scroll__text">
+              Provides a staff portal for access to the schedule, 
+              time-off requests, and shift swapping according to preferences.
+            </p>
+
+            <span class="rois-scroll__action">
+              VIEW DETAILS →
+            </span>
+
+          </div>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Staff Care Manager / DETAILS
+      </span>
+
+      <h4 class="rois-detail__title"
+          id="rois-detail-title-07">
+        Staff Care Manager
+      </h4>
+
+      <p class="rois-detail__text">
+        Provides a staff portal for access to the schedule, time-off requests, 
+        and shift swapping according to preferences. Fairness manager facilitates 
+        equitable task distribution according to seniority, skills, and workload. 
+        Fatigue manager follows regulations regarding rest. Auto-grouping facilitates 
+        real-time communication.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <img
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/staff%20care.png/:/rs=w:2320"
+        alt="Staff Care Manager UI"
+        loading="lazy"
+      />
+    </div>
+
+  </div>
+        </summary>
+      </details>
+
+      <!-- CARD 06 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+
+          <div class="rois-scroll__placeholder">
+            IMAGE 11
+          </div>
+
+          <div class="rois-scroll__body">
+
+            <span class="rois-scroll__number">
+              06 / FEATURE
+            </span>
+
+            <h4 class="rois-scroll__card-title">
+              Analytics Manager
+            </h4>
+
+            <p class="rois-scroll__text">
+              Gain real-time visibility and actionable insights to make smarter, data-driven decisions that optimize scheduling, operations, and labor costs.
+            </p>
+
+            <span class="rois-scroll__action">
+              VIEW DETAILS →
+            </span>
+
+          </div>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Analytics Manager / DETAILS
+      </span>
+
+      <h4 class="rois-detail__title"
+          id="rois-detail-title-11">
+        Analytics Manager
+      </h4>
+
+      <p class="rois-detail__text">
+        Gain real-time visibility and actionable insights to make smarter, 
+        data-driven decisions that optimize scheduling, operations, and labor costs. 
+        Dynamic dashboards and reporting empower organizations to refine workforce 
+        efficiency and resource allocation for improved service quality.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <img
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/analytics.png/:/rs=w:1023,h:533"
+        alt="Analytics Manager UI"
+        loading="lazy"
+      />
+    </div>
+
+  </div>
+        </summary>
+      </details>
+
+
+      </div>
+    </div>
+
+    <div class="rms-feature-row">
+      <div class="rms-category">
+        <h3 class="rms-row-title" id="rms-support-title">Fixed Resource Management</h3>
+        <div class="rms-shelf-controls" hidden>
+          <button type="button" aria-controls="rms-support-track" aria-label="Previous feature in Fixed Resource Management" disabled>←</button>
+          <button type="button" aria-controls="rms-support-track" aria-label="Next feature in Fixed Resource Management">→</button>
+        </div>
+      </div>
+      <div class="rois-scroll__track" tabindex="0" id="rms-support-track" role="region" aria-labelledby="rms-support-title">
+
+
+      <!-- CARD 07 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+
+          <img
+            src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/Stand%20Manager%402x-9abf199.png/:/cr=t:0%25,l:0%25,w:100%25,h:100%25/rs=w:2046,m"
+            alt="Stand Manager"
+            loading="lazy"
+          />
+
+          <div class="rois-scroll__body">
+
+            <span class="rois-scroll__number">
+              07 / FEATURE
+            </span>
+
+            <h4 class="rois-scroll__card-title">
+              Stand Manager
+            </h4>
+
+            <p class="rois-scroll__text">
+              An alert-oriented module for allocating gates and stands via Gantt chart, 
+              flight display, or terminal map views.
+            </p>
+
+            <span class="rois-scroll__action">
+              VIEW DETAILS →
+            </span>
+
+          </div>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Stand Manager / DETAILS
+      </span>
+
+      <h4 class="rois-detail__title"
+          id="rois-detail-title-09">
+        Stand Manager
+      </h4>
+
+      <p class="rois-detail__text">
+        An alert-oriented module for allocating gates and stands via Gantt chart, 
+        flight display, or terminal map views. It can work standalone or together 
+        with an A-ODB and be customized for different users like airlines, ground 
+        handlers, or airports. It integrates with other systems and helps manage 
+        aircraft towing plans.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <img
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/stand%20manager.png/:/rs=w:1023,h:529"
+        alt="Stand Manager UI"
+        loading="lazy"
+      />
+    </div>
+
+  </div>
+        </summary>
+      </details>
+
+      <!-- CARD 08 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+
+          <div class="rois-scroll__placeholder">
+            IMAGE 10
+          </div>
+
+          <div class="rois-scroll__body">
+
+            <span class="rois-scroll__number">
+              08 / FEATURE
+            </span>
+
+            <h4 class="rois-scroll__card-title">
+              Check-in Counter Manager
+            </h4>
+
+            <p class="rois-scroll__text">
+              Improves the efficiency of allocating and staffing check-in 
+              counters based on passenger arrivals and service level objectives.
+            </p>
+
+            <span class="rois-scroll__action">
+              VIEW DETAILS →
+            </span>
+
+          </div>
+        </div>
+          <div class="rois-detail__inner">
+
+    <div class="rois-detail__content">
+
+      <span class="rois-detail__label">
+        Check-in Counter Manager / DETAILS
+      </span>
+
+      <h4 class="rois-detail__title"
+          id="rois-detail-title-10">
+        Check-in Counter Manager
+      </h4>
+
+      <p class="rois-detail__text">
+        Improves the efficiency of allocating and staffing check-in counters 
+        based on passenger arrivals and service level objectives. Features include 
+        counter layout, allocating passengers to check-in categories such as CIP/VIP, 
+        express lines, and special-needs passengers for each airline, and setting SLAs 
+        for passenger handling and queuing. By analyzing aircraft capacity, passenger 
+        load factors (PLF), or upstream data along with distribution models of passenger 
+        arrivals, the module determines how many check-in counters and their operating 
+        hours are needed to achieve the desired SLAs. Total check-in counter hours are 
+        divided into smaller operational legs and assigned directly to check-in staff 
+        to ensure efficient coverage.
+      </p>
+
+      <span class="rois-detail__back">← BACK TO FEATURES</span>
+
+    </div>
+
+    <div class="rois-detail__media">
+      <img
+        src="https://img1.wsimg.com/isteam/ip/541f8263-dc06-4160-8874-492146bdf109/check-in%20counter.png/:/rs=w:1023,h:472"
+        alt="Check-in Counter Manager UI"
+        loading="lazy"
+      />
+    </div>
+
+  </div>
+        </summary>
+      </details>
+
+      <!-- CARD 09 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+            <div class="rois-scroll__placeholder">[Preview image]</div>
+            <div class="rois-scroll__body">
+              <span class="rois-scroll__number">09 / FEATURE</span>
+              <h4 class="rois-scroll__card-title">Simulation Manager</h4>
+              <p class="rois-scroll__text">[Brief feature description]</p>
+              <span class="rois-scroll__action">VIEW DETAILS →</span>
+            </div>
+          </div>
+          <div class="rois-detail__inner">
+            <div class="rois-detail__content">
+              <span class="rois-detail__label">Simulation Manager / DETAILS</span>
+              <h4 class="rois-detail__title" id="rms-fixed-detail-title-09">Simulation Manager</h4>
+              <p class="rois-detail__text">[Full feature description]</p>
+              <span class="rois-detail__back">← BACK TO FEATURES</span>
+            </div>
+            <div class="rois-detail__media" aria-hidden="true">
+              <div class="rois-detail__placeholder">[Detail image]</div>
+            </div>
+          </div>
+        </summary>
+      </details>
+
+      <!-- CARD 10 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+            <div class="rois-scroll__placeholder">[Preview image]</div>
+            <div class="rois-scroll__body">
+              <span class="rois-scroll__number">10 / FEATURE</span>
+              <h4 class="rois-scroll__card-title">Planning Manager</h4>
+              <p class="rois-scroll__text">[Brief feature description]</p>
+              <span class="rois-scroll__action">VIEW DETAILS →</span>
+            </div>
+          </div>
+          <div class="rois-detail__inner">
+            <div class="rois-detail__content">
+              <span class="rois-detail__label">Planning Manager / DETAILS</span>
+              <h4 class="rois-detail__title" id="rms-fixed-detail-title-10">Planning Manager</h4>
+              <p class="rois-detail__text">[Full feature description]</p>
+              <span class="rois-detail__back">← BACK TO FEATURES</span>
+            </div>
+            <div class="rois-detail__media" aria-hidden="true">
+              <div class="rois-detail__placeholder">[Detail image]</div>
+            </div>
+          </div>
+        </summary>
+      </details>
+
+      <!-- CARD 11 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+            <div class="rois-scroll__placeholder">[Preview image]</div>
+            <div class="rois-scroll__body">
+              <span class="rois-scroll__number">11 / FEATURE</span>
+              <h4 class="rois-scroll__card-title">Pre-Assignment Manager</h4>
+              <p class="rois-scroll__text">[Brief feature description]</p>
+              <span class="rois-scroll__action">VIEW DETAILS →</span>
+            </div>
+          </div>
+          <div class="rois-detail__inner">
+            <div class="rois-detail__content">
+              <span class="rois-detail__label">Pre-Assignment Manager / DETAILS</span>
+              <h4 class="rois-detail__title" id="rms-fixed-detail-title-11">Pre-Assignment Manager</h4>
+              <p class="rois-detail__text">[Full feature description]</p>
+              <span class="rois-detail__back">← BACK TO FEATURES</span>
+            </div>
+            <div class="rois-detail__media" aria-hidden="true">
+              <div class="rois-detail__placeholder">[Detail image]</div>
+            </div>
+          </div>
+        </summary>
+      </details>
+
+      <!-- CARD 12 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+            <div class="rois-scroll__placeholder">[Preview image]</div>
+            <div class="rois-scroll__body">
+              <span class="rois-scroll__number">12 / FEATURE</span>
+              <h4 class="rois-scroll__card-title">Monitor Manager</h4>
+              <p class="rois-scroll__text">[Brief feature description]</p>
+              <span class="rois-scroll__action">VIEW DETAILS →</span>
+            </div>
+          </div>
+          <div class="rois-detail__inner">
+            <div class="rois-detail__content">
+              <span class="rois-detail__label">Monitor Manager / DETAILS</span>
+              <h4 class="rois-detail__title" id="rms-fixed-detail-title-12">Monitor Manager</h4>
+              <p class="rois-detail__text">[Full feature description]</p>
+              <span class="rois-detail__back">← BACK TO FEATURES</span>
+            </div>
+            <div class="rois-detail__media" aria-hidden="true">
+              <div class="rois-detail__placeholder">[Detail image]</div>
+            </div>
+          </div>
+        </summary>
+      </details>
+
+      <!-- CARD 13 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+            <div class="rois-scroll__placeholder">[Preview image]</div>
+            <div class="rois-scroll__body">
+              <span class="rois-scroll__number">13 / FEATURE</span>
+              <h4 class="rois-scroll__card-title">Analytics Manager</h4>
+              <p class="rois-scroll__text">[Brief feature description]</p>
+              <span class="rois-scroll__action">VIEW DETAILS →</span>
+            </div>
+          </div>
+          <div class="rois-detail__inner">
+            <div class="rois-detail__content">
+              <span class="rois-detail__label">Analytics Manager / DETAILS</span>
+              <h4 class="rois-detail__title" id="rms-fixed-detail-title-13">Analytics Manager</h4>
+              <p class="rois-detail__text">[Full feature description]</p>
+              <span class="rois-detail__back">← BACK TO FEATURES</span>
+            </div>
+            <div class="rois-detail__media" aria-hidden="true">
+              <div class="rois-detail__placeholder">[Detail image]</div>
+            </div>
+          </div>
+        </summary>
+      </details>
+
+      <!-- CARD 14 -->
+      <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
+        <summary>
+          <div class="feature-preview">
+            <div class="rois-scroll__placeholder">[Preview image]</div>
+            <div class="rois-scroll__body">
+              <span class="rois-scroll__number">14 / FEATURE</span>
+              <h4 class="rois-scroll__card-title">Towing Manager (Stand Only)</h4>
+              <p class="rois-scroll__text">[Brief feature description]</p>
+              <span class="rois-scroll__action">VIEW DETAILS →</span>
+            </div>
+          </div>
+          <div class="rois-detail__inner">
+            <div class="rois-detail__content">
+              <span class="rois-detail__label">Towing Manager (Stand Only) / DETAILS</span>
+              <h4 class="rois-detail__title" id="rms-fixed-detail-title-14">Towing Manager (Stand Only)</h4>
+              <p class="rois-detail__text">[Full feature description]</p>
+              <span class="rois-detail__back">← BACK TO FEATURES</span>
+            </div>
+            <div class="rois-detail__media" aria-hidden="true">
+              <div class="rois-detail__placeholder">[Detail image]</div>
+            </div>
+          </div>
+        </summary>
+      </details>
+
+    </div>
+
+
+    </div>
+
+    <div class="rois-scroll__footer">
+
+      <span class="rois-scroll__footer-text">
+        Explore all the features
+      </span>
+
+      <span class="rois-scroll__footer-text">
+        ← SCROLL TO EXPLORE →
+      </span>
+
+    </div>
+
+  </div>
+</section>
+
+<script>
+(function () {
+
+  const root = document.querySelector('.rois-scroll-page');
+
+  if (!root) return;
+
+  // Paint outside the scrolling track while keeping the original image as the hit area.
+  const canZoom = window.matchMedia('(min-width: 801px) and (hover: hover) and (pointer: fine)');
+  root.querySelectorAll('.rois-detail__media img').forEach(image => {
+    const media = image.parentElement;
+    let overlay;
+    function position() {
+      const bounds = image.getBoundingClientRect();
+      Object.assign(overlay.style, {
+        left: bounds.left + 'px', top: bounds.top + 'px',
+        width: bounds.width + 'px', height: bounds.height + 'px'
+      });
+    }
+    function removeOverlay() {
+      if (!overlay) return;
+      window.removeEventListener('scroll', position, true);
+      window.removeEventListener('resize', close);
+      overlay.remove();
+      overlay = null;
+    }
+    function close() {
+      if (!overlay || !overlay.classList.contains('is-zoomed')) return;
+      const closing = overlay;
+      position();
+      closing.classList.remove('is-zoomed');
+      Promise.allSettled(closing.getAnimations().map(animation => animation.finished)).then(() => {
+        if (overlay !== closing || closing.classList.contains('is-zoomed') || closing.getAnimations().some(animation => animation.playState === 'running')) return;
+        removeOverlay();
+      });
+    }
+    media.addEventListener('pointerenter', () => {
+      if (!canZoom.matches || !media.closest('details[open]')) return;
+      if (overlay) {
+        position();
+        overlay.classList.add('is-zoomed');
+        return;
+      }
+      overlay = document.createElement('img');
+      overlay.src = image.currentSrc || image.src;
+      overlay.alt = '';
+      overlay.className = 'schedule-zoom-image';
+      document.body.appendChild(overlay);
+      position();
+      overlay.getBoundingClientRect();
+      overlay.classList.add('is-zoomed');
+      window.addEventListener('scroll', position, true);
+      window.addEventListener('resize', close);
+    });
+    media.addEventListener('pointerleave', close);
+    media.closest('details').addEventListener('toggle', event => {
+      if (!event.currentTarget.open) removeOverlay();
+    });
+  });
+
+
+  // Expand only while the pointer is over the horizontal scrollbar.
+  root.querySelectorAll('.rois-scroll__track').forEach(function (track) {
+    const controls = track.parentElement.querySelector('.rms-shelf-controls');
+    const [previous, next] = controls.querySelectorAll('button');
+    const cards = Array.from(track.children);
+    function updateControls() {
+      previous.disabled = track.scrollLeft <= 1;
+      next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 1;
+    }
+    function step(direction) {
+      const origin = track.getBoundingClientRect().left + track.clientLeft;
+      const ordered = direction > 0 ? cards : cards.slice().reverse();
+      const target = ordered.find(card => direction * (card.getBoundingClientRect().left - origin) > 6);
+      const left = target ? track.scrollLeft + target.getBoundingClientRect().left - origin :
+        (direction > 0 ? track.scrollWidth : 0);
+      track.scrollTo({ left, behavior: 'auto' });
+    }
+    previous.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    track.addEventListener('scroll', updateControls, { passive: true });
+    track.addEventListener('transitionend', updateControls);
+    track.addEventListener('toggle', updateControls, true);
+    new ResizeObserver(updateControls).observe(track);
+    controls.hidden = false;
+    updateControls();
+
+    const previewPositions = new WeakMap();
+    track.addEventListener('click', event => {
+      const card = event.target.closest('details');
+      if (!card) return;
+
+      if (card.open) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        event.preventDefault();
+        const row = track.parentElement;
+        const frame = row.getBoundingClientRect();
+        const bounds = card.getBoundingClientRect();
+        const detail = card.querySelector('.rois-detail__inner');
+        const overlay = document.createElement('div');
+        overlay.className = 'closing-detail';
+        overlay.inert = true;
+        const copy = detail.cloneNode(true);
+        copy.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+        const surface = document.createElement('div');
+        surface.className = 'closing-surface';
+        surface.append(copy);
+        overlay.append(surface);
+        Object.assign(overlay.style, {
+          left: bounds.left - frame.left + 'px',
+          top: bounds.top - frame.top + 'px',
+          width: bounds.width + 'px',
+          height: bounds.height + 'px'
+        });
+        const startClip = getComputedStyle(detail).clipPath;
+        row.append(overlay);
+        card.open = false;
+        track.scrollTo({ left: previewPositions.get(card) ?? track.scrollLeft, behavior: 'instant' });
+
+        // Let the live previews show through as the two edges converge.
+        const preview = card.getBoundingClientRect();
+        const left = Math.max(0, preview.left - bounds.left);
+        const right = Math.max(0, bounds.right - preview.right);
+        // Match the restored row's separator height without scaling the content.
+        overlay.style.setProperty('--preview-scale', preview.height / Math.max(bounds.height, 1));
+        overlay.style.setProperty('--left-gap', left + 'px');
+        overlay.style.setProperty('--right-gap', right + 'px');
+        const timing = { duration: 300, easing: 'cubic-bezier(.32, 0, .2, 1)', fill: 'both' };
+        const wipe = surface.animate([
+          { clipPath: startClip === 'none' ? 'inset(0px)' : startClip },
+          { clipPath: 'inset(0px ' + right + 'px 0px ' + left + 'px)' }
+        ], { ...timing, easing: getComputedStyle(overlay).getPropertyValue('--close-motion').trim() });
+        surface.animate([{ opacity: 1 }, { opacity: 0 }], timing);
+        copy.animate([{ opacity: 1 }, { opacity: 0 }], { ...timing, duration: 225 });
+        wipe.finished.finally(() => overlay.remove());
+        return;
+      }
+
+      track.parentElement.querySelector('.closing-detail')?.remove();
+      // Measure the preview before native summary activation changes its width.
+      previewPositions.set(card, track.scrollLeft);
+      const bounds = card.getBoundingClientRect();
+      const viewport = track.getBoundingClientRect();
+      // Clamp partially visible previews to the edges of the scrolling area.
+      card.style.setProperty('--left-gap', Math.max(0, bounds.left - viewport.left) + 'px');
+      card.style.setProperty('--right-gap', Math.max(0, viewport.right - bounds.right) + 'px');
+
+      // Align before the first painted frame so scrolling cannot fight the wipe.
+      requestAnimationFrame(() => {
+        if (!card.open) return;
+        const offset = card.getBoundingClientRect().left - track.getBoundingClientRect().left;
+        track.scrollTo({ left: track.scrollLeft + offset, behavior: 'instant' });
+      });
+    });
+
+    let hideScrollbarTimer;
+
+    track.addEventListener('scroll', function () {
+      window.clearTimeout(hideScrollbarTimer);
+      track.classList.add('is-scrolling');
+      hideScrollbarTimer = window.setTimeout(function () {
+        track.classList.remove('is-scrolling');
+        resetScrollbar();
+      }, 700);
+    }, { passive: true });
+
+    function resetScrollbar() {
+      track.classList.remove('is-scrollbar-hovered');
+    }
+
+    track.addEventListener('pointermove', function (event) {
+      const bounds = track.getBoundingClientRect();
+      const overScrollbar = event.pointerType !== 'touch' &&
+        track.scrollWidth > track.clientWidth &&
+        event.clientY >= bounds.bottom - 14 &&
+        event.clientY < bounds.bottom &&
+        event.clientX >= bounds.left && event.clientX < bounds.right;
+      track.classList.toggle('is-scrollbar-hovered', overScrollbar);
+    });
+    track.addEventListener('pointerleave', resetScrollbar);
+    track.addEventListener('pointercancel', resetScrollbar);
+    window.addEventListener('blur', resetScrollbar);
+  });
+
+  // Reveal each visible group once, in reading order.
+  if ('IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver(entries => {
+      let index = 0;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const item = entry.target;
+        item.style.setProperty('--delay', Math.min(index++, 3) * 55 + 'ms');
+        item.classList.add('is-visible');
+        reveal.unobserve(item);
+      }
+    });
+    root.querySelectorAll('.rois-scroll__header, .rms-category, .rois-scroll__card').forEach(item => reveal.observe(item));
+  }
+})();
+</script>
+
+</div>

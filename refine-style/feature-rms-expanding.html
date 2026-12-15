@@ -1,3 +1,9 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Resource Management</title>
 <!-- Feature RMS -->
 <script>
   if (window.self !== window.top) {
@@ -7,1001 +13,142 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-
-/* =================================
-   GLOBAL SETTINGS
-================================= */
-
-html {
-  background-color: #E4EAF3;
-  scroll-behavior: smooth;
+:root {
+  --ink:#181447;
+  --blue:#414fff;
+  --violet:#7456f2;
+  --pink:#f363d5;
+  --paper:#fff;
+  --wash:#f3f4ff;
+  --text:#494967;
+  --rule:#c9cbe3;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --edge:max(5.5vw, (100vw - 1440px)/2);
 }
-
-body {
-  margin: 0;
-  padding: 0;
-}
-
-/* Keep the body measurable while GoDaddy adjusts the iframe height. */
-html.rms-feature-embedded,
-html.rms-feature-embedded body {
-  overflow-y: clip;
-}
-
-.rois-scroll-page,
-.rois-scroll-page * {
-  box-sizing: border-box;
-}
-
+body, h2, h3, p { margin:0 }
+html.rms-feature-embedded, .rms-feature-embedded body { overflow-y:clip }
+* { box-sizing:border-box }
 .rois-scroll-page {
-  width: 100%;
-  overflow: clip;
-  background: #ffffff;
-  font-family: 'Roboto', sans-serif;
+  font:500 16px/1.6 Manrope,Arial,sans-serif;
+  color:var(--ink);
+  background:var(--paper);
+  overflow:clip;
 }
-
-/* =================================
-   FEATURE CAROUSEL
-================================= */
-
-.rois-scroll {
-  background: #E4EAF3;
-  padding: 50px 24px;
-  width: 100%;
-}
-
-.rois-scroll__inner {
-  max-width: 1150px;
-  margin: auto;
-}
-
+button, summary { color:inherit; cursor:pointer }
+button { background:none; border:0; padding:0 }
+:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
 .rois-scroll__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 20px;
-  margin-bottom: 28px;
+  position:relative;
+  padding:clamp(36px,5vw,88px) var(--edge);
+  display:flex;
+  align-items:center;
 }
-
 .rois-scroll__title {
-  color: var(--row-heading, #153653);
-  font: 700 30px/1.3 'Montserrat', sans-serif;
-  margin: 0;
+  font-size:clamp(44px,6.25vw,102px);
+  letter-spacing:-.065em;
+  line-height:1;
+  font-weight:800;
 }
-
-.rois-scroll__intro {
-  color: var(--row-text, #566575);
-  font: 14px/1.7 'Roboto', sans-serif;
-  margin: 10px 0 0;
+.rois-scroll__title span { color:var(--blue) }
+.rois-scroll__intro { max-width:37ch; color:var(--text); margin-top:24px; font-size:clamp(17px,1.35vw,22px) }
+.flight { position:absolute; width:min(45vw,730px); right:var(--edge); top:50%; translate:0 -50% }
+.rois-scroll__hint { position:absolute; right:var(--edge); bottom:min(5vw,88px) }
+.rois-scroll__hint, .rois-scroll__number, .rois-detail__label, .rois-scroll__action, .rois-detail__back, .rois-scroll__footer {
+  font: bold 12px/1.5 ui-monospace,Menlo,monospace;
+  letter-spacing:.055em;
+  font-variant-numeric:tabular-nums;
 }
-
-.rois-scroll__hint {
-  color: var(--row-color, #1479bd);
-  font: 600 11px 'Montserrat', sans-serif;
-  letter-spacing: 1px;
-  white-space: nowrap;
-}
-
-/* HORIZONTAL SCROLLING */
-
 .rms-feature-row {
-  --row-color: #243246;
-  --row-heading: #243246;
-  --row-text: #778394;
-  --row-tint: #e4eaf3;
-  background-color: #f6f8fb;
-  border-radius: 16px;
-  padding: clamp(10px, 2vw, 20px);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:24px;
+  padding:38px var(--edge) 48px;
+  background:var(--wash);
 }
-.rms-feature-row + .rms-feature-row {
-  --row-color: #173c43;
-  --row-heading: #173c43;
-  --row-text: #54777a;
-  --row-tint: #e6efeb;
-  background-color: #e6efeb;
-  margin-top: 24px;
+.rms-feature-row + .rms-feature-row { background:var(--paper) }
+.rms-row-title { font-size:clamp(26px,2.65vw,44px); letter-spacing:-.045em; line-height:1.12 }
+.controls { display:flex; gap:10px }
+.controls button {
+  width:44px; height:44px; border:1px solid; border-radius:50%;
+  font:24px Arial; transition:transform .45s var(--ease);
 }
-.rms-feature-row h3.rms-row-title {
-  margin: 0 0 12px;
-  color: var(--row-color);
-  font: 700 clamp(18px, 2vw, 22px)/1.3 'Montserrat', sans-serif;
-}
-
+.controls button:disabled { opacity:.32; cursor:default }
+.controls button:enabled:is(:hover,:focus-visible) { background:var(--ink); color:white; transform:translateY(-3px) }
 .rois-scroll__track {
-  container-type: inline-size;
-  display: flex;
-  gap: 20px;
-
-  overflow-x: auto;
-  overflow-y: hidden;
-
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-inline: contain;
-
-  padding: 5px 4px 20px;
-
-  scrollbar-width: auto;
-  scrollbar-color: transparent transparent;
+  grid-column:1/-1;
+  display:flex;
+  gap:clamp(22px,2.6vw,44px);
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  scrollbar-color:var(--blue) var(--rule);
+  scrollbar-width:thin;
+  padding-bottom:26px;
+}
+.rois-scroll__card { flex:0 0 35%; min-width:0; scroll-snap-align:start; border-top:1px solid var(--rule) }
+summary { display:block; height:100% }
+summary::-webkit-details-marker { display:none }
+summary:focus-visible { outline-offset:-3px }
+.feature-preview, .rois-scroll__body { display:flex; flex-direction:column; height:100% }
+.rois-scroll__body { height:auto; flex:1; padding:21px 3px 6px }
+.feature-preview > img, .rois-scroll__placeholder {
+  aspect-ratio:1.95; width:100%; object-fit:contain; background:white;
+  transition:transform .65s var(--ease);
+}
+.rois-scroll__placeholder, .rois-detail__placeholder {
+  display:grid; place-items:center; color:var(--text);
+  background:repeating-linear-gradient(-45deg,var(--wash) 0 10px,#e7e9fb 10px 11px);
+  font:14px monospace;
+}
+.rois-scroll__number, .rois-detail__label { color:#373dc9 }
+.rois-scroll__card-title, .rois-detail__title { font-size:clamp(24px,2vw,34px); letter-spacing:-.04em; line-height:1.14; margin:10px 0 14px }
+.rois-scroll__text, .rois-detail__text { color:var(--text); margin-bottom:26px }
+.rois-scroll__action, .rois-detail__back { margin-top:auto; align-self:start; transition:transform .45s var(--ease) }
+summary:is(:hover,:focus-visible) .rois-scroll__action { transform:translateX(7px); color:#373dc9 }
+summary:is(:hover,:focus-visible) img { transform:translateY(5px) }
+details[open] { flex-basis:100%; border-color:var(--blue) }
+details[open] summary { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+details:has(summary:focus-visible) { outline:3px solid var(--blue); outline-offset:-3px }
+.rois-detail__inner { display:grid; grid-template-columns:4fr 5fr; align-items:center; gap:4vw; padding:32px 5px; animation:rise .6s var(--ease) both }
+.rois-detail__title { font-size:clamp(32px,3.1vw,52px) }
+.rois-detail__back:hover { color:var(--blue); transform:translateX(-4px) }
+.rois-detail__media { min-width:0 }
+.rois-detail__media img { display:block; width:100%; cursor:zoom-in }
+.rois-detail__placeholder { aspect-ratio:2 }
+dialog { padding:0; border:0; background:transparent; cursor:zoom-out }
+dialog::backdrop { background:#181447cc }
+dialog img { display:block; max-width:92vw; max-height:88vh }
+.rois-scroll__footer { display:flex; justify-content:space-between; gap:20px; background:var(--ink); color:white; padding:30px var(--edge) }
+@keyframes rise { from { opacity:0; transform:translateY(16px) } }
+@keyframes trace { from { clip-path:inset(0 100% 0 0) } to { clip-path:inset(0) } }
+.flight { animation:trace 1.3s var(--ease) both }
+.enter { animation:rise .72s var(--ease) var(--delay,0s) both }
+@media(max-width:1000px) {
+  .rois-scroll__card { flex-basis:46% }
+  
+}
+@media(max-width:720px) {
+  .rois-scroll__header { display:block }
+  .rois-scroll__title { font-size:11.75vw }
+  .flight { position:static; translate:none; display:block; width:70%; margin:0 0 0 auto }
+  .rois-scroll__hint { bottom:22px; left:var(--edge) }
+  .rms-feature-row { gap:20px 10px; padding-block:28px }
+  .rois-scroll__card { flex-basis:91% }
+  .rois-detail__inner { grid-template-columns:1fr; gap:24px }
+  .controls { gap:5px }
+  .rois-scroll__footer { flex-direction:column }
+}
+@media(max-width:430px) {
+  .rms-row-title { font-size:min(22px,5.65vw) }
+}
+@media(prefers-reduced-motion:reduce) {
+  .rois-scroll-page * { animation:none!important; transition:none!important; transform:none!important }
 }
-
-.rois-scroll__track.is-scrolling {
-  scrollbar-color: var(--row-color, #1479bd) transparent;
-}
-
-/* Control expansion explicitly so leaving the scrollbar restores its size. */
-@supports selector(::-webkit-scrollbar) {
-  .rois-scroll__track,
-  .rois-scroll__track.is-scrolling {
-    scrollbar-color: auto;
-  }
-}
-
-.rois-scroll__track::-webkit-scrollbar {
-  height: 14px;
-}
-
-.rois-scroll__track::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.rois-scroll__track::-webkit-scrollbar {
-  background: transparent;
-}
-
-.rois-scroll__track::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 19px / 7px;
-  /* Shorten the painted thumb by 24px without reducing its thickness. */
-  border-inline: 12px solid transparent;
-  border-block: 3px solid transparent;
-  background-clip: padding-box;
-}
-
-.rois-scroll__track.is-scrolling::-webkit-scrollbar-thumb {
-  background-color: var(--row-color, #1479bd);
-}
-
-.rois-scroll__track.is-scrollbar-hovered::-webkit-scrollbar-thumb {
-  border-block-width: 0;
-}
-
-/* =================================
-   CLICKABLE FEATURE CARDS
-================================= */
-
-.rois-scroll__card-link {
-  --preview-width: 340px;
-  flex: 0 0 var(--preview-width);
-  min-width: 0;
-
-  display: block;
-  color: inherit;
-  text-decoration: none;
-
-  scroll-snap-align: start;
-  border-radius: 10px;
-}
-
-.rois-scroll__card {
-  align-self: stretch;
-  overflow: hidden;
-
-  background: #ffffff;
-  border: 1px solid #e5ebf1;
-  border-radius: 10px;
-
-  transition:
-    flex-basis 560ms cubic-bezier(.22, 1, .36, 1),
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.rois-scroll__card-link:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 28px rgba(21, 54, 83, 0.12);
-}
-
-.rois-scroll__card-link > summary:focus-visible {
-  outline: 3px solid var(--row-color, #1479bd);
-  outline-offset: -3px;
-}
-
-.rois-scroll__card summary {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  height: 100%;
-  cursor: pointer;
-}
-.rois-scroll__card summary::-webkit-details-marker { display: none; }
-
-/* The tallest Crew-style preview sets the row height in both states. */
-.rois-scroll__card summary > * { grid-area: 1 / 1; }
-.feature-preview {
-  width: calc(var(--preview-width) - 2px);
-  align-self: start;
-}
-.rois-scroll__card summary > .rois-detail__inner {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(min(100cqw, 1000px) - 2px);
-  padding: 40px 24px;
-  align-self: stretch;
-  overflow-y: auto;
-  margin: 0;
-}
-.rois-scroll__card:not([open]) .rois-detail__inner,
-.rois-scroll__card[open] .feature-preview { visibility: hidden; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .rois-scroll__card .feature-preview,
-  .rois-scroll__card[open] .rois-detail__inner {
-    opacity: 1;
-    transition: opacity 220ms ease-out 120ms, visibility 0s;
-  }
-  .rois-scroll__card:not([open]) .rois-detail__inner,
-  .rois-scroll__card[open] .feature-preview {
-    opacity: 0;
-    transition: opacity 120ms ease-in, visibility 0s 120ms;
-  }
-}
-
-.rois-scroll__card-link[open] {
-  flex-basis: min(100%, 1000px);
-  box-shadow: 0 8px 24px rgba(21, 54, 83, 0.14);
-}
-.rois-scroll__card-link[open]:hover { transform: none; }
-.rois-scroll__card .rois-detail__media img { aspect-ratio: auto; }
-@media (max-width: 600px) {
-  .rois-scroll__card summary > .rois-detail__inner { padding: 42px 18px; }
-}
-
-/* CARD IMAGE */
-
-.rois-scroll__placeholder {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-
-  display: grid;
-  place-items: center;
-
-  background: var(--row-tint, #eaf0f6);
-  color: var(--row-text, #668096);
-
-  font: 600 13px 'Montserrat', sans-serif;
-  letter-spacing: 1px;
-}
-
-.rois-scroll__card img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-}
-
-/* CARD TEXT */
-
-.rois-scroll__body {
-  padding: 22px;
-}
-
-.rois-scroll__number {
-  color: var(--row-color, #1479bd);
-  font: 700 11px 'Montserrat', sans-serif;
-  letter-spacing: 1.4px;
-}
-
-.rois-scroll__card-title {
-  color: var(--row-heading, #153653);
-  font: 700 19px/1.4 'Montserrat', sans-serif;
-  margin: 12px 0;
-}
-
-.rois-scroll__text {
-  color: var(--row-text, #566575);
-  font: 14px/1.8 'Roboto', sans-serif;
-  margin: 0 0 18px;
-}
-
-.rois-scroll__action {
-  color: var(--row-color, #1479bd);
-  font: 700 12px 'Montserrat', sans-serif;
-  letter-spacing: .4px;
-}
-
-/* CAROUSEL FOOTER */
-
-.rois-scroll__footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 12px;
-  gap: 12px;
-}
-
-.rois-scroll__footer-text {
-  color: #82909d;
-  font: 12px 'Roboto', sans-serif;
-}
-
-/* =================================
-   FEATURE DETAIL SECTIONS
-================================= */
-
-.rois-detail {
-  width: 100%;
-  height: auto;
-  padding: 40px 24px;
-
-  background: #ffffff;
-  border-bottom: 1px solid #e5ebf1;
-
-  scroll-margin-top: 110px;
-
-  position: relative;
-  overflow: visible;
-}
-
-
-/* Large detail cards slide together within a stable viewport. */
-.rois-detail-stage {
-  width: calc(100% - 48px);
-  max-width: 1000px;
-  margin: 32px auto 0;
-  padding-bottom: 20px;
-}
-
-.rois-detail-viewport {
-  overflow: hidden;
-  padding: 24px;
-  margin: -24px;
-}
-
-.rois-detail-track {
-  display: flex;
-  align-items: stretch;
-  gap: 20px;
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-  touch-action: pan-y pinch-zoom;
-  cursor: grab;
-}
-
-.rois-detail-track.is-dragging {
-  transition: none;
-  cursor: grabbing;
-  user-select: none;
-}
-
-.rois-detail-track > .rois-detail {
-  display: block;
-  flex: 0 0 100%;
-  min-width: 0;
-  opacity: 1;
-  transform: none;
-  transition: none;
-  border: 1px solid #e5ebf1;
-  border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(21, 54, 83, 0.14);
-}
-
-.rois-detail:focus {
-  outline: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rois-detail-track { transition: none; }
-}
-
-/* Highlight the currently selected feature card */
-.rois-scroll__card-link.is-selected .rois-scroll__card {
-  border-color: var(--row-color, #1479bd);
-  box-shadow: 0 0 0 2px rgba(20, 121, 189, 0.12);
-}
-
-.rois-detail:nth-child(even) {
-  background: #ffffff;
-}
-
-.rois-detail__inner {
-  max-width: 1150px;
-  margin: auto;
-
-  display: grid;
-  grid-template-columns: .8fr 1.2fr;
-  align-items: center;
-  gap: 55px;
-
-  overflow: visible;
-}
-
-/* Reverse layout while preserving image/text proportions */
-.rois-detail--reverse .rois-detail__inner {
-  grid-template-columns: 1.2fr 0.8fr;
-}
-
-.rois-detail--reverse .rois-detail__media {
-  order: -1;
-}
-
-.rois-detail__nav {
-  display: flex;
-  flex-wrap: wrap;
-  max-width: 240px;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  margin: 32px auto 0;
-}
-
-.rois-detail__nav[hidden] {
-  display: none;
-}
-
-.rois-detail__nav button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 6px;
-  border: 1px solid var(--row-color, #1479bd);
-  border-radius: 50%;
-  background: #ffffff;
-  color: var(--row-color, #1479bd);
-  font: 600 14px 'Montserrat', sans-serif;
-  cursor: pointer;
-}
-
-.rois-detail__number {
-  min-width: 72px;
-  text-align: center;
-  color: var(--row-heading, #153653);
-  font: 600 14px 'Montserrat', sans-serif;
-  font-variant-numeric: tabular-nums;
-}
-
-.rois-detail__progress {
-  display: block;
-  flex: 0 0 100%;
-  width: 100%;
-  height: 3px;
-  border: 0;
-  border-radius: 3px;
-  overflow: hidden;
-  appearance: none;
-  background: #dfe7ef;
-  accent-color: var(--row-color, #1479bd);
-}
-
-.rois-detail__progress::-webkit-progress-bar {
-  background: #dfe7ef;
-}
-
-.rois-detail__progress::-webkit-progress-value {
-  background: var(--row-color, #1479bd);
-}
-
-.rois-detail__progress::-moz-progress-bar {
-  background: var(--row-color, #1479bd);
-}
-
-.rois-detail__nav button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.rois-detail__nav button:focus-visible {
-  outline: 2px solid var(--row-color, #1479bd);
-  outline-offset: 3px;
-}
-
-/* DETAIL TEXT */
-
-.rois-detail__label {
-  color: var(--row-color, #1479bd);
-  font: 700 12px 'Montserrat', sans-serif;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-}
-
-.rois-detail__title {
-  color: var(--row-heading, #153653);
-  font: 700 27px/1.35 'Montserrat', sans-serif;
-  margin: 15px 0;
-}
-
-.rois-detail__text {
-  color: var(--row-text, #566575);
-  font: 15px/1.9 'Roboto', sans-serif;
-  margin: 0 0 24px;
-}
-
-/* DETAIL IMAGES */
-
-
-/* Detail section: allow image to overlap other content */
-.rois-detail {
-  position: relative;
-  z-index: 1;
-  overflow: visible;
-}
-
-/* Raise the active detail section above neighbouring sections */
-.rois-detail:hover {
-  z-index: 50;
-}
-
-.rois-detail__inner {
-  position: relative;
-  overflow: visible;
-  gap: 55px;
-}
-
-/* Normal image container */
-.rois-detail__media {
-  width: 100%;
-  position: relative;
-  z-index: 1;
-  overflow: visible;
-  background: transparent;
-  box-shadow: none;
-}
-
-/* Normal image appearance */
-.rois-detail__media img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: 100%;
-
-  /* Keep the hover hit area at the image's original position.
-     The enlarged image must not capture the cursor after moving. */
-  pointer-events: none;
-
-  position: relative;
-  z-index: 1;
-
-  border-radius: 10px;
-
-  transform: translateX(0) scale(1);
-  transform-origin: center center;
-
-  transition:
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    /* transform 0.4s ease,
-    box-shadow 0.4s ease;*/
-}
-
-/* Desktop hover effect */
-@media (min-width: 801px) and
-       (hover: hover) and
-       (pointer: fine) {
-
-  .rois-detail__media:hover {
-    z-index: 60;
-  }
-
-  .rois-detail__media img {
-    transform-origin: right center;
-  }
-
-  .rois-detail--reverse .rois-detail__media img {
-    transform-origin: left center;
-  }
-}
-
-.schedule-zoom-image {
-  position: fixed;
-  z-index: 1000;
-  pointer-events: none;
-  border-radius: 10px;
-  transform-origin: right center;
-  transition: transform .65s cubic-bezier(.22, 1, .36, 1), box-shadow .65s ease-out;
-}
-.schedule-zoom-image.is-zoomed {
-  transform: scale(1.5);
-  box-shadow: 0 18px 40px rgba(21, 54, 83, .22);
-}
-@media (prefers-reduced-motion: reduce) {
-  .schedule-zoom-image { transition: none; }
-}
-
-/* Reduced motion accessibility */
-@media (prefers-reduced-motion: reduce) {
-  .rois-detail__media img {
-    transition: none;
-  }
-}
-
-
-.rois-detail__placeholder {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-
-  display: grid;
-  place-items: center;
-
-  background: var(--row-tint, #eaf0f6);
-  color: var(--row-text, #668096);
-
-  font: 600 13px 'Montserrat', sans-serif;
-}
-
-/* RETURN LINK */
-
-.rois-detail__back {
-  display: inline-block;
-
-  color: var(--row-color, #1479bd);
-  text-decoration: none;
-
-  font: 700 12px 'Montserrat', sans-serif;
-  letter-spacing: .5px;
-
-  border-bottom: 1px solid var(--row-color, #1479bd);
-  padding-bottom: 5px;
-
-  transition: color .2s ease;
-}
-
-.rois-detail__back:hover {
-  color: var(--row-heading, #153653);
-}
-
-.rois-detail__back:focus-visible {
-  outline: 2px solid var(--row-color, #1479bd);
-  outline-offset: 4px;
-}
-
-/* =================================
-   RESPONSIVE DESIGN
-================================= */
-
-@media(max-width: 800px) {
-
-
-  .rois-scroll__card-link {
-    --preview-width: 300px;
-  }
-
-  .rois-detail__inner {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .rois-detail--reverse .rois-detail__inner {
-    grid-template-columns: 1fr;
-  }
-
-  .rois-detail--reverse .rois-detail__media {
-    order: 0;
-  }
-
-
-}
-
-@media(max-width: 600px) {
-
-
-  .rois-scroll {
-    padding: 35px 18px;
-  }
-
-  .rois-scroll__header {
-    display: block;
-  }
-
-  .rois-scroll__title {
-    font-size: 25px;
-  }
-
-  .rois-scroll__hint {
-    display: block;
-    margin-top: 12px;
-  }
-
-  .rois-scroll__card-link {
-    --preview-width: 280px;
-  }
-
-  .rois-detail {
-    padding: 42px 18px;
-  }
-
-  .rois-detail__title {
-    font-size: 23px;
-  }
-
-}
-
-/* RESPECT USER MOTION PREFERENCES */
-
-@media(prefers-reduced-motion: reduce) {
-  html,
-  .rois-scroll__track {
-    scroll-behavior: auto;
-  }
-
-  .rois-scroll__card,
-  .rois-detail__back {
-    transition: none;
-  }
-}
-
-
-@media (prefers-reduced-motion: reduce) {
-  .rois-detail {
-    transition: none;
-    transform: none;
-  }
-}
-
-
-/* =================================
-   ROIS GLOBAL SCROLL REVEAL
-================================= */
-
-/* Initial hidden appearance */
-.rois-scroll-page.rois-reveal-enabled .rois-reveal {
-  opacity: 0;
-  transform: translateY(55px) scale(0.96);
-
-  transition:
-    flex-basis 560ms cubic-bezier(.22, 1, .36, 1),
-    opacity 0.9s ease,
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-
-
-}
-
-/* Visible appearance */
-.rois-scroll-page.rois-reveal-enabled
-.rois-reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-/* Staggered appearance */
-.rois-scroll-page .rois-detail__title {
-  transition-delay: 0.10s;
-}
-
-.rois-scroll-page .rois-detail__text {
-  transition-delay: 0.20s;
-}
-
-.rois-scroll-page .rois-detail__back {
-  transition-delay: 0.30s;
-}
-
-.rois-scroll-page .rois-detail__media {
-  transition-delay: 0.15s;
-}
-
-/* Reduced-motion accessibility */
-@media (prefers-reduced-motion: reduce) {
-  .rois-scroll-page.rois-reveal-enabled
-  .rois-reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-}
-
-
-
-/* Resource-management section theme */
-:root {
-  --rms-canvas: #e4eaf3;
-  --rms-paper: #fff;
-  --rms-ink: #19334d;
-  --rms-muted: #465c70;
-  --rms-heading: 'Montserrat', sans-serif;
-  --rms-body: 'Roboto', sans-serif;
-  --rms-inset: clamp(14px, 2.4vw, 30px);
-  --rms-radius: 16px;
-  --rms-elevation: 0 3px 10px rgba(29, 52, 76, .08);
-  --rms-ease: cubic-bezier(.2, .8, .2, 1);
-}
-
-.rois-scroll-page, .rois-scroll { background: var(--rms-canvas); }
-.rois-scroll { padding: clamp(32px, 6vw, 76px) clamp(12px, 3vw, 36px); }
-.rois-scroll__header {
-  align-items: end;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: var(--rms-inset);
-}
-.rois-scroll__title {
-  font: 700 clamp(28px, 4vw, 48px)/1.12 var(--rms-heading);
-  letter-spacing: -.038em;
-  color: var(--rms-ink);
-}
-.rois-scroll__intro, .rois-scroll__text {
-  font: 400 1rem/1.55 var(--rms-body);
-}
-.rois-scroll__intro { max-width: 58ch; color: var(--rms-muted); }
-.rois-scroll__hint {
-  width: fit-content;
-  color: var(--rms-muted);
-  padding: 8px 12px;
-  border: 1px solid #b5c3d1;
-  border-radius: 100px;
-}
-.rms-feature-row {
-  --row-color: #255478;
-  --row-heading: var(--rms-ink);
-  --row-text: #43596d;
-  --row-tint: #dfebf5;
-  background: #f2f6fa;
-  padding: var(--rms-inset);
-  border-radius: calc(var(--rms-radius) + 6px);
-}
-.rms-feature-row + .rms-feature-row {
-  --row-color: #216458;
-  --row-text: #405e58;
-  --row-tint: #d9eae3;
-  background: #edf5f1;
-}
-.rms-feature-row h3.rms-row-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-  letter-spacing: -.025em;
-}
-.rms-row-title::before {
-  content: '';
-  flex: 0 0 5px;
-  height: 1em;
-  background: currentColor;
-  border-radius: 4px;
-}
-.rois-scroll__card-link {
-  --preview-width: min(340px, 100cqw);
-  background: var(--rms-paper);
-  border-color: #cbd6df;
-  border-radius: var(--rms-radius);
-  box-shadow: var(--rms-elevation);
-}
-.rois-scroll__card-title { letter-spacing: -.025em; font-size: 21px; }
-.rois-scroll__body { padding: clamp(18px, 2vw, 26px); }
-.rois-detail__text { max-width: 64ch; }
-.rois-scroll__footer-text { color: var(--rms-muted); }
-.rois-scroll__track:focus-visible {
-  outline: 2px solid var(--row-color);
-  outline-offset: 2px;
-}
-.rois-scroll__action { display: inline-block; }
-@media (prefers-reduced-motion: no-preference) {
-  /* Alignment listens for the flex-basis transition to finish. */
-  .rois-scroll__card {
-    transition: flex-basis 300ms var(--rms-ease), transform 200ms var(--rms-ease);
-  }
-  .rois-scroll__action { transition: transform 180ms var(--rms-ease); }
-  .rois-scroll-page.rois-reveal-enabled .rois-reveal {
-    transition: flex-basis 300ms var(--rms-ease), opacity 240ms var(--rms-ease), transform 280ms var(--rms-ease);
-  }
-  @media (hover: hover) {
-    .rois-scroll__card-link:not([open]):hover .rois-scroll__action {
-      transform: translateX(3px);
-    }
-  }
-}
-@media (max-width: 800px) {
-  .rois-scroll__card-link { --preview-width: min(300px, 100cqw); }
-}
-@media (max-width: 600px) {
-  .rois-scroll__card-link { --preview-width: min(280px, 100cqw); }
-  .rois-scroll__footer { flex-wrap: wrap; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rois-scroll__card-link:hover { transform: none; }
-}
-
-/* Section masthead and category shelves */
-:root {
-  --rms-night: #132f49;
-  --rms-rail: #234f70;
-  --rms-rail-green: #24584e;
-  --rms-on-dark: #fff;
-}
-.rois-scroll__header {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
-  align-items: end;
-  padding: clamp(24px, 4vw, 52px);
-  background: radial-gradient(ellipse at top right, #305976, transparent 70%), var(--rms-night);
-  border-radius: 22px;
-}
-.rois-scroll__title { color: var(--rms-on-dark); max-width: 20ch; text-wrap: balance; }
-.rois-scroll__intro { color: #dbe7ef; margin-top: 16px; }
-.rois-scroll__hint { color: #ecf5ff; border-color: #7993a9; }
-.rms-feature-row {
-  --rail: var(--rms-rail);
-  display: grid;
-  grid-template-columns: clamp(170px, 17vw, 218px) minmax(0, 1fr);
-  align-items: stretch;
-  padding: 8px;
-  gap: var(--rms-inset);
-}
-.rms-feature-row + .rms-feature-row { --rail: var(--rms-rail-green); }
-.rms-category {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: start;
-  gap: 20px;
-  padding: clamp(18px, 2vw, 28px);
-  color: var(--rms-on-dark);
-  background: var(--rail);
-  border-radius: var(--rms-radius);
-}
-.rms-category h3.rms-row-title {
-  display: block;
-  margin: 0;
-  color: inherit;
-  font-size: clamp(21px, 2vw, 27px);
-  line-height: 1.2;
-}
-.rms-row-title::before { content: none; }
-.rms-shelf-controls { display: flex; gap: 8px; }
-.rms-shelf-controls[hidden] { display: none; }
-.rms-shelf-controls button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid #ffffff80;
-  background: transparent;
-  color: inherit;
-  font: 22px/1 var(--rms-body);
-  cursor: pointer;
-}
-.rms-shelf-controls button:disabled { opacity: .4; cursor: default; }
-.rms-shelf-controls button:enabled:hover { background: #ffffff24; }
-.rms-shelf-controls button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
-.rois-scroll__track { min-width: 0; gap: 16px; margin: 8px 8px 0 0; }
-.rois-scroll__number {
-  display: inline-block;
-  padding: 5px 9px;
-  background: var(--row-tint);
-  border-radius: 6px;
-}
-.rois-scroll__action {
-  padding-top: 10px;
-  border-top: 1px solid var(--row-tint);
-}
-.rois-scroll__card summary > .rois-detail__inner { gap: clamp(16px, 3vw, 36px); }
-.rois-detail__content { min-width: 0; }
-.rois-scroll__footer { padding-inline: 8px; }
-@media (prefers-reduced-motion: no-preference) {
-  .schedule-zoom-image { transition: transform 280ms var(--rms-ease); }
-  .rms-shelf-controls button { transition: transform 180ms var(--rms-ease), opacity 180ms var(--rms-ease); }
-  .rms-shelf-controls button:enabled:active { transform: scale(.94); }
-  .rois-scroll-page.rois-reveal-enabled .rois-reveal:not(.is-visible) {
-    transform: translateY(10px);
-  }
-}
-@media (max-width: 960px) {
-  .rms-feature-row { grid-template-columns: minmax(0,1fr); gap: 6px; }
-  .rms-category { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; }
-  .rois-scroll__track { margin: 0 4px; }
-}
-@media (max-width: 600px) {
-  .rois-scroll__header { grid-template-columns: minmax(0,1fr); }
-  .rois-scroll__hint { margin: 0; }
-}
-
 </style>
-
-
+</head>
+<body>
 <div class="rois-scroll-page">
 
 
@@ -1021,7 +168,7 @@ html.rms-feature-embedded body {
       <div>
         <h2 class="rois-scroll__title"
             id="rois-scroll-heading">
-          Advanced Resource Management
+          Advanced<br> Resource<br> <span>Management</span>
         </h2>
 
         <p class="rois-scroll__intro">
@@ -1030,6 +177,15 @@ html.rms-feature-embedded body {
         </p>
       </div>
 
+      <svg class="flight" aria-hidden="true" viewBox="0 0 620 360" fill="none">
+        <defs>
+          <linearGradient id="route"><stop stop-color="var(--blue)"/><stop offset=".48" stop-color="var(--violet)"/><stop offset="1" stop-color="var(--pink)"/></linearGradient>
+        </defs>
+        <g stroke="url(#route)" stroke-width="1.5" stroke-linecap="round">
+          <path d="M405 135 C680 34 655 375 383 257 S93 65 36 170 S218 371 378 45"/>
+        </g>
+        <path fill="var(--pink)" d="M359 54 L390 23 388 66 378 48Z"/>
+      </svg>
       <span class="rois-scroll__hint">
         SCROLL TO EXPLORE →
       </span>
@@ -1038,14 +194,12 @@ html.rms-feature-embedded body {
 
 
     <div class="rms-feature-row">
-      <div class="rms-category">
-        <h3 class="rms-row-title" id="rms-planning-title">Mobile Resource Management</h3>
-        <div class="rms-shelf-controls" hidden>
-          <button type="button" aria-controls="rms-planning-track" aria-label="Previous feature in Mobile Resource Management" disabled>←</button>
-          <button type="button" aria-controls="rms-planning-track" aria-label="Next feature in Mobile Resource Management">→</button>
-        </div>
+      <h3 class="rms-row-title" id="rms-planning-title">Mobile Resource Management</h3>
+      <div class="controls">
+        <button type="button" aria-label="Previous feature">←</button>
+        <button type="button" aria-label="Next feature">→</button>
       </div>
-      <div class="rois-scroll__track" tabindex="0" id="rms-planning-track" role="region" aria-labelledby="rms-planning-title">
+      <div class="rois-scroll__track" tabindex="0" role="region" aria-labelledby="rms-planning-title">
       <!-- CARD 01 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
         <summary>
@@ -1063,9 +217,9 @@ html.rms-feature-embedded body {
               01 / FEATURE
             </span>
 
-            <h4 class="rois-scroll__card-title">
+            <h3 class="rois-scroll__card-title">
               Forecast Manager
-            </h4>
+            </h3>
 
             <p class="rois-scroll__text">
               Enables risk-free smart operational simulations to identify, 
@@ -1079,6 +233,7 @@ html.rms-feature-embedded body {
 
           </div>
         </div>
+          </summary>
           <div class="rois-detail__inner">
 
     <div class="rois-detail__content">
@@ -1087,10 +242,10 @@ html.rms-feature-embedded body {
         Forecast Manager / DETAILS
       </span>
 
-      <h4 class="rois-detail__title"
+      <h3 class="rois-detail__title"
           id="rois-detail-title-02">
         Forecast Manager
-      </h4>
+      </h3>
 
       <p class="rois-detail__text">
         Enables risk-free smart operational simulations to identify, 
@@ -1104,7 +259,7 @@ html.rms-feature-embedded body {
         strategic decisions.
       </p>
 
-      <span class="rois-detail__back">← BACK TO FEATURES</span>
+      <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
 
     </div>
 
@@ -1117,8 +272,7 @@ html.rms-feature-embedded body {
     </div>
 
   </div>
-        </summary>
-      </details>
+        </details>
 
       <!-- CARD 02 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
@@ -1137,9 +291,9 @@ html.rms-feature-embedded body {
               02 / FEATURE
             </span>
 
-            <h4 class="rois-scroll__card-title">
+            <h3 class="rois-scroll__card-title">
               Demand Manager
-            </h4>
+            </h3>
 
             <p class="rois-scroll__text">
               Optimizes task calculations for varying operational scenarios, 
@@ -1152,6 +306,7 @@ html.rms-feature-embedded body {
 
           </div>
         </div>
+          </summary>
           <div class="rois-detail__inner">
 
     <div class="rois-detail__content">
@@ -1160,10 +315,10 @@ html.rms-feature-embedded body {
         Demand Manager / DETAILS
       </span>
 
-      <h4 class="rois-detail__title"
+      <h3 class="rois-detail__title"
           id="rois-detail-title-03">
         Demand Manager
-      </h4>
+      </h3>
 
       <p class="rois-detail__text">
         Optimizes task calculations in various operational scenarios, 
@@ -1176,7 +331,7 @@ html.rms-feature-embedded body {
         of staff and operational units.
       </p>
 
-      <span class="rois-detail__back">← BACK TO FEATURES</span>
+      <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
 
     </div>
 
@@ -1189,8 +344,7 @@ html.rms-feature-embedded body {
     </div>
 
   </div>
-        </summary>
-      </details>
+        </details>
 
       <!-- CARD 03 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
@@ -1209,9 +363,9 @@ html.rms-feature-embedded body {
               03 / FEATURE
             </span>
 
-            <h4 class="rois-scroll__card-title">
+            <h3 class="rois-scroll__card-title">
               Roster Manager
-            </h4>
+            </h3>
 
             <p class="rois-scroll__text">
               Improves staff and equipment utilization, identifies bottlenecks, 
@@ -1224,6 +378,7 @@ html.rms-feature-embedded body {
 
           </div>
         </div>
+          </summary>
           <div class="rois-detail__inner">
 
     <div class="rois-detail__content">
@@ -1232,10 +387,10 @@ html.rms-feature-embedded body {
         Roster Manager / DETAILS
       </span>
 
-      <h4 class="rois-detail__title"
+      <h3 class="rois-detail__title"
           id="rois-detail-title-04">
         Roster Manager
-      </h4>
+      </h3>
 
       <p class="rois-detail__text">
         Improves staff and equipment utilization, identifies bottlenecks, 
@@ -1245,7 +400,7 @@ html.rms-feature-embedded body {
         and help in scenario comparison for decision-making based on KPIs.
       </p>
 
-      <span class="rois-detail__back">← BACK TO FEATURES</span>
+      <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
 
     </div>
 
@@ -1258,8 +413,7 @@ html.rms-feature-embedded body {
     </div>
 
   </div>
-        </summary>
-      </details>
+        </details>
 
       <!-- CARD 04 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
@@ -1278,9 +432,9 @@ html.rms-feature-embedded body {
               04 / FEATURE
             </span>
 
-            <h4 class="rois-scroll__card-title">
+            <h3 class="rois-scroll__card-title">
               Assignment Manager
-            </h4>
+            </h3>
 
             <p class="rois-scroll__text">
               Automated, highly productive task assignment and reassignment focused on fairness, 
@@ -1293,6 +447,7 @@ html.rms-feature-embedded body {
 
           </div>
         </div>
+          </summary>
           <div class="rois-detail__inner">
 
     <div class="rois-detail__content">
@@ -1301,10 +456,10 @@ html.rms-feature-embedded body {
         Assignment Manager / DETAILS
       </span>
 
-      <h4 class="rois-detail__title"
+      <h3 class="rois-detail__title"
           id="rois-detail-title-05">
         Assignment Manager
-      </h4>
+      </h3>
 
       <p class="rois-detail__text">
         Automated, highly productive task assignment and 
@@ -1314,7 +469,7 @@ html.rms-feature-embedded body {
         and warnings for any violations to facilitate compliance.
       </p>
 
-      <span class="rois-detail__back">← BACK TO FEATURES</span>
+      <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
 
     </div>
 
@@ -1327,8 +482,7 @@ html.rms-feature-embedded body {
     </div>
 
   </div>
-        </summary>
-      </details>
+        </details>
 
       <!-- CARD 05 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
@@ -1347,9 +501,9 @@ html.rms-feature-embedded body {
               05 / FEATURE
             </span>
 
-            <h4 class="rois-scroll__card-title">
+            <h3 class="rois-scroll__card-title">
               Staff Care Manager
-            </h4>
+            </h3>
 
             <p class="rois-scroll__text">
               Provides a staff portal for access to the schedule, 
@@ -1362,6 +516,7 @@ html.rms-feature-embedded body {
 
           </div>
         </div>
+          </summary>
           <div class="rois-detail__inner">
 
     <div class="rois-detail__content">
@@ -1370,10 +525,10 @@ html.rms-feature-embedded body {
         Staff Care Manager / DETAILS
       </span>
 
-      <h4 class="rois-detail__title"
+      <h3 class="rois-detail__title"
           id="rois-detail-title-07">
         Staff Care Manager
-      </h4>
+      </h3>
 
       <p class="rois-detail__text">
         Provides a staff portal for access to the schedule, time-off requests, 
@@ -1383,7 +538,7 @@ html.rms-feature-embedded body {
         real-time communication.
       </p>
 
-      <span class="rois-detail__back">← BACK TO FEATURES</span>
+      <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
 
     </div>
 
@@ -1396,8 +551,7 @@ html.rms-feature-embedded body {
     </div>
 
   </div>
-        </summary>
-      </details>
+        </details>
 
       <!-- CARD 06 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
@@ -1414,9 +568,9 @@ html.rms-feature-embedded body {
               06 / FEATURE
             </span>
 
-            <h4 class="rois-scroll__card-title">
+            <h3 class="rois-scroll__card-title">
               Analytics Manager
-            </h4>
+            </h3>
 
             <p class="rois-scroll__text">
               Gain real-time visibility and actionable insights to make smarter, data-driven decisions that optimize scheduling, operations, and labor costs.
@@ -1428,6 +582,7 @@ html.rms-feature-embedded body {
 
           </div>
         </div>
+          </summary>
           <div class="rois-detail__inner">
 
     <div class="rois-detail__content">
@@ -1436,10 +591,10 @@ html.rms-feature-embedded body {
         Analytics Manager / DETAILS
       </span>
 
-      <h4 class="rois-detail__title"
+      <h3 class="rois-detail__title"
           id="rois-detail-title-11">
         Analytics Manager
-      </h4>
+      </h3>
 
       <p class="rois-detail__text">
         Gain real-time visibility and actionable insights to make smarter, 
@@ -1448,7 +603,7 @@ html.rms-feature-embedded body {
         efficiency and resource allocation for improved service quality.
       </p>
 
-      <span class="rois-detail__back">← BACK TO FEATURES</span>
+      <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
 
     </div>
 
@@ -1461,22 +616,19 @@ html.rms-feature-embedded body {
     </div>
 
   </div>
-        </summary>
-      </details>
+        </details>
 
 
       </div>
     </div>
 
     <div class="rms-feature-row">
-      <div class="rms-category">
-        <h3 class="rms-row-title" id="rms-support-title">Fixed Resource Management</h3>
-        <div class="rms-shelf-controls" hidden>
-          <button type="button" aria-controls="rms-support-track" aria-label="Previous feature in Fixed Resource Management" disabled>←</button>
-          <button type="button" aria-controls="rms-support-track" aria-label="Next feature in Fixed Resource Management">→</button>
-        </div>
+      <h3 class="rms-row-title" id="rms-support-title">Fixed Resource Management</h3>
+      <div class="controls">
+        <button type="button" aria-label="Previous feature">←</button>
+        <button type="button" aria-label="Next feature">→</button>
       </div>
-      <div class="rois-scroll__track" tabindex="0" id="rms-support-track" role="region" aria-labelledby="rms-support-title">
+      <div class="rois-scroll__track" tabindex="0" role="region" aria-labelledby="rms-support-title">
 
 
       <!-- CARD 07 -->
@@ -1496,9 +648,9 @@ html.rms-feature-embedded body {
               07 / FEATURE
             </span>
 
-            <h4 class="rois-scroll__card-title">
+            <h3 class="rois-scroll__card-title">
               Stand Manager
-            </h4>
+            </h3>
 
             <p class="rois-scroll__text">
               An alert-oriented module for allocating gates and stands via Gantt chart, 
@@ -1511,6 +663,7 @@ html.rms-feature-embedded body {
 
           </div>
         </div>
+          </summary>
           <div class="rois-detail__inner">
 
     <div class="rois-detail__content">
@@ -1519,10 +672,10 @@ html.rms-feature-embedded body {
         Stand Manager / DETAILS
       </span>
 
-      <h4 class="rois-detail__title"
+      <h3 class="rois-detail__title"
           id="rois-detail-title-09">
         Stand Manager
-      </h4>
+      </h3>
 
       <p class="rois-detail__text">
         An alert-oriented module for allocating gates and stands via Gantt chart, 
@@ -1532,7 +685,7 @@ html.rms-feature-embedded body {
         aircraft towing plans.
       </p>
 
-      <span class="rois-detail__back">← BACK TO FEATURES</span>
+      <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
 
     </div>
 
@@ -1545,8 +698,7 @@ html.rms-feature-embedded body {
     </div>
 
   </div>
-        </summary>
-      </details>
+        </details>
 
       <!-- CARD 08 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
@@ -1563,9 +715,9 @@ html.rms-feature-embedded body {
               08 / FEATURE
             </span>
 
-            <h4 class="rois-scroll__card-title">
+            <h3 class="rois-scroll__card-title">
               Check-in Counter Manager
-            </h4>
+            </h3>
 
             <p class="rois-scroll__text">
               Improves the efficiency of allocating and staffing check-in 
@@ -1578,6 +730,7 @@ html.rms-feature-embedded body {
 
           </div>
         </div>
+          </summary>
           <div class="rois-detail__inner">
 
     <div class="rois-detail__content">
@@ -1586,10 +739,10 @@ html.rms-feature-embedded body {
         Check-in Counter Manager / DETAILS
       </span>
 
-      <h4 class="rois-detail__title"
+      <h3 class="rois-detail__title"
           id="rois-detail-title-10">
         Check-in Counter Manager
-      </h4>
+      </h3>
 
       <p class="rois-detail__text">
         Improves the efficiency of allocating and staffing check-in counters 
@@ -1604,7 +757,7 @@ html.rms-feature-embedded body {
         to ensure efficient coverage.
       </p>
 
-      <span class="rois-detail__back">← BACK TO FEATURES</span>
+      <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
 
     </div>
 
@@ -1617,8 +770,7 @@ html.rms-feature-embedded body {
     </div>
 
   </div>
-        </summary>
-      </details>
+        </details>
 
       <!-- CARD 09 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
@@ -1627,24 +779,24 @@ html.rms-feature-embedded body {
             <div class="rois-scroll__placeholder">[Preview image]</div>
             <div class="rois-scroll__body">
               <span class="rois-scroll__number">09 / FEATURE</span>
-              <h4 class="rois-scroll__card-title">Simulation Manager</h4>
+              <h3 class="rois-scroll__card-title">Simulation Manager</h3>
               <p class="rois-scroll__text">[Brief feature description]</p>
               <span class="rois-scroll__action">VIEW DETAILS →</span>
             </div>
           </div>
+          </summary>
           <div class="rois-detail__inner">
             <div class="rois-detail__content">
               <span class="rois-detail__label">Simulation Manager / DETAILS</span>
-              <h4 class="rois-detail__title" id="rms-fixed-detail-title-09">Simulation Manager</h4>
+              <h3 class="rois-detail__title" id="rms-fixed-detail-title-09">Simulation Manager</h3>
               <p class="rois-detail__text">[Full feature description]</p>
-              <span class="rois-detail__back">← BACK TO FEATURES</span>
+              <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
             </div>
             <div class="rois-detail__media" aria-hidden="true">
               <div class="rois-detail__placeholder">[Detail image]</div>
             </div>
           </div>
-        </summary>
-      </details>
+        </details>
 
       <!-- CARD 10 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
@@ -1653,24 +805,24 @@ html.rms-feature-embedded body {
             <div class="rois-scroll__placeholder">[Preview image]</div>
             <div class="rois-scroll__body">
               <span class="rois-scroll__number">10 / FEATURE</span>
-              <h4 class="rois-scroll__card-title">Planning Manager</h4>
+              <h3 class="rois-scroll__card-title">Planning Manager</h3>
               <p class="rois-scroll__text">[Brief feature description]</p>
               <span class="rois-scroll__action">VIEW DETAILS →</span>
             </div>
           </div>
+          </summary>
           <div class="rois-detail__inner">
             <div class="rois-detail__content">
               <span class="rois-detail__label">Planning Manager / DETAILS</span>
-              <h4 class="rois-detail__title" id="rms-fixed-detail-title-10">Planning Manager</h4>
+              <h3 class="rois-detail__title" id="rms-fixed-detail-title-10">Planning Manager</h3>
               <p class="rois-detail__text">[Full feature description]</p>
-              <span class="rois-detail__back">← BACK TO FEATURES</span>
+              <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
             </div>
             <div class="rois-detail__media" aria-hidden="true">
               <div class="rois-detail__placeholder">[Detail image]</div>
             </div>
           </div>
-        </summary>
-      </details>
+        </details>
 
       <!-- CARD 11 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
@@ -1679,24 +831,24 @@ html.rms-feature-embedded body {
             <div class="rois-scroll__placeholder">[Preview image]</div>
             <div class="rois-scroll__body">
               <span class="rois-scroll__number">11 / FEATURE</span>
-              <h4 class="rois-scroll__card-title">Pre-Assignment Manager</h4>
+              <h3 class="rois-scroll__card-title">Pre-Assignment Manager</h3>
               <p class="rois-scroll__text">[Brief feature description]</p>
               <span class="rois-scroll__action">VIEW DETAILS →</span>
             </div>
           </div>
+          </summary>
           <div class="rois-detail__inner">
             <div class="rois-detail__content">
               <span class="rois-detail__label">Pre-Assignment Manager / DETAILS</span>
-              <h4 class="rois-detail__title" id="rms-fixed-detail-title-11">Pre-Assignment Manager</h4>
+              <h3 class="rois-detail__title" id="rms-fixed-detail-title-11">Pre-Assignment Manager</h3>
               <p class="rois-detail__text">[Full feature description]</p>
-              <span class="rois-detail__back">← BACK TO FEATURES</span>
+              <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
             </div>
             <div class="rois-detail__media" aria-hidden="true">
               <div class="rois-detail__placeholder">[Detail image]</div>
             </div>
           </div>
-        </summary>
-      </details>
+        </details>
 
       <!-- CARD 12 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
@@ -1705,24 +857,24 @@ html.rms-feature-embedded body {
             <div class="rois-scroll__placeholder">[Preview image]</div>
             <div class="rois-scroll__body">
               <span class="rois-scroll__number">12 / FEATURE</span>
-              <h4 class="rois-scroll__card-title">Monitor Manager</h4>
+              <h3 class="rois-scroll__card-title">Monitor Manager</h3>
               <p class="rois-scroll__text">[Brief feature description]</p>
               <span class="rois-scroll__action">VIEW DETAILS →</span>
             </div>
           </div>
+          </summary>
           <div class="rois-detail__inner">
             <div class="rois-detail__content">
               <span class="rois-detail__label">Monitor Manager / DETAILS</span>
-              <h4 class="rois-detail__title" id="rms-fixed-detail-title-12">Monitor Manager</h4>
+              <h3 class="rois-detail__title" id="rms-fixed-detail-title-12">Monitor Manager</h3>
               <p class="rois-detail__text">[Full feature description]</p>
-              <span class="rois-detail__back">← BACK TO FEATURES</span>
+              <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
             </div>
             <div class="rois-detail__media" aria-hidden="true">
               <div class="rois-detail__placeholder">[Detail image]</div>
             </div>
           </div>
-        </summary>
-      </details>
+        </details>
 
       <!-- CARD 13 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
@@ -1731,24 +883,24 @@ html.rms-feature-embedded body {
             <div class="rois-scroll__placeholder">[Preview image]</div>
             <div class="rois-scroll__body">
               <span class="rois-scroll__number">13 / FEATURE</span>
-              <h4 class="rois-scroll__card-title">Analytics Manager</h4>
+              <h3 class="rois-scroll__card-title">Analytics Manager</h3>
               <p class="rois-scroll__text">[Brief feature description]</p>
               <span class="rois-scroll__action">VIEW DETAILS →</span>
             </div>
           </div>
+          </summary>
           <div class="rois-detail__inner">
             <div class="rois-detail__content">
               <span class="rois-detail__label">Analytics Manager / DETAILS</span>
-              <h4 class="rois-detail__title" id="rms-fixed-detail-title-13">Analytics Manager</h4>
+              <h3 class="rois-detail__title" id="rms-fixed-detail-title-13">Analytics Manager</h3>
               <p class="rois-detail__text">[Full feature description]</p>
-              <span class="rois-detail__back">← BACK TO FEATURES</span>
+              <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
             </div>
             <div class="rois-detail__media" aria-hidden="true">
               <div class="rois-detail__placeholder">[Detail image]</div>
             </div>
           </div>
-        </summary>
-      </details>
+        </details>
 
       <!-- CARD 14 -->
       <details class="rois-scroll__card-link rois-scroll__card" name="rms-feature">
@@ -1757,24 +909,24 @@ html.rms-feature-embedded body {
             <div class="rois-scroll__placeholder">[Preview image]</div>
             <div class="rois-scroll__body">
               <span class="rois-scroll__number">14 / FEATURE</span>
-              <h4 class="rois-scroll__card-title">Towing Manager (Stand Only)</h4>
+              <h3 class="rois-scroll__card-title">Towing Manager (Stand Only)</h3>
               <p class="rois-scroll__text">[Brief feature description]</p>
               <span class="rois-scroll__action">VIEW DETAILS →</span>
             </div>
           </div>
+          </summary>
           <div class="rois-detail__inner">
             <div class="rois-detail__content">
               <span class="rois-detail__label">Towing Manager (Stand Only) / DETAILS</span>
-              <h4 class="rois-detail__title" id="rms-fixed-detail-title-14">Towing Manager (Stand Only)</h4>
+              <h3 class="rois-detail__title" id="rms-fixed-detail-title-14">Towing Manager (Stand Only)</h3>
               <p class="rois-detail__text">[Full feature description]</p>
-              <span class="rois-detail__back">← BACK TO FEATURES</span>
+              <button type="button" class="rois-detail__back">← BACK TO FEATURES</button>
             </div>
             <div class="rois-detail__media" aria-hidden="true">
               <div class="rois-detail__placeholder">[Detail image]</div>
             </div>
           </div>
-        </summary>
-      </details>
+        </details>
 
     </div>
 
@@ -1796,194 +948,93 @@ html.rms-feature-embedded body {
   </div>
 </section>
 
+<dialog aria-label="Enlarged feature image"><img alt=""></dialog>
 <script>
-(function () {
-
+(() => {
   const root = document.querySelector('.rois-scroll-page');
-
-  if (!root) return;
-
-  // Paint outside the scrolling track while keeping the original image as the hit area.
-  const canZoom = window.matchMedia('(min-width: 801px) and (hover: hover) and (pointer: fine)');
-  root.querySelectorAll('.rois-detail__media img').forEach(image => {
-    const media = image.parentElement;
-    let overlay;
-    function position() {
-      const bounds = image.getBoundingClientRect();
-      Object.assign(overlay.style, {
-        left: bounds.left + 'px', top: bounds.top + 'px',
-        width: bounds.width + 'px', height: bounds.height + 'px'
-      });
-    }
-    function removeOverlay() {
-      if (!overlay) return;
-      window.removeEventListener('scroll', position, true);
-      window.removeEventListener('resize', close);
-      overlay.remove();
-      overlay = null;
-    }
-    function close() {
-      if (!overlay || !overlay.classList.contains('is-zoomed')) return;
-      const closing = overlay;
-      position();
-      closing.classList.remove('is-zoomed');
-      Promise.allSettled(closing.getAnimations().map(animation => animation.finished)).then(() => {
-        if (overlay !== closing || closing.classList.contains('is-zoomed') || closing.getAnimations().some(animation => animation.playState === 'running')) return;
-        removeOverlay();
-      });
-    }
-    media.addEventListener('pointerenter', () => {
-      if (!canZoom.matches || !media.closest('details[open]')) return;
-      if (overlay) {
-        position();
-        overlay.classList.add('is-zoomed');
-        return;
-      }
-      overlay = document.createElement('img');
-      overlay.src = image.currentSrc || image.src;
-      overlay.alt = '';
-      overlay.className = 'schedule-zoom-image';
-      document.body.appendChild(overlay);
-      position();
-      overlay.getBoundingClientRect();
-      overlay.classList.add('is-zoomed');
-      window.addEventListener('scroll', position, true);
-      window.addEventListener('resize', close);
-    });
-    media.addEventListener('pointerleave', close);
-    media.closest('details').addEventListener('toggle', event => {
-      if (!event.currentTarget.open) removeOverlay();
-    });
-  });
-
-
-  // Expand only while the pointer is over the horizontal scrollbar.
-  root.querySelectorAll('.rois-scroll__track').forEach(function (track) {
-    const controls = track.parentElement.querySelector('.rms-shelf-controls');
-    const [previous, next] = controls.querySelectorAll('button');
-    const cards = Array.from(track.children);
-    function updateControls() {
-      previous.disabled = track.scrollLeft <= 1;
-      next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 1;
-    }
-    function step(direction) {
-      const origin = track.getBoundingClientRect().left + track.clientLeft;
-      const ordered = direction > 0 ? cards : cards.slice().reverse();
-      const target = ordered.find(card => direction * (card.getBoundingClientRect().left - origin) > 6);
-      const left = target ? track.scrollLeft + target.getBoundingClientRect().left - origin :
-        (direction > 0 ? track.scrollWidth : 0);
-      track.scrollTo({ left, behavior: 'auto' });
-    }
-    previous.addEventListener('click', () => step(-1));
-    next.addEventListener('click', () => step(1));
-    track.addEventListener('scroll', updateControls, { passive: true });
-    track.addEventListener('transitionend', updateControls);
-    track.addEventListener('toggle', updateControls, true);
-    new ResizeObserver(updateControls).observe(track);
-    controls.hidden = false;
-    updateControls();
-
-    function alignOpenCard(card) {
-      if (!card.matches('details[open]')) return;
-      const left = track.scrollLeft + card.getBoundingClientRect().left -
-        track.getBoundingClientRect().left - track.clientLeft;
-      track.scrollTo({ left, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    }
-    // Align after the width settles, including when the previous card closes.
-    track.addEventListener('transitionend', function (event) {
-      if (event.propertyName !== 'flex-basis') return;
-      const openCard = track.querySelector('details[open]');
-      if (openCard) alignOpenCard(openCard);
-    });
-    track.addEventListener('toggle', function (event) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        alignOpenCard(event.target);
-      }
-    }, true);
-
-    let hideScrollbarTimer;
-
-    track.addEventListener('scroll', function () {
-      window.clearTimeout(hideScrollbarTimer);
-      track.classList.add('is-scrolling');
-      hideScrollbarTimer = window.setTimeout(function () {
-        track.classList.remove('is-scrolling');
-        resetScrollbar();
-      }, 700);
-    }, { passive: true });
-
-    function resetScrollbar() {
-      track.classList.remove('is-scrollbar-hovered');
-    }
-
-    track.addEventListener('pointermove', function (event) {
-      const bounds = track.getBoundingClientRect();
-      const overScrollbar = event.pointerType !== 'touch' &&
-        track.scrollWidth > track.clientWidth &&
-        event.clientY >= bounds.bottom - 14 &&
-        event.clientY < bounds.bottom &&
-        event.clientX >= bounds.left && event.clientX < bounds.right;
-      track.classList.toggle('is-scrollbar-hovered', overScrollbar);
-    });
-    track.addEventListener('pointerleave', resetScrollbar);
-    track.addEventListener('pointercancel', resetScrollbar);
-    window.addEventListener('blur', resetScrollbar);
-  });
-
-  // Elements that will animate during page scrolling.
-  const selectors = [
-    '.rois-scroll__title',
-    '.rois-scroll__intro',
-    '.rois-scroll__hint',
-    '.rois-scroll__card-link',
-    '.rois-scroll__footer'
-  ];
-
-  const elements = Array.from(
-    root.querySelectorAll(selectors.join(','))
-  );
-
-  if (!elements.length) return;
-
-  // Enable animations only after initialization.
-  // This prevents content from remaining invisible
-  // if JavaScript is unavailable.
-  elements.forEach(function (element) {
-    element.classList.add('rois-reveal');
-  });
-
-  root.classList.add('rois-reveal-enabled');
-
-  // Respect accessibility preferences.
-  if (
-    window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    return;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ribbon = root.querySelector('.flight g');
+  for (let i = 1; i <= 25; i++) {
+    const line = ribbon.firstElementChild.cloneNode();
+    line.setAttribute('d', 'M405 135 C' +
+      [680-i*2,34+i*2,655-i,375-i*3,383,257-i*2] +
+      ' S' + [93+i*2,65-i,36+i*1.6,170+i] +
+      ' S' + [218+i,371-i*2,378,45]);
+    ribbon.append(line);
   }
 
-  // IntersectionObserver accounts for clipping by the embedding page.
-  // Observe the detail viewport once so sliding its contents doesn't
-  // trigger a second reveal animation for every image and paragraph.
-  const viewport = root.querySelector('.rois-detail-viewport');
-  const revealObserver = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.target === viewport) {
-        viewport.querySelectorAll('.rois-reveal').forEach(function (element) {
-          element.classList.toggle('is-visible', entry.isIntersecting);
-        });
-      } else {
-        entry.target.classList.toggle('is-visible', entry.isIntersecting);
+  const zoom = root.querySelector('dialog');
+  zoom.onclick = () => zoom.close();
+  root.querySelectorAll('.rois-detail__media img').forEach(image => {
+    image.tabIndex = 0;
+    image.setAttribute('role','button');
+    image.setAttribute('aria-label','Zoom ' + image.alt);
+    image.onclick = () => {
+      zoom.firstElementChild.src = image.src;
+      zoom.firstElementChild.alt = image.alt;
+      zoom.showModal();
+    };
+    image.onkeydown = event => {
+      if (['Enter',' '].includes(event.key)) {
+        event.preventDefault();
+        image.click();
+      }
+    };
+  });
+
+  root.querySelectorAll('.rms-feature-row').forEach(row => {
+    const track = row.querySelector('.rois-scroll__track');
+    const cards = [...track.querySelectorAll('details')];
+    const [prev,next] = row.querySelectorAll('.controls button');
+    const offset = card => card.getBoundingClientRect().left - track.getBoundingClientRect().left;
+    function update() {
+      prev.disabled = track.scrollLeft < 2;
+      next.disabled = track.scrollWidth - track.clientWidth - track.scrollLeft < 2;
+    }
+    function move(direction) {
+      const list = direction > 0 ? cards : [...cards].reverse();
+      const target = list.find(card => direction * offset(card) > 2);
+      if (target) track.scrollBy({left:offset(target), behavior:motion.matches ? 'instant' : 'smooth'});
+    }
+    prev.onclick = () => move(-1);
+    next.onclick = () => move(1);
+    track.addEventListener('scroll', update);
+    new ResizeObserver(update).observe(track);
+    cards.forEach(card => {
+      const back = card.querySelector('.rois-detail__back');
+      back.onclick = () => {
+        card.open = false;
+        card.querySelector('summary').focus({preventScroll:true});
+      };
+      card.ontoggle = () => {
+        if (card.open || card.contains(document.activeElement) || !root.querySelector('details[open]')) {
+          track.scrollLeft += offset(card);
+          if (card.open) back.focus({preventScroll:true});
+          else if (card.contains(document.activeElement)) card.querySelector('summary').focus({preventScroll:true});
+        }
+        update();
+      };
+      card.onkeydown = event => {
+        if (event.key === 'Escape' && card.open) back.click();
+      };
+    });
+    update();
+  });
+
+  if ('IntersectionObserver' in window && !motion.matches) {
+    const observer = new IntersectionObserver(entries => {
+      let order = 0;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.style.setProperty('--delay', order++ * 75 + 'ms');
+        entry.target.classList.add('enter');
+        observer.unobserve(entry.target);
       }
     });
-  }, { rootMargin: '0px 0px -40px 0px' });
-
-  elements.forEach(function (element) {
-    if (!viewport || !viewport.contains(element)) revealObserver.observe(element);
-  });
-  if (viewport) revealObserver.observe(viewport);
-
+    root.querySelectorAll('.rois-scroll__title,.rois-scroll__intro,details,.rms-row-title').forEach(el => observer.observe(el));
+  }
 })();
 </script>
-
 </div>
+</body>
+</html>
