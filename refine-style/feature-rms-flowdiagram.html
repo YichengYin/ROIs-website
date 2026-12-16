@@ -77,15 +77,21 @@ button {
 h2 { font-size: clamp(21px, 1.95vw, 32px) }
 .rois-scroll__intro { max-width: 41ch; font-size: 14px; line-height: 1.45 }
 .topic { gap: 4px; padding-top: var(--gap) }
-h3 {
+.topic-titles { display: grid; gap: 6px; margin-right: auto }
+.topic-titles h3 {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: clamp(16px, 1.35vw, 23px);
+  font-size: clamp(18px, 1.65vw, 26px);
   letter-spacing: -.025em;
-  margin-right: auto;
+  text-wrap: balance;
+  color: var(--quiet);
+  transform-origin: left center;
+  transform: scale(.8);
 }
-h3::before { content: ""; width: 26px; height: 2px; background: var(--accent); flex: none }
+.topic-titles h3[aria-current] { color: var(--ink); transform: scale(1) }
+.topic-titles h3::before { content: ""; width: 26px; height: 2px; background: var(--accent); flex: none }
+.topic-titles h3:not([aria-current])::before { opacity: 0 }
 .topic button {
   flex: 0 0 46px;
   border: 1px solid #3b414b;
@@ -257,8 +263,8 @@ img, .rois-detail__placeholder {
   .rois-scroll__header > div { display: block; padding-block: 14px }
   .rois-scroll__intro { font-size: 13px; margin-top: 6px; max-width: none }
   h2 { font-size: clamp(16px, 4.8vw, 24px) }
-  h3 { font-size: 16px; max-width: 24ch }
-  h3::before { width: 14px }
+  .topic-titles h3 { font-size: clamp(14px, 4vw, 17px); gap: 7px }
+  .topic-titles h3::before { width: 12px }
   .topic { padding-top: 8px }
   .topic button { flex-basis: 44px }
   .current-title { font-size: 14px }
@@ -295,6 +301,8 @@ img, .rois-detail__placeholder {
 @media (prefers-reduced-motion: no-preference) {
   .rois-detail__inner > * { animation: arrive .48s var(--ease) backwards }
   .rois-detail__media { animation-delay: 45ms }
+  .topic-titles h3 { transition: transform .4s var(--ease), color .3s var(--ease) }
+  .topic-titles h3::before { transition: opacity .3s var(--ease) }
   .topic button, .rois-detail__media img {
     transition: transform .35s var(--ease);
   }
@@ -324,9 +332,10 @@ img, .rois-detail__placeholder {
   </header>
   <div class="rms-feature-row">
    <div class="topic">
-    <h3 class="rms-row-title" id="rms-planning-title">
-     Mobile Resource Management
-    </h3>
+    <div class="topic-titles">
+     <h3 id="rms-planning-title" aria-current="true">Mobile Resource Management</h3>
+     <h3 id="rms-support-title">Fixed Resource Management</h3>
+    </div>
     <button aria-label="Previous feature in Mobile Resource Management" type="button">
      ←
     </button>
@@ -480,20 +489,7 @@ img, .rois-detail__placeholder {
      </div>
     </article>
    </div>
-  </div>
-  <div class="rms-feature-row">
-   <div class="topic">
-    <h3 class="rms-row-title" id="rms-support-title">
-     Fixed Resource Management
-    </h3>
-    <button aria-label="Previous feature in Fixed Resource Management" type="button">
-     ←
-    </button>
-    <button aria-label="Next feature in Fixed Resource Management" type="button">
-     →
-    </button>
-   </div>
-   <div aria-labelledby="rms-support-title" class="rois-scroll__track" role="region">
+   <div aria-labelledby="rms-support-title" class="rois-scroll__track" role="region" hidden>
     <!-- FEATURE 07 -->
     <article aria-labelledby="rois-detail-title-09">
      <div class="rois-detail__inner">
@@ -717,9 +713,10 @@ img, .rois-detail__placeholder {
   const last = total - 1;
   const number = index => String(index + 1).padStart(2, '0');
   const titles = stages.map(stage => stage.querySelector('h4').textContent.trim());
-  const rows = [...document.querySelectorAll('.rms-feature-row')];
-  const groupOf = stage => stage.closest('.rms-feature-row');
-  const groups = stages.map(stage => groupOf(stage).querySelector('h3').textContent.trim());
+  const controls = document.querySelectorAll('.topic button');
+  const tracks = [...document.querySelectorAll('.rois-scroll__track')];
+  const titleFor = track => document.getElementById(track.getAttribute('aria-labelledby'));
+  const groups = stages.map(stage => titleFor(stage.parentElement).textContent.trim());
   const clamp = value => Math.max(0, Math.min(last, value));
   let current = -1;
   let hovered = null;
@@ -781,17 +778,20 @@ img, .rois-detail__placeholder {
   function show(index) {
     const previous = stages[current];
     const stage = stages[index];
-    const group = groupOf(stage);
     const focused = document.activeElement;
     const direction = index > current ? 1 : -1;
-    const controls = group.querySelectorAll('.topic button');
 
     if (previous) {
       previous.hidden = true;
       markers[current].removeAttribute('aria-current');
     }
     current = index;
-    rows.forEach(row => { row.hidden = row !== group; });
+    for (const track of tracks) {
+      track.hidden = track !== stage.parentElement;
+      const title = titleFor(track);
+      if (track.hidden) title.removeAttribute('aria-current');
+      else title.setAttribute('aria-current', 'true');
+    }
     stage.style.setProperty('--shift', direction * 20 + 'px');
     stage.hidden = false;
     stage.parentElement.scrollTop = 0;
@@ -809,9 +809,8 @@ img, .rois-detail__placeholder {
       upcoming.loading = 'eager';
     }
 
-    if (focused?.closest('.topic') && (!group.contains(focused) || focused.disabled)) {
-      const target = controls[direction > 0 ? 1 : 0];
-      (target.disabled ? markers[index] : target).focus({preventScroll: true});
+    if (focused?.closest('.topic') && focused.disabled) {
+      markers[index].focus({preventScroll: true});
     }
   }
 
@@ -837,11 +836,8 @@ img, .rois-detail__placeholder {
     paint('jump');
   }
 
-  for (const row of rows) {
-    const [prev, next] = row.querySelectorAll('.topic button');
-    prev.onclick = () => jump(current - 1);
-    next.onclick = () => jump(current + 1);
-  }
+  controls[0].onclick = () => jump(current - 1);
+  controls[1].onclick = () => jump(current + 1);
 
   stages.forEach(stage => { stage.hidden = true; });
   paint();

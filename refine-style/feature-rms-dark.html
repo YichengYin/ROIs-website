@@ -4,11 +4,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Advanced Resource Management</title>
 <!-- Feature RMS -->
-<script>
-  if (window.self !== window.top) {
-    document.documentElement.classList.add('rms-feature-embedded');
-  }
-</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&amp;display=swap">
 <style>
@@ -21,15 +16,30 @@
   --accent: #c4b5fd; /* Warm Amber #FFB574 or Soft Lavender #c4b5fd */
   --line: 1px solid rgba(255,255,255,.08);
   --radius: 5px;
-  --gap: clamp(20px, 2.4vw, 40px);
-  --space: clamp(40px, 5vw, 84px);
+  --gap: clamp(16px, 2vw, 32px);
+  --space: clamp(24px, 3vw, 52px);
   --ease: cubic-bezier(.16,1,.3,1);
   background: var(--canvas);
   color: var(--ink);
   font: 16px/1.55 "Helvetica Neue", Arial, sans-serif;
 }
 body, h2, h3, h4, p { margin: 0 }
-.rms-feature-embedded, .rms-feature-embedded body { overflow-y: clip }
+html { overflow-y: auto; scrollbar-width: none }
+html::-webkit-scrollbar { width: 0 }
+.rois-scroll { overflow-wrap: anywhere }
+.topic { align-self: start }
+@media (min-width: 801px) and (min-height: 540px) {
+  .topic { position: sticky; top: 16px }
+}
+.rois-scroll__hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px var(--gap); margin-top: var(--gap) }
+.rois-scroll__hint button { width: auto; height: auto; margin: 0; border: 0; border-radius: 0; font: inherit; letter-spacing: inherit; color: var(--ink); padding: 12px 0; border-bottom: 2px solid transparent }
+.rois-scroll__hint button:hover, .rois-scroll__hint button[aria-current] { color: var(--accent); border-color: currentColor }
+.rois-scroll__hint span { margin-left: auto }
+.page-controls { position: fixed; right: 5px; top: 50%; transform: translateY(-50%) }
+.page-controls button { display: block; width: 36px; height: 40px; margin: 6px 0; background: var(--canvas) }
+@media (max-width: 960px), (max-height: 180px) {
+  .page-controls { display: none }
+}
 * { box-sizing: border-box }
 .rois-scroll { width: min(90%, 1480px); margin: auto }
 h2, h3, h4 { font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight: 500; line-height: 1.06; letter-spacing: -.045em }
@@ -40,8 +50,8 @@ p { color: var(--quiet); max-width: 60ch }
   grid-template-columns: 25% minmax(0,1fr);
   gap: var(--gap);
 }
-.rois-scroll__header > div { grid-template-columns: 2.3fr 1fr; align-items: end }
-h2 { font-size: clamp(52px,6.8vw,112px); letter-spacing: -.065em; line-height: .98 }
+.rois-scroll__header > div { grid-template-columns: minmax(0,2fr) minmax(0,1fr); align-items: end }
+h2 { font-size: clamp(40px,5.5vw,92px); letter-spacing: -.065em; line-height: .98 }
 .rois-scroll__intro { font-size: clamp(17px,1.4vw,22px); max-width: 29ch; padding-bottom: .25em }
 .rois-scroll__hint, .rois-scroll__number, .rois-scroll__action, .rois-detail__back,
 .rois-detail__label, .rois-scroll__footer span:last-child {
@@ -50,9 +60,9 @@ h2 { font-size: clamp(52px,6.8vw,112px); letter-spacing: -.065em; line-height: .
   letter-spacing: .065em;
   color: var(--quiet);
 }
-.rois-scroll__hint { display: block; margin-top: var(--gap) }
+
 .rms-feature-row, .rois-scroll__footer { border-top: var(--line); padding: var(--space) 0 }
-h3 { font-size: clamp(30px,3vw,50px); max-width: 11ch; margin-bottom: var(--gap) }
+h3 { font-size: clamp(24px,2.9vw,48px); max-width: 11ch; margin-bottom: var(--gap) }
 button {
   background: transparent;
   color: var(--ink);
@@ -77,7 +87,7 @@ button:disabled { opacity: .35; cursor: default }
   scrollbar-color: #515967 var(--surface);
   padding-bottom: var(--gap);
 }
-details { flex: 0 0 38%; min-width: 0; scroll-snap-align: start }
+details { flex: 0 0 calc((100% - var(--gap)) / 2); min-width: 0; scroll-snap-align: start }
 summary { cursor: pointer; list-style: none; height: 100% }
 summary::-webkit-details-marker { display: none }
 .feature-preview, .rois-scroll__body { display: flex; flex-direction: column }
@@ -96,7 +106,7 @@ img, .rois-scroll__placeholder, .rois-detail__placeholder {
   color: var(--quiet);
   border-radius: var(--radius);
 }
-h4 { font-size: clamp(26px,2.2vw,38px) }
+h4 { font-size: clamp(22px,2.2vw,38px) }
 .rois-scroll__action, .rois-detail__back {
   display: block;
   color: var(--accent);
@@ -116,25 +126,26 @@ details[open] summary { height: auto; width: fit-content }
   gap: var(--gap);
   padding-top: var(--gap);
 }
-.rois-detail__title { margin: 14px 0 20px; font-size: clamp(34px,3vw,54px) }
+.rois-detail__title { margin: 14px 0 20px; font-size: clamp(26px,3vw,54px) }
 .rois-detail__media { align-self: start; overflow: hidden; border-radius: var(--radius) }
 .rois-detail__media img { aspect-ratio: auto; transition: transform .5s var(--ease); cursor: zoom-in }
 .rois-detail__media img:hover { transform: scale(1.3); transform-origin: var(--origin,center) }
 .rois-scroll__footer { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); flex-wrap: wrap }
 .rois-scroll__footer span:first-child { font-size: clamp(24px,3vw,46px); letter-spacing: -.04em }
 @media (max-width: 1050px) {
-  .rois-detail__inner { grid-template-columns: 1fr }
-  details { flex-basis: 56% }
+  .rois-detail__inner { grid-template-columns: minmax(0,1fr) }
+
 }
 @media (max-width: 800px) {
-  .rois-scroll__header > div, .rms-feature-row { grid-template-columns: 1fr }
-  h2 { font-size: 10.4vw }
+  .rois-scroll__header > div, .rms-feature-row { grid-template-columns: minmax(0,1fr) }
+  h2 { font-size: 9vw }
   .topic { display: flex; align-items: center; gap: 6px }
   h3 { margin: 0 auto 0 0; font-size: clamp(21px,6vw,32px) }
   button { flex: 0 0 44px; height: 44px }
-  details { flex-basis: 82% }
+
   .rois-detail__media img:hover { transform: none }
 }
+@media (max-width: 640px) { details { flex-basis: 100% } }
 @keyframes enter {
   from { opacity: 0; transform: translateY(12px) }
   to { opacity: 1; transform: translateY(0) }
@@ -162,11 +173,17 @@ details[open] summary { height: auto; width: fit-content }
           of our integrated product solutions.
     </p>
    </div>
-   <span class="rois-scroll__hint">
-    SCROLL TO EXPLORE →
-   </span>
+   <nav class="rois-scroll__hint" aria-label="Resource categories">
+    <button type="button" aria-controls="rms-mobile">MOBILE RESOURCES</button>
+    <button type="button" aria-controls="rms-fixed">FIXED RESOURCES</button>
+    <span>SELECT A CARD FOR DETAILS</span>
+   </nav>
+   <div class="page-controls" hidden>
+    <button type="button" aria-label="Scroll up">↑</button>
+    <button type="button" aria-label="Scroll down">↓</button>
+   </div>
   </header>
-  <div class="rms-feature-row">
+  <div class="rms-feature-row" id="rms-mobile" tabindex="-1">
    <div class="topic">
     <h3 class="rms-row-title" id="rms-planning-title">
      Mobile Resource Management
@@ -465,7 +482,7 @@ details[open] summary { height: auto; width: fit-content }
     </details>
    </div>
   </div>
-  <div class="rms-feature-row">
+  <div class="rms-feature-row" id="rms-fixed" tabindex="-1">
    <div class="topic">
     <h3 class="rms-row-title" id="rms-support-title">
      Fixed Resource Management
@@ -861,6 +878,39 @@ details[open] summary { height: auto; width: fit-content }
 </section>
 <script>
 (() => {
+  const controls = document.querySelector('.page-controls');
+  const [up, down] = controls.querySelectorAll('button');
+  const categories = [...document.querySelectorAll('.rois-scroll__hint button')];
+  const fixedRow = document.getElementById('rms-fixed');
+
+  // Avoid fragment navigation when the host sets a default link target.
+  for (const button of categories) {
+    const row = document.getElementById(button.getAttribute('aria-controls'));
+    button.addEventListener('click', () => {
+      row.focus({ preventScroll: true });
+      row.scrollIntoView({ block: 'start', inline: 'nearest' });
+    });
+  }
+
+  function updatePage() {
+    const remaining = document.documentElement.scrollHeight - innerHeight;
+    controls.hidden = remaining <= 1;
+    up.disabled = scrollY <= 1;
+    down.disabled = scrollY >= remaining - 1;
+    const fixed = fixedRow.getBoundingClientRect().top <= innerHeight / 3 ||
+      (!controls.hidden && down.disabled);
+    categories.forEach((link, index) => {
+      if (index === Number(fixed)) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  up.onclick = () => window.scrollBy(0, -innerHeight * .75);
+  down.onclick = () => window.scrollBy(0, innerHeight * .75);
+  window.addEventListener('scroll', updatePage, { passive: true });
+  window.addEventListener('resize', updatePage);
+  new ResizeObserver(updatePage).observe(document.body);
+  updatePage();
+
   const observer = new IntersectionObserver(entries => {
     let delay = 0;
     for (const entry of entries) {
@@ -886,7 +936,12 @@ details[open] summary { height: auto; width: fit-content }
 
     function move(step) {
       if (current) {
-        items[items.indexOf(current) + step].open = true;
+        const target = items[items.indexOf(current) + step];
+        if (!target) return;
+        const focused = current.contains(document.activeElement);
+        target.open = true;
+        if (focused) target.querySelector('summary').focus({ preventScroll: true });
+        if (track.getBoundingClientRect().top < 0) row.scrollIntoView();
       } else {
         const stride = items[1].offsetLeft - items[0].offsetLeft;
         track.scrollBy({ left: step * stride });
@@ -908,6 +963,11 @@ details[open] summary { height: auto; width: fit-content }
     });
     previews.forEach(image => placeholderObserver.observe(image));
     row.addEventListener('keydown', event => {
+      if (!event.altKey && !event.metaKey && !event.ctrlKey &&
+          (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        event.preventDefault();
+        move(event.key === 'ArrowLeft' ? -1 : 1);
+      }
       if (event.key === 'Escape' && current) {
         current.querySelector('summary').focus();
         current.open = false;
