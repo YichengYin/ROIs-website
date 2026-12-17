@@ -38,7 +38,8 @@ body {
 /* Give auto-sizing hosts a measurable body even when frameElement is unavailable. */
 html.auto-embed body { height: 720px }
 html.auto-embed .flow { position: absolute }
-html.embedded .rois-scroll__track { overscroll-behavior: auto }
+html.embedded:not(.in-diagram) .rois-scroll__track { overscroll-behavior: auto }
+html.in-diagram, html.in-diagram body { overscroll-behavior-y: contain }
 h2, h3, h4 { font: 500 1rem/1.1 Montserrat, Arial, sans-serif; letter-spacing: -.04em }
 p { color: var(--quiet); text-wrap: pretty }
 button {
@@ -71,12 +72,12 @@ button {
 }
 .rois-scroll__header > div {
   justify-content: space-between;
-  padding-block: clamp(14px, 3.2dvh, 42px);
+  padding-block: clamp(12px, 1.8vw, 36px);
   border-bottom: var(--line);
 }
 h2 { font-size: clamp(21px, 1.95vw, 32px) }
 .rois-scroll__intro { max-width: 41ch; font-size: 14px; line-height: 1.45 }
-.topic { gap: 4px; padding-top: var(--gap) }
+.topic { gap: 4px; padding-top: clamp(8px, 1.3vw, 24px) }
 .topic-titles { display: grid; gap: 6px; margin-right: auto }
 .topic-titles h3 {
   display: flex;
@@ -254,14 +255,12 @@ img, .rois-detail__placeholder {
 
 @media (max-height: 760px) {
   :root { --dock: calc(84px + env(safe-area-inset-bottom)); --gap: 14px }
-  .rois-scroll__header > div { padding-block: 12px }
-  .topic { padding-top: 8px }
   .rois-detail__text { font-size: 15px; line-height: 1.45 }
 }
 @media (max-width: 800px) {
   :root { --gutter: 5vw; --gap: 14px; --dock: calc(86px + env(safe-area-inset-bottom)) }
-  .rois-scroll__header > div { display: block; padding-block: 14px }
-  .rois-scroll__intro { font-size: 13px; margin-top: 6px; max-width: none }
+  .rois-scroll__header > div { display: block; padding-block: clamp(8px, 3vw, 14px) }
+  .rois-scroll__intro { font-size: 13px; line-height: 1.35; margin-top: 6px; max-width: none }
   h2 { font-size: clamp(16px, 4.8vw, 24px) }
   .topic-titles h3 { font-size: clamp(14px, 4vw, 17px); gap: 7px }
   .topic-titles h3::before { width: 12px }
@@ -280,9 +279,6 @@ img, .rois-detail__placeholder {
 }
 @media (max-height: 680px) and (max-width: 520px) {
   :root { --gap: 8px }
-  .rois-scroll__header > div { padding-block: 8px }
-  .rois-scroll__intro { font-size: 12px; line-height: 1.3 }
-  .topic { padding-top: 4px }
   img, .rois-detail__placeholder { max-height: 22dvh }
 }
 @media (max-height: 520px) and (min-width: 521px) {
@@ -786,11 +782,13 @@ img, .rois-detail__placeholder {
       markers[current].removeAttribute('aria-current');
     }
     current = index;
-    for (const track of tracks) {
-      track.hidden = track !== stage.parentElement;
-      const title = titleFor(track);
-      if (track.hidden) title.removeAttribute('aria-current');
-      else title.setAttribute('aria-current', 'true');
+    if (previous?.parentElement !== stage.parentElement) {
+      for (const track of tracks) {
+        track.hidden = track !== stage.parentElement;
+        const title = titleFor(track);
+        if (track.hidden) title.removeAttribute('aria-current');
+        else title.setAttribute('aria-current', 'true');
+      }
     }
     stage.style.setProperty('--shift', direction * 20 + 'px');
     stage.hidden = false;
@@ -817,12 +815,24 @@ img, .rois-detail__placeholder {
   // Keep the physical position fractional. Only the feature selection is rounded.
   function paint(motion) {
     frame = 0;
+    // Keep tracking input during a smooth entry, but don't switch panels
+    // until the frame is stationary. Bound the wait if scrolling is interrupted.
+    const entering = performance.now() < entryDeadline && Math.abs(centerOffset()) > 1;
     nodes.classList.toggle('jumping', motion === 'jump');
     nodes.classList.toggle('wheeling', motion === 'wheel');
     nodes.style.setProperty('--position', position);
     nodes.style.setProperty('--progress', position / last);
+    if (entering) {
+      frame = requestAnimationFrame(() => paint(motion));
+      return;
+    }
+    entryDeadline = 0;
     const index = Math.round(position);
-    if (index !== current) show(index);
+    // Keep the rail continuous, but ignore tiny reversals at a midpoint.
+    if (index !== current && Math.abs(position - current) >= .54) {
+      show(index);
+      syncScrollBoundary();
+    }
   }
 
   function advance(delta, motion) {
@@ -831,6 +841,7 @@ img, .rois-detail__placeholder {
   }
 
   function jump(index) {
+    cancelAlignment();
     cancelAnimationFrame(frame);
     position = clamp(index);
     paint('jump');
@@ -839,9 +850,6 @@ img, .rois-detail__placeholder {
   controls[0].onclick = () => jump(current - 1);
   controls[1].onclick = () => jump(current + 1);
 
-  stages.forEach(stage => { stage.hidden = true; });
-  paint();
-
   // Only a feature taller than the available frame gets native vertical scrolling.
   function canRead(panel, delta) {
     if (!panel || panel.scrollHeight <= panel.clientHeight + 1) return false;
@@ -849,22 +857,128 @@ img, .rois-detail__placeholder {
       panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1;
   }
 
-  // Leave vertical input to the surrounding page on entry and at either end.
-  function scrollPage(delta) {
-    if (!embedded) return false;
-    if (delta < 0 ? position <= 0 : position >= last) return true;
-    if (!host) return false;
+  // Only settle a nearby frame after an intentional vertical scroll. The
+  // parent owns its momentum, including when the gesture starts outside us.
+  const page = host ? window.parent : null;
+  const viewport = page?.visualViewport;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let pending = null;
+  let entryDeadline = 0;
+  let settleTimer = 0;
+  let touching = false;
+
+  function centerOffset() {
     const rect = host.getBoundingClientRect();
-    return delta > 0 ? rect.bottom > window.parent.innerHeight + 1 : rect.top < -1;
+    const middle = viewport ? viewport.offsetTop + viewport.height / 2 : page.innerHeight / 2;
+    return rect.top + rect.height / 2 - middle;
+  }
+
+  function nearCenter(offset) {
+    return Math.abs(offset) <= Math.min(64, host.clientHeight * .085);
+  }
+
+  function leaving(delta) {
+    return delta < 0 ? position <= 0 : position >= last;
+  }
+
+  // Contain momentum between features, but let the page scroll at either end.
+  function syncScrollBoundary() {
+    if (!host) return;
+    const inside = current > 0 && current < last && nearCenter(centerOffset()) && !(viewport?.scale > 1);
+    document.documentElement.classList.toggle('in-diagram', inside);
+  }
+
+  stages.forEach(stage => { stage.hidden = true; });
+  paint();
+
+  function cancelAlignment() {
+    clearTimeout(settleTimer);
+    pending = null;
+  }
+
+  function finishEntry(navigating = false) {
+    const intent = pending;
+    cancelAlignment();
+    if (!host?.isConnected || viewport?.scale > 1 || performance.now() < entryDeadline) return;
+    if (!navigating) {
+      if (!intent) return;
+      const travel = page.scrollY - intent.start;
+      if (!travel || leaving(travel) || Math.sign(travel) !== Math.sign(intent.offset)) return;
+    }
+    const offset = centerOffset();
+    if (!nearCenter(offset) || Math.abs(offset) < 2) return;
+    entryDeadline = reducedMotion.matches ? 0 : performance.now() + 350;
+    page.scrollBy({top: offset, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
+  }
+
+  function settle() {
+    syncScrollBoundary();
+    clearTimeout(settleTimer);
+    if (!pending || touching) return;
+    settleTimer = setTimeout(finishEntry, 130);
+  }
+
+  function watchScroll() {
+    if (!page || viewport?.scale > 1) return;
+    pending ??= {start: page.scrollY, offset: centerOffset()};
+    settle();
+  }
+
+  if (page) {
+    const listeners = new AbortController();
+    const options = {passive: true, signal: listeners.signal};
+    page.addEventListener('scroll', settle, options);
+    page.addEventListener('wheel', event => {
+      if (!event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)) watchScroll();
+    }, options);
+    page.addEventListener('pointerdown', cancelAlignment, options);
+    page.addEventListener('keydown', cancelAlignment, options);
+    // Toolbar and layout changes may postpone alignment, never initiate it.
+    viewport?.addEventListener('resize', settle, options);
+    window.addEventListener('resize', settle);
+    for (const target of [page, document]) {
+      target.addEventListener('touchstart', event => {
+        cancelAlignment();
+        touching = true;
+        if (event.touches.length === 1) watchScroll();
+      }, options);
+      const finish = event => {
+        touching = event.touches.length > 0;
+        settle();
+      };
+      target.addEventListener('touchend', finish, options);
+      target.addEventListener('touchcancel', finish, options);
+    }
+    window.addEventListener('pagehide', event => {
+      cancelAlignment();
+      if (!event.persisted) listeners.abort();
+    });
+  }
+
+  function usePageScroll(panel, delta) {
+    if (host && (!nearCenter(centerOffset()) || viewport?.scale > 1)) {
+      watchScroll();
+      return true;
+    }
+    const reading = canRead(panel, delta);
+    if (embedded && !reading && leaving(delta)) {
+      cancelAlignment();
+      return true;
+    }
+    // A feature gesture never queues a later parent-page correction.
+    // Complete any pending entry once, before handing input to the diagram.
+    finishEntry(!reading);
+    return reading;
   }
 
   document.addEventListener('wheel', event => {
     if (event.ctrlKey || event.metaKey) return;
     const vertical = Math.abs(event.deltaY) >= Math.abs(event.deltaX);
     const delta = vertical ? event.deltaY : event.deltaX;
-    if (vertical && canRead(event.target.closest('.rois-scroll__track'), delta)) return;
-    if (vertical && scrollPage(delta)) return;
-    if (event.cancelable) event.preventDefault();
+    if (vertical && usePageScroll(event.target.closest('.rois-scroll__track'), delta)) return;
+    if (!vertical) cancelAlignment();
+    if (!event.cancelable) return;
+    event.preventDefault();
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 220 : 1;
     const distance = delta * unit;
     // Smooth discrete wheel notches, but follow small trackpad deltas directly.
@@ -878,28 +992,30 @@ img, .rois-detail__placeholder {
     if (event.touches.length !== 1) return;
     const touch = event.touches[0];
     gesture = {
-      x: touch.clientX, y: touch.clientY,
+      x: touch.screenX, y: touch.screenY,
       panel: event.target.closest('.rois-scroll__track')
     };
   }, {passive: true});
   document.addEventListener('touchmove', event => {
     if (!gesture || event.touches.length !== 1) return;
     const touch = event.touches[0];
-    const dx = gesture.x - touch.clientX;
-    const dy = gesture.y - touch.clientY;
+    const dx = gesture.x - touch.screenX;
+    const dy = gesture.y - touch.screenY;
     if (!gesture.axis) {
       gesture.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      if (gesture.axis === 'y' && (canRead(gesture.panel, dy) || scrollPage(dy))) {
+      if (gesture.axis === 'x') cancelAlignment();
+      if (gesture.axis === 'y' && usePageScroll(gesture.panel, dy)) {
         gesture = null;
         return;
       }
     }
-    if (event.cancelable) event.preventDefault();
+    if (!event.cancelable) return;
+    event.preventDefault();
     const horizontal = gesture.axis === 'x';
     const pixels = Math.min(260, (horizontal ? innerWidth : innerHeight) * .42);
     advance((horizontal ? dx : dy) / pixels);
-    gesture.x = touch.clientX;
-    gesture.y = touch.clientY;
+    gesture.x = touch.screenX;
+    gesture.y = touch.screenY;
   }, {passive: false});
 
   document.addEventListener('keydown', event => {

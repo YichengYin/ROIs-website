@@ -35,11 +35,6 @@ html::-webkit-scrollbar { width: 0 }
 .rois-scroll__hint button { width: auto; height: auto; margin: 0; border: 0; border-radius: 0; font: inherit; letter-spacing: inherit; color: var(--ink); padding: 12px 0; border-bottom: 2px solid transparent }
 .rois-scroll__hint button:hover, .rois-scroll__hint button[aria-current] { color: var(--accent); border-color: currentColor }
 .rois-scroll__hint span { margin-left: auto }
-.page-controls { position: fixed; right: 5px; top: 50%; transform: translateY(-50%) }
-.page-controls button { display: block; width: 36px; height: 40px; margin: 6px 0; background: var(--canvas) }
-@media (max-width: 960px), (max-height: 180px) {
-  .page-controls { display: none }
-}
 * { box-sizing: border-box }
 .rois-scroll { width: min(90%, 1480px); margin: auto }
 h2, h3, h4 { font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight: 500; line-height: 1.06; letter-spacing: -.045em }
@@ -178,10 +173,6 @@ details[open] summary { height: auto; width: fit-content }
     <button type="button" aria-controls="rms-fixed">FIXED RESOURCES</button>
     <span>SELECT A CARD FOR DETAILS</span>
    </nav>
-   <div class="page-controls" hidden>
-    <button type="button" aria-label="Scroll up">↑</button>
-    <button type="button" aria-label="Scroll down">↓</button>
-   </div>
   </header>
   <div class="rms-feature-row" id="rms-mobile" tabindex="-1">
    <div class="topic">
@@ -878,8 +869,6 @@ details[open] summary { height: auto; width: fit-content }
 </section>
 <script>
 (() => {
-  const controls = document.querySelector('.page-controls');
-  const [up, down] = controls.querySelectorAll('button');
   const categories = [...document.querySelectorAll('.rois-scroll__hint button')];
   const fixedRow = document.getElementById('rms-fixed');
 
@@ -894,18 +883,13 @@ details[open] summary { height: auto; width: fit-content }
 
   function updatePage() {
     const remaining = document.documentElement.scrollHeight - innerHeight;
-    controls.hidden = remaining <= 1;
-    up.disabled = scrollY <= 1;
-    down.disabled = scrollY >= remaining - 1;
     const fixed = fixedRow.getBoundingClientRect().top <= innerHeight / 3 ||
-      (!controls.hidden && down.disabled);
+      (remaining > 1 && scrollY >= remaining - 1);
     categories.forEach((link, index) => {
       if (index === Number(fixed)) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
   }
-  up.onclick = () => window.scrollBy(0, -innerHeight * .75);
-  down.onclick = () => window.scrollBy(0, innerHeight * .75);
   window.addEventListener('scroll', updatePage, { passive: true });
   window.addEventListener('resize', updatePage);
   new ResizeObserver(updatePage).observe(document.body);
