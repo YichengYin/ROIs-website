@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROIS Crew: a “Single Pane of Glass” for the Entire Operational Lifecycle</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&amp;display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --canvas: #090b0e;
+  --item: #12161c;
+  --item-hover: #232933;
+  --ink: #f4f5f6;
+  --quiet: #b0b8c4;
+  --accent: #c4b5fd;
+  --line: 1px solid rgb(255 255 255 / 8%);
+  --radius: 5px;
+  --gutter: max(4vw, (100vw - 1490px) / 2);
+  --gap: clamp(16px, 2.5vmin, 32px);
+  --dock: calc(92px + env(safe-area-inset-bottom));
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  font: 16px/1.55 "Helvetica Neue", Arial, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { overflow: hidden }
+body {
+  margin: 0;
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) var(--gutter) var(--dock);
+}
+/* Give auto-sizing hosts a measurable body even when frameElement is unavailable. */
+html.auto-embed body { height: 720px }
+html.auto-embed .flow { position: absolute }
+html.embedded:not(.in-diagram) .stage { overscroll-behavior: auto }
+html.in-diagram, html.in-diagram body { overscroll-behavior-y: contain }
+button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius);
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+::selection { color: var(--canvas); background: var(--accent) }
+/* The stage grows from a single planning view to five aligned columns. */
+.lifecycle {
+  height: 100%;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+header {
+  padding-block: clamp(18px, 2.25vw, 38px);
+  border-bottom: var(--line);
+}
+h1, h2 { margin: 0; font-family: Montserrat, "Helvetica Neue", Arial, sans-serif; text-wrap: balance }
+h1 { font-size: clamp(24px, 2.85vw, 46px); line-height: 1.14; font-weight: 500; letter-spacing: -.05em }
+h1 span { color: var(--accent); font-weight: 600; white-space: nowrap }
+.stage {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  scrollbar-color: #505763 transparent;
+  padding-block: clamp(16px, 3vh, 36px);
+}
+.diagram {
+  --columns: 1;
+  --glyph: clamp(36px, 3.5vw, 56px);
+  --heading: clamp(16px, 1.48vw, 24px);
+  --copy: clamp(14px, 1.14vw, 18px);
+  --inset: clamp(8px, 1.12vw, 20px);
+  --spacing: clamp(7px, 1.05vh, 13px);
+  flex: none;
+  margin-block: auto;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  row-gap: clamp(14px, 2vh, 24px);
+}
+.diagram[data-count="1"] {
+  --glyph: clamp(60px, 7vw, 108px);
+  --heading: clamp(32px, 3.8vw, 64px);
+  --copy: clamp(16px, 1.45vw, 22px);
+}
+.diagram[data-count="2"] {
+  --glyph: clamp(50px, 5vw, 78px);
+  --heading: clamp(22px, 2.55vw, 42px);
+  --copy: clamp(16px, 1.36vw, 20px);
+}
+.diagram[data-count="3"] {
+  --heading: clamp(20px, 2vw, 34px);
+  --copy: clamp(15px, 1.3vw, 19px);
+}
+.diagram[data-count="4"] { --heading: clamp(17px, 1.72vw, 28px) }
+.diagram section {
+  min-width: 0;
+  display: grid;
+  grid-row: 1 / 4;
+  grid-template-rows: subgrid;
+  align-items: start;
+}
+.symbol {
+  display: flex;
+  align-items: center;
+  gap: var(--inset);
+  color: #9ca6b7;
+}
+.symbol::before, .symbol::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed #626a78;
+}
+.diagram section.first .symbol::before,
+.diagram section.last .symbol::after { border-color: transparent }
+.diagram[data-count="1"] .symbol::before,
+.diagram[data-count="1"] .symbol::after { border-color: #474e59 }
+.symbol svg {
+  width: var(--glyph);
+  height: var(--glyph);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.diagram h2 {
+  text-align: center;
+  align-self: center;
+  font-size: var(--heading);
+  line-height: 1.16;
+  font-weight: 600;
+  letter-spacing: -.04em;
+  padding-inline: 4px;
+  color: #d7dce5;
+}
+.diagram section[aria-current] .symbol { color: var(--accent) }
+.diagram section[aria-current] h2 { color: var(--ink) }
+.diagram ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  width: min(100% - 2 * var(--inset), 34ch);
+  color: var(--quiet);
+  font-size: var(--copy);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.diagram li + li { margin-top: var(--spacing) }
+.diagram li button {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  width: fit-content;
+  max-width: 100%;
+  height: auto;
+  padding: .5em .8em;
+  background: var(--item);
+  border: var(--line);
+  text-align: left;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.diagram li button::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #8994a5;
+}
+.diagram section[aria-current] li button::before { background: var(--accent) }
+.diagram li button:is(:hover, :focus-visible) {
+  color: var(--ink);
+  background: var(--item-hover);
+  border-color: rgb(255 255 255 / 22%);
+}
+.diagram:is([data-count="4"], [data-count="5"]) {
+  --inset: clamp(5px, .6vw, 10px);
+  --spacing: clamp(4px, .75vh, 9px);
+}
+.diagram:is([data-count="4"], [data-count="5"]) li button {
+  padding: clamp(4px, 1.6vh - 7px, 8px) .6em;
+  line-height: 1.3;
+}
+@media (pointer: coarse) {
+  .diagram li button { min-height: 42px }
+}
+#crew-detail {
+  color: var(--ink);
+  background: #12161c;
+  width: min(380px, 92vw);
+  max-height: 90dvh;
+  padding: clamp(18px, 4vw, 26px);
+  margin: auto;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: var(--radius);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#crew-detail::backdrop { background: rgb(3 5 8 / 65%) }
+#crew-detail h2 {
+  margin: 0 30px 12px 0;
+  font-size: 21px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+}
+#crew-detail p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--quiet) }
+#crew-detail button {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 44px;
+  color: var(--quiet);
+  font-size: 24px;
+}
+#crew-detail button:hover { color: var(--accent) }
+@keyframes open-detail {
+  from { opacity: 0; transform: scale(.97) }
+  to { opacity: 1; transform: scale(1) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #crew-detail[open] { animation: open-detail .24s var(--ease) }
+  .diagram li button {
+    transition: background-color .25s var(--ease), border-color .25s var(--ease), color .25s var(--ease);
+  }
+}
+@media (min-width: 720px) {
+  .diagram[data-count="1"] ul {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    gap: clamp(10px, 1.2vw, 20px);
+    margin-top: 2vh;
+  }
+  .diagram[data-count="1"] li + li { margin: 0 }
+}
+@media (max-width: 719px) {
+  h1 { font-size: clamp(18px, 4.1vw, 26px) }
+  h1 br { display: none }
+  .diagram[data-count="1"] {
+    --glyph: clamp(36px, 7vh, 60px);
+    --heading: clamp(22px, 7vw, 32px);
+    --spacing: 9px;
+  }
+  .diagram[data-count="1"] ul { width: min(96%, 31ch) }
+  .diagram[data-count="1"] h2 br { display: none }
+}
+@media (max-width: 470px) {
+  header { padding-block: 14px }
+  h1 { font-size: clamp(18px, 5.35vw, 24px); line-height: 1.2 }
+}
+@media (max-height: 600px) {
+  header { padding-block: 10px }
+  h1 { font-size: clamp(17px, 2.5vw, 24px) }
+  .diagram { row-gap: 10px }
+  .stage { padding-block: 10px }
+  .diagram .symbol svg { height: 36px; width: 36px }
+}
+/* The tracker shares the stage canvas. Only the rail and its markers are drawn. */
+.flow {
+  --icon: clamp(18px, 4.8vw, 26px);
+  --edge: 10cqw;
+  position: fixed;
+  inset: auto 0 0;
+  height: var(--dock);
+  padding: 0 var(--gutter) env(safe-area-inset-bottom);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.nodes {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 44px;
+}
+.rail {
+  position: absolute;
+  inset-inline: calc(50% / var(--count));
+  height: 1px;
+  background: #444b55;
+  pointer-events: none;
+}
+.fill {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: var(--accent);
+  transform: scaleX(var(--progress, 0));
+}
+.nodes button {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.nodes button::before, .nodes svg { grid-area: 1 / 1; pointer-events: none }
+.nodes button::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #87919e;
+  outline: 3px solid var(--canvas);
+}
+.nodes button:focus-visible::before { background: var(--ink); transform: scale(1.5) }
+.nodes button[aria-current]::before { opacity: 0; transform: scale(.3) }
+.nodes svg {
+  width: var(--icon);
+  height: var(--icon);
+  color: var(--accent);
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  background: var(--canvas);
+  outline: 4px solid var(--canvas);
+  opacity: 0;
+  transform: scale(.25);
+}
+.nodes button[aria-current] svg { opacity: 1; transform: scale(1) }
+@media (hover: hover) {
+  .nodes button:hover::before { opacity: 0; transform: scale(.3) }
+  .nodes button:hover svg { opacity: 1; transform: scale(1) }
+  /* Dim only the strokes so the rail stays masked behind the selected icon. */
+  .nodes:has(button:hover:not([aria-current])) button[aria-current] svg {
+    stroke-opacity: .4;
+  }
+}
+/* The small underline can travel continuously even while the icon masks the rail. */
+.cursor {
+  position: absolute;
+  top: calc(50% + var(--icon) / 2 + 4px);
+  width: calc(100% / var(--count));
+  transform: translateX(calc(100% * var(--position, 0)));
+  pointer-events: none;
+}
+.cursor::after {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 2px;
+  margin: auto;
+  border-radius: var(--radius);
+  background: var(--accent);
+}
+.caption {
+  position: relative;
+  container-type: inline-size;
+  line-height: 1.25;
+}
+.current-title {
+  --center: calc(var(--edge) + var(--label-position, 0) * (100cqw - 2 * var(--edge)));
+  width: max-content;
+  max-width: 100%;
+  font-size: 16px;
+  letter-spacing: -.015em;
+  /* Center on the selected point, stopping at either edge of the caption. */
+  translate: clamp(0px, var(--center) - 50%, 100cqw - 100%) 0;
+}
+
+@media (max-width: 760px), (max-height: 600px) {
+  :root { --dock: calc(76px + env(safe-area-inset-bottom)) }
+  .current-title { font-size: 13px }
+  .flow { gap: 0 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .symbol { transition: color .3s var(--ease) }
+  .nodes button::before, .nodes svg {
+    transition: transform .38s var(--ease), opacity .22s var(--ease), stroke-opacity .22s var(--ease);
+  }
+  .nodes.jumping .fill, .nodes.jumping .cursor { transition: transform .5s var(--ease) }
+  .nodes.wheeling .fill, .nodes.wheeling .cursor { transition: transform .1s var(--ease) }
+}
+</style>
+<body>
+<main class="lifecycle" aria-labelledby="crew-title">
+  <header>
+    <h1 id="crew-title"><span>ROIS Crew:</span> a “Single Pane of Glass” <br>for the Entire Operational Lifecycle</h1>
+  </header>
+  <div class="stage" role="region" aria-label="Operational lifecycle" tabindex="0">
+    <div class="diagram" data-count="1">
+      <section id="strategic-planning" aria-labelledby="planning-title">
+        <div class="symbol">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 16h7l3-10 5 20 4-15 3 10 3-5h5"/></svg>
+        </div>
+        <h2 id="planning-title">Long-Term <br>Strategic Planning</h2>
+        <ul>
+          <li><button type="button" aria-haspopup="dialog" data-description="Compare projected crew availability with operational needs using heatmaps and planning scenarios. Identify staffing gaps and surpluses to guide hiring and assignments.">Manpower Planning</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Estimate crew costs across roster periods. Compare flight time, deadheading, accommodation, layovers, transportation and allowances when choosing a pairing strategy.">Pairing Cost Estimation</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Set leave entitlements, quotas and application rules. Automate requests, approvals and publication while maintaining operational coverage.">Annual Leave Management</button></li>
+        </ul>
+      </section>
+      <section id="schedule-optimization" aria-labelledby="schedule-title" hidden>
+        <div class="symbol">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28h24V4M4 23h3m0-4h5m-4-5h10M6 10h14m-4-5h8"/></svg>
+        </div>
+        <h2 id="schedule-title">Mid-Term <br>Schedule Optimization</h2>
+        <ul>
+          <li><button type="button" aria-haspopup="dialog">Pairing Builder</button></li>
+          <li><button type="button" aria-haspopup="dialog">Roster Builder</button></li>
+          <li><button type="button" aria-haspopup="dialog">Training Builder</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Create cost-effective flight pairings that account for crew availability, scheduling constraints and rest periods. Options include cross-base pairings and first-in, first-out rules for freighter crews.">Pairing Optimizer</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Balance flights, days off, reserve duties and crew preferences. Assign work based on rank, qualifications and each crew member’s pairing requirements.">Roster Optimizer</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Coordinate ground, simulator and line training by matching the availability of training equipment, instructors and trainees.">Training Optimizer</button></li>
+        </ul>
+      </section>
+      <section id="crew-tracking" aria-labelledby="tracking-title" hidden>
+        <div class="symbol">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h24v22H4ZM4 10h24M4 16h24M4 22h24M10 10v17m6-17v17m6-17v17"/><path d="M22 22h6v5h-6Z" fill="currentColor"/></svg>
+        </div>
+        <h2 id="tracking-title">Day Of Ops <br>Crew Tracking</h2>
+        <ul>
+          <li><button type="button" aria-haspopup="dialog" data-description="Monitor disruptions, crew connections and schedule changes. Split or merge pairings and rosters to address transfer risks.">Pairing/Roster Operation</button></li>
+          <li><button type="button" aria-haspopup="dialog">Training Adjustment &amp; Projection</button></li>
+          <li><button type="button" aria-haspopup="dialog">Recency Extension</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Crew members can request time off or post and exchange duties. For swaps, they can compare working time, rest and earnings before automated checks determine eligibility.">Duty Swap &amp; Absence Request</button></li>
+          <li><button type="button" aria-haspopup="dialog">Crew Recovery</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Use fatigue models to identify risks during crew planning and operations. Review schedules against the aviation regulations that apply to international flights.">Fatigue Display</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Generate and send General Declaration and APIS documents. Set templates, recipients and delivery schedules by country, then track deliveries and identify failures.">GD &amp; APIS</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Use crew pairings to determine accommodation and transportation needs. Manage hotel stays, deadheading flights and ground transfers.">HOTAC</button></li>
+        </ul>
+      </section>
+      <section id="crew-portal" aria-labelledby="portal-title" hidden>
+        <div class="symbol">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 7a12 12 0 0 1 18 2m0-5v5h-5M28 13a12 12 0 0 1-9 15m4 2-4-2 2-4M13 28A12 12 0 0 1 5 12m-4 3 4-3 3 4"/></svg>
+        </div>
+        <h2 id="portal-title">Crew Portal <br>/ APP</h2>
+        <ul>
+          <li><button type="button" aria-haspopup="dialog" data-description="View roster dates, flight assignments, training events and hotel information in the crew app.">Roster Calendar</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Crew members can check in through the mobile app using their location.">Check-In (location)</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Receive push notifications in the crew app about roster changes and announcements.">Roster Change &amp; Announcement Notification</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Request time off or bid for flights, routes, layovers and preferred work patterns. Planners can configure quotas, ranking criteria and automatic approvals.">Request/bidding</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Enter flight activity manually in the crew app and submit flight logs even when offline.">Flight log entry</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Capture data without a network connection, including offline flight log submissions.">Offline Storage</button></li>
+          <li><button type="button" aria-haspopup="dialog">Personal Center</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Crew members can review their individual performance data in the mobile app.">KPI Statistics</button></li>
+        </ul>
+      </section>
+      <section id="post-operation" aria-labelledby="post-title" hidden>
+        <div class="symbol">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="15" r="3.7"/><circle cx="7" cy="9" r="3.2"/><circle cx="25" cy="9" r="3.2"/>
+            <path d="M8 28v-2c0-7 16-7 16 0v2ZM5 21H1v-2q0-5 8-4m18 6h4v-2q0-5-8-4"/>
+          </svg>
+        </div>
+        <h2 id="post-title">Post <br>Operation</h2>
+        <ul>
+          <li><button type="button" aria-haspopup="dialog" data-description="Compare planned and actual operations to evaluate scheduling efficiency. Create custom reports and connect to business intelligence tools to identify bottlenecks.">Reports &amp; Operational Analysis</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Collect flight records through automated data integration or manual crew entries. Review and correct submissions, including logs submitted offline.">Flight Log Management</button></li>
+          <li><button type="button" aria-haspopup="dialog" data-description="Calculate allowances by payment type and duty. Process payments in batches, make manual adjustments and generate financial outputs for payroll.">Allowance Management (Crew Pay)</button></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+<dialog id="crew-detail" aria-labelledby="detail-title" aria-describedby="detail-copy">
+  <button type="button" aria-label="Close details" autofocus>×</button>
+  <h2 id="detail-title"></h2>
+  <p id="detail-copy"></p>
+</dialog>
+<nav class="flow" aria-label="Crew lifecycle navigation">
+ <div class="nodes">
+  <span class="rail" aria-hidden="true"><span class="fill"></span></span>
+  <span class="cursor" aria-hidden="true"></span>
+ </div>
+ <div class="caption">
+  <div class="current-title" aria-live="polite" aria-atomic="true"></div>
+ </div>
+</nav>
+<script>
+(() => {
+  // GoDaddy measures the body inside a 150px srcdoc frame. Resolve viewport
+  // units on our iframe in the host document, outside that measurement loop.
+  const embedded = window.self !== window.top;
+  const host = window.frameElement;
+  if (embedded) {
+    document.documentElement.classList.add('embedded');
+    if (host) {
+      const height = CSS.supports('height', '100dvh') ? '100dvh' : '100vh';
+      const size = 'max(300px, ' + height + ' - clamp(48px, 12vh, 112px))';
+      host.style.minHeight = size;
+      host.style.maxHeight = size;
+    } else if (innerHeight < 280) {
+      document.documentElement.classList.add('auto-embed');
+    }
+  }
+
+  const panel = document.querySelector('.stage');
+  const diagram = panel.querySelector('.diagram');
+  const stages = [...diagram.querySelectorAll('section')];
+  const nodes = document.querySelector('.nodes');
+  const cursor = nodes.querySelector('.cursor');
+  const caption = document.querySelector('.current-title');
+  const canHover = matchMedia('(hover: hover)');
+  const total = stages.length;
+  const last = total - 1;
+  const titles = stages.map(stage => stage.querySelector('h2').textContent.trim());
+  const clamp = value => Math.max(0, Math.min(last, value));
+  let current = -1;
+  let hovered = null;
+  let position = 0;
+  let frame = 0;
+
+  // Crew product descriptions live with their individual subsection buttons.
+  const detail = document.getElementById('crew-detail');
+  diagram.addEventListener('click', event => {
+    const button = event.target.closest('button[aria-haspopup="dialog"]');
+    if (!button || detail.open) return;
+    cancelAlignment();
+    wheelUntil = 0;
+    gesture = null;
+    detail.querySelector('h2').textContent = button.textContent;
+    detail.querySelector('p').textContent = button.dataset.description || 'Details coming soon.';
+    detail.showModal();
+    detail.scrollTop = 0;
+  });
+  detail.querySelector('button').onclick = () => detail.close();
+  detail.addEventListener('click', event => {
+    if (event.target !== detail) return;
+    const box = detail.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) detail.close();
+  });
+
+  function updateCaption() {
+    const index = hovered ?? current;
+    caption.style.setProperty('--label-position', index / last);
+    caption.textContent = titles[index];
+  }
+
+  function restoreCaption() {
+    hovered = null;
+    updateCaption();
+  }
+
+  nodes.addEventListener('pointerleave', restoreCaption);
+  nodes.addEventListener('pointercancel', restoreCaption);
+  canHover.addEventListener('change', restoreCaption);
+  nodes.style.setProperty('--count', total);
+  const markers = stages.map((stage, index) => {
+    const marker = document.createElement('button');
+    marker.type = 'button';
+    marker.setAttribute('aria-label', titles[index]);
+    marker.setAttribute('aria-controls', stage.id);
+    marker.appendChild(stage.querySelector('svg').cloneNode(true));
+    marker.onpointerenter = event => {
+      if (!canHover.matches || event.pointerType === 'touch') return;
+      hovered = index;
+      updateCaption();
+    };
+    marker.onclick = () => jump(index);
+    nodes.insertBefore(marker, cursor);
+    return marker;
+  });
+
+  // Keep every revealed column that fits at a readable width. A narrow
+  // embed follows the newest group and the tracker keeps all five accessible.
+  function capacity() {
+    return Math.max(1, Math.floor(panel.clientWidth / 180));
+  }
+  let slots = capacity();
+
+  function layout(animate = false) {
+    const first = Math.max(0, current + 1 - slots);
+    const count = current - first + 1;
+    const before = stages.map(stage => stage.hidden ? null : stage.getBoundingClientRect());
+    diagram.dataset.count = count;
+    diagram.style.setProperty('--columns', count);
+    stages.forEach((stage, i) => {
+      stage.hidden = i < first || i > current;
+      stage.classList.toggle('first', i === first);
+      stage.classList.toggle('last', i === current);
+    });
+    panel.scrollTop = 0;
+    if (!animate || reducedMotion.matches) return;
+
+    // Slide existing columns from their previous centers and fade in the new list.
+    const easing = getComputedStyle(diagram).getPropertyValue('--ease').trim();
+    stages.forEach((stage, i) => {
+      if (stage.hidden) return;
+      const prev = before[i];
+      const next = stage.getBoundingClientRect();
+      const distance = prev ? prev.left + prev.width / 2 - next.left - next.width / 2 : 26;
+      stage.animate([
+        {transform: 'translateX(' + distance + 'px)', opacity: prev ? .92 : 0},
+        {transform: 'translateX(0)', opacity: 1}
+      ], {duration: 900, easing});
+      if (!prev) {
+        stage.querySelectorAll('li').forEach((item, n) => {
+          item.animate([{opacity: 0, transform: 'translateX(12px)'}, {opacity: 1, transform: 'none'}],
+            {duration: 660, delay: 100 + n * 55, easing, fill: 'backwards'});
+        });
+      }
+    });
+  }
+
+  function show(index) {
+    const previous = current;
+    current = index;
+    if (previous >= 0) {
+      markers[previous].removeAttribute('aria-current');
+      stages[previous].removeAttribute('aria-current');
+    }
+    markers[index].setAttribute('aria-current', 'step');
+    stages[index].setAttribute('aria-current', 'step');
+    layout(true);
+    updateCaption();
+  }
+
+  new ResizeObserver(() => {
+    if (slots === capacity()) return;
+    slots = capacity();
+    layout();
+  }).observe(panel);
+
+  // Keep the physical position fractional. Only the feature selection is rounded.
+  function paint(motion) {
+    frame = 0;
+    // Keep tracking input during a smooth entry, but don't switch panels
+    // until the frame is stationary. Bound the wait if scrolling is interrupted.
+    const entering = performance.now() < entryDeadline && Math.abs(centerOffset()) > 1;
+    nodes.classList.toggle('jumping', motion === 'jump');
+    nodes.classList.toggle('wheeling', motion === 'wheel');
+    nodes.style.setProperty('--position', position);
+    nodes.style.setProperty('--progress', position / last);
+    if (entering) {
+      frame = requestAnimationFrame(() => paint(motion));
+      return;
+    }
+    entryDeadline = 0;
+    const index = Math.round(position);
+    // Keep the rail continuous, but ignore tiny reversals at a midpoint.
+    if (!detail.open && index !== current && Math.abs(position - current) >= .54) {
+      show(index);
+      syncScrollBoundary();
+    }
+  }
+
+  function advance(delta, motion) {
+    position = clamp(position + delta);
+    if (!frame) frame = requestAnimationFrame(() => paint(motion));
+  }
+
+  function jump(index) {
+    wheelUntil = 0;
+    cancelAlignment();
+    cancelAnimationFrame(frame);
+    position = clamp(index);
+    paint('jump');
+  }
+
+
+  // Only a feature taller than the available frame gets native vertical scrolling.
+  function canRead(panel, delta) {
+    if (!panel || panel.scrollHeight <= panel.clientHeight + 1) return false;
+    return delta < 0 ? panel.scrollTop > 0 :
+      panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1;
+  }
+
+  // Only settle a nearby frame after an intentional vertical scroll. The
+  // parent owns its momentum, including when the gesture starts outside us.
+  const page = host ? window.parent : null;
+  const viewport = page?.visualViewport;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let pending = null;
+  let entryDeadline = 0;
+  let settleTimer = 0;
+  let touching = false;
+
+  function centerOffset() {
+    const rect = host.getBoundingClientRect();
+    const middle = viewport ? viewport.offsetTop + viewport.height / 2 : page.innerHeight / 2;
+    return rect.top + rect.height / 2 - middle;
+  }
+
+  function nearCenter(offset) {
+    return Math.abs(offset) <= Math.min(64, host.clientHeight * .085);
+  }
+
+  function leaving(delta) {
+    return delta < 0 ? position <= 0 : position >= last;
+  }
+
+  // Contain momentum between features, but let the page scroll at either end.
+  function syncScrollBoundary() {
+    if (!host) return;
+    const inside = current > 0 && current < last && nearCenter(centerOffset()) && !(viewport?.scale > 1);
+    document.documentElement.classList.toggle('in-diagram', inside);
+  }
+
+  paint();
+
+  function cancelAlignment() {
+    clearTimeout(settleTimer);
+    pending = null;
+  }
+
+  function finishEntry(navigating = false) {
+    const intent = pending;
+    cancelAlignment();
+    if (!host?.isConnected || viewport?.scale > 1 || performance.now() < entryDeadline) return;
+    if (!navigating) {
+      if (!intent) return;
+      const travel = page.scrollY - intent.start;
+      if (!travel || leaving(travel) || Math.sign(travel) !== Math.sign(intent.offset)) return;
+    }
+    const offset = centerOffset();
+    if (!nearCenter(offset) || Math.abs(offset) < 2) return;
+    entryDeadline = reducedMotion.matches ? 0 : performance.now() + 350;
+    page.scrollBy({top: offset, behavior: reducedMotion.matches ? 'instant' : 'smooth'});
+  }
+
+  function settle() {
+    syncScrollBoundary();
+    clearTimeout(settleTimer);
+    if (!pending || touching) return;
+    settleTimer = setTimeout(finishEntry, 130);
+  }
+
+  function watchScroll() {
+    if (detail.open || !page || viewport?.scale > 1) return;
+    pending ??= {start: page.scrollY, offset: centerOffset()};
+    settle();
+  }
+
+  if (page) {
+    const listeners = new AbortController();
+    const options = {passive: true, signal: listeners.signal};
+    page.addEventListener('scroll', settle, options);
+    page.addEventListener('wheel', event => {
+      if (!event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)) watchScroll();
+    }, options);
+    page.addEventListener('pointerdown', cancelAlignment, options);
+    page.addEventListener('keydown', cancelAlignment, options);
+    // Toolbar and layout changes may postpone alignment, never initiate it.
+    viewport?.addEventListener('resize', settle, options);
+    window.addEventListener('resize', settle);
+    for (const target of [page, document]) {
+      target.addEventListener('touchstart', event => {
+        cancelAlignment();
+        touching = true;
+        if (event.touches.length === 1) watchScroll();
+      }, options);
+      const finish = event => {
+        touching = event.touches.length > 0;
+        settle();
+      };
+      target.addEventListener('touchend', finish, options);
+      target.addEventListener('touchcancel', finish, options);
+    }
+    window.addEventListener('pagehide', event => {
+      cancelAlignment();
+      if (!event.persisted) listeners.abort();
+    });
+  }
+
+  function usePageScroll(panel, delta) {
+    if (host && (!nearCenter(centerOffset()) || viewport?.scale > 1)) {
+      watchScroll();
+      return true;
+    }
+    const reading = canRead(panel, delta);
+    if (embedded && !reading && leaving(delta)) {
+      cancelAlignment();
+      return true;
+    }
+    // A feature gesture never queues a later parent-page correction.
+    // Complete any pending entry once, before handing input to the diagram.
+    finishEntry(!reading);
+    return reading;
+  }
+
+  // Group the momentum of a quick swipe, but cap the pause so a continuous
+  // wheel stream can advance beyond the adjacent component.
+  let wheelUntil = 0;
+  let wheelDeadline = 0;
+  let wheelTarget = 0;
+  let wheelDirection = 0;
+  document.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.metaKey) return;
+    if (detail.open) {
+      if (!canRead(detail, event.deltaY) && event.cancelable) event.preventDefault();
+      return;
+    }
+    if (event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+    const delta = event.deltaY;
+    const direction = Math.sign(delta);
+    if (!direction || !event.cancelable) return;
+    const now = performance.now();
+    const continuing = direction === wheelDirection && now < wheelUntil && now < wheelDeadline;
+    if (continuing && position === wheelTarget) {
+      event.preventDefault();
+      wheelUntil = now + 140;
+      return;
+    }
+    if (usePageScroll(event.target.closest('.stage'), delta)) return;
+    event.preventDefault();
+    if (!continuing) {
+      wheelTarget = clamp(current + direction);
+      wheelDeadline = now + 350;
+    }
+    wheelDirection = direction;
+    wheelUntil = now + 140;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 220 : 1;
+    const distance = delta * unit;
+    // Smooth discrete wheel notches, but follow small trackpad deltas directly.
+    const step = Math.min(Math.abs(wheelTarget - position), Math.abs(distance) / 180);
+    advance(direction * step, Math.abs(distance) >= 40 ? 'wheel' : 'direct');
+  }, {passive: false});
+
+  // Decide once per gesture so reaching the end of a paragraph doesn't skip a stage.
+  let gesture;
+  document.addEventListener('touchstart', event => {
+    wheelUntil = 0;
+    gesture = null;
+    if (detail.open || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    gesture = {
+      start: current, x: touch.screenX, y: touch.screenY,
+      panel: event.target.closest('.stage')
+    };
+  }, {passive: true});
+  document.addEventListener('touchmove', event => {
+    if (!gesture || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const dx = gesture.x - touch.screenX;
+    const dy = gesture.y - touch.screenY;
+    if (!gesture.vertical) {
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        cancelAlignment();
+        gesture = null;
+        return;
+      }
+      gesture.vertical = true;
+      if (usePageScroll(gesture.panel, dy)) {
+        gesture = null;
+        return;
+      }
+    }
+    if (!event.cancelable) return;
+    event.preventDefault();
+    const pixels = Math.min(260, innerHeight * .42);
+    const next = position + dy / pixels;
+    advance(Math.max(gesture.start - 1, Math.min(gesture.start + 1, next)) - position);
+    gesture.y = touch.screenY;
+  }, {passive: false});
+
+  document.addEventListener('keydown', event => {
+    if (detail.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'PageDown' || event.key === 'PageUp') {
+      const sign = event.key === 'PageDown' ? 1 : -1;
+      if (canRead(panel, sign)) {
+        event.preventDefault();
+        panel.scrollBy(0, sign * panel.clientHeight * .8);
+        return;
+      }
+    }
+    const keys = {
+      ArrowUp: current - 1, PageUp: current - 1,
+      ArrowDown: current + 1, PageDown: current + 1,
+      Home: 0, End: last
+    };
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    jump(keys[event.key]);
+    if (nodes.contains(event.target)) markers[current].focus({preventScroll: true});
+  });
+
+})();
+</script>
+</body>
+</html>
